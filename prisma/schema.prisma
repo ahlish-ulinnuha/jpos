@@ -32,6 +32,8 @@ enum StockMovementType {
 model Outlet {
   id        String   @id @default(cuid())
   name      String
+  /// Kode pendek untuk nomor order, contoh "01" pada CS/01/261208/0084
+  code      String   @default("01")
   brand     String
   tagline   String?
   address   String?

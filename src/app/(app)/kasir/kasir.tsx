@@ -1,6 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { OPEN_HELD_EVENT } from "@/components/app-shell";
+import type { ReceiptData } from "@/lib/receipt";
+import type { PaymentEntry } from "@/lib/payment";
+import { checkout, deleteHeldOrder, holdOrder, listHeldOrders, type HeldOrder } from "./actions";
+import { Pembayaran } from "./pembayaran";
+import { Struk } from "./struk";
 import { addToCart, cartCount, cartTotal, changeQty, needsRacikan, type Cart } from "@/lib/cart";
 import { rp } from "@/lib/money";
 import { initials } from "@/lib/text";
@@ -39,7 +46,32 @@ export function Kasir({
   const [customer, setCustomer] = useState("");
   const [kuah, setKuah] = useState(kuahOptions[0] ?? "");
   const [level, setLevel] = useState(levelOptions.find((l) => l === "Level 1") ?? levelOptions[0] ?? "");
-  const [modal, setModal] = useState<null | "jenis" | "pelanggan">(null);
+  const [modal, setModal] = useState<null | "jenis" | "pelanggan" | "held">(null);
+  const [stage, setStage] = useState<"order" | "bayar" | "struk">("order");
+  const [sale, setSale] = useState<{ id: string; number: string } | null>(null);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [held, setHeld] = useState<HeldOrder[] | null>(null);
+  const [busy, startBusy] = useTransition();
+  const router = useRouter();
+  const params = useSearchParams();
+
+  const openHeld = useCallback(() => {
+    setModal("held");
+    setHeld(null);
+    listHeldOrders().then(setHeld);
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener(OPEN_HELD_EVENT, openHeld);
+    return () => window.removeEventListener(OPEN_HELD_EVENT, openHeld);
+  }, [openHeld]);
+
+  useEffect(() => {
+    if (params.get("daftar")) {
+      openHeld();
+      router.replace("/kasir");
+    }
+  }, [params, openHeld, router]);
 
   const hasFav = products.some((p) => p.favorite);
   const tabs = [ALL, ...(hasFav ? [FAV] : []), ...categories];
@@ -60,6 +92,84 @@ export function Kasir({
   function clear() {
     setCart([]);
     setCustomer("");
+    setSale(null);
+    setOrderType(ORDER_TYPES[0]);
+  }
+
+  function orderInput() {
+    return {
+      saleId: sale?.id ?? null,
+      lines: cart.map((l) => ({ productId: l.productId, qty: l.qty })),
+      orderType,
+      customerName: customer,
+      kuah: racik ? kuah : null,
+      level: racik ? level : null,
+    };
+  }
+
+  function simpan() {
+    startBusy(async () => {
+      const res = await holdOrder(orderInput());
+      if (!res.ok) return toast(res.error);
+      toast(`Order ${res.data.number} disimpan ke Daftar Order`);
+      clear();
+    });
+  }
+
+  function bayar(payments: PaymentEntry[], note: string) {
+    startBusy(async () => {
+      const res = await checkout({ ...orderInput(), note, payments });
+      if (!res.ok) return toast(res.error);
+      setReceipt(res.data);
+      setStage("struk");
+    });
+  }
+
+  function loadHeld(o: HeldOrder) {
+    if (cart.length && sale?.id !== o.id) return toast("Simpan atau hapus keranjang sekarang dulu");
+    setCart(o.lines);
+    setOrderType(o.orderType);
+    setCustomer(o.customerName ?? "");
+    if (o.kuah) setKuah(o.kuah);
+    if (o.level) setLevel(o.level);
+    setSale({ id: o.id, number: o.number });
+    setModal(null);
+  }
+
+  function removeHeld(o: HeldOrder) {
+    startBusy(async () => {
+      const res = await deleteHeldOrder(o.id);
+      if (!res.ok) return toast(res.error);
+      setHeld((h) => h?.filter((x) => x.id !== o.id) ?? null);
+      if (sale?.id === o.id) clear();
+      toast(`Order ${o.number} dibatalkan`);
+    });
+  }
+
+  if (stage === "bayar") {
+    return (
+      <Pembayaran
+        cart={cart}
+        total={total}
+        busy={busy}
+        header={{ number: sale?.number ?? null, customer, orderType, kuah: racik ? kuah : null, level: racik ? level : null }}
+        onBack={() => setStage("order")}
+        onPay={bayar}
+      />
+    );
+  }
+
+  if (stage === "struk" && receipt) {
+    return (
+      <Struk
+        receipt={receipt}
+        onNew={() => {
+          clear();
+          setReceipt(null);
+          setStage("order");
+        }}
+      />
+    );
   }
 
   return (
@@ -120,7 +230,7 @@ export function Kasir({
           <button onClick={() => setModal("pelanggan")}>{customer || "+ Pelanggan"}</button>
         </div>
         <div className="ono">
-          <span>Order baru</span>
+          <span>{sale ? sale.number : "Order baru"}</span>
           <span>{count} item</span>
         </div>
         {racik && (
@@ -165,12 +275,12 @@ export function Kasir({
           <button style={{ color: "var(--red)" }} onClick={clear} disabled={!cart.length}>
             Hapus
           </button>
-          <button onClick={() => toast("Simpan order hadir di update berikutnya")} disabled={!cart.length}>
+          <button onClick={simpan} disabled={!cart.length || busy}>
             Simpan
           </button>
           <button onClick={() => toast("Promo masuk versi 2")}>Promo</button>
         </div>
-        <button className="pay" disabled={!count} onClick={() => toast("Pembayaran hadir di update berikutnya")}>
+        <button className="pay" disabled={!count} onClick={() => setStage("bayar")}>
           <span>
             <span className="badge">{count}</span>Bayar
           </span>
@@ -185,7 +295,7 @@ export function Kasir({
               <button aria-label="Tutup" style={{ fontSize: 20 }} onClick={() => setModal(null)}>
                 ✕
               </button>
-              <h3>{modal === "jenis" ? "Jenis Order" : "Nama Pelanggan"}</h3>
+              <h3>{modal === "jenis" ? "Jenis Order" : modal === "held" ? "Daftar Order" : "Nama Pelanggan"}</h3>
             </div>
             <div className="sb">
               {modal === "jenis" &&
@@ -201,6 +311,27 @@ export function Kasir({
                     <span>{t}</span>
                     <span>{t === orderType ? "✓" : ""}</span>
                   </button>
+                ))}
+              {modal === "held" && held === null && <div className="empty">Memuat…</div>}
+              {modal === "held" && held?.length === 0 && <div className="empty">Belum ada order tersimpan. Tekan Simpan di keranjang untuk menahan order.</div>}
+              {modal === "held" &&
+                held?.map((o) => (
+                  <div key={o.id} className="lrow">
+                    <span>
+                      <b>{o.customerName || o.number}</b>
+                      <small style={{ display: "block", color: "var(--mute)" }}>
+                        {o.number} · {o.orderType} · {o.lines.reduce((a, l) => a + l.qty, 0)} item · {rp(o.total)}
+                      </small>
+                    </span>
+                    <span className="held-acts">
+                      <button className="del" onClick={() => removeHeld(o)} disabled={busy}>
+                        Batalkan
+                      </button>
+                      <button className="open" onClick={() => loadHeld(o)}>
+                        Buka
+                      </button>
+                    </span>
+                  </div>
                 ))}
               {modal === "pelanggan" && (
                 <form
