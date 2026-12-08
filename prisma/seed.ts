@@ -2,6 +2,8 @@
  * Mengisi database dengan data awal dari ekspor aplikasi kasir lama:
  * outlet, akun owner & kasir, kategori, produk, serta pilihan kuah & level pedas.
  * Aman dijalankan ulang: data dicocokkan berdasarkan nama/SKU.
+ * Bila database sudah berisi akun, seed dilewati supaya data toko yang sudah
+ * diubah tidak tersentuh saat deploy ulang. Set SEED_FORCE=1 untuk tetap menjalankan.
  */
 import { PrismaClient, OptionType, Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
@@ -24,6 +26,10 @@ const yes = (v: string) => v.trim().toUpperCase() === "Y";
 const int = (v: string) => (v && /^\d+$/.test(v) ? Number(v) : null);
 
 async function main() {
+  if (!process.env.SEED_FORCE && (await db.user.count()) > 0) {
+    console.log("Database sudah berisi data, seed dilewati (set SEED_FORCE=1 untuk menjalankan ulang).");
+    return;
+  }
   const outlet =
     (await db.outlet.findFirst({ where: { name: "Jagoan Gogorante" } })) ??
     (await db.outlet.create({ data: { name: "Jagoan Gogorante", brand: "Seblak Jagoan", tagline: "Jagonya Seblak Prasmanan" } }));
