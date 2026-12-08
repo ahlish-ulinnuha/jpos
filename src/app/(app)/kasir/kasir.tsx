@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { OPEN_HELD_EVENT } from "@/components/app-shell";
@@ -32,11 +33,13 @@ export function Kasir({
   products,
   kuahOptions,
   levelOptions,
+  shiftOpen,
 }: {
   categories: string[];
   products: KasirProduct[];
   kuahOptions: string[];
   levelOptions: string[];
+  shiftOpen: boolean;
 }) {
   const toast = useToast();
   const [cat, setCat] = useState(ALL);
@@ -184,6 +187,11 @@ export function Kasir({
             {c}
           </button>
         ))}
+        {!shiftOpen && (
+          <Link className="shiftwarn" href="/shift">
+            Kasir belum dibuka. <u>Buka Kasir</u>
+          </Link>
+        )}
       </nav>
 
       <section className="mid">

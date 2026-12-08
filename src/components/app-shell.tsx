@@ -9,8 +9,9 @@ import { ToastProvider } from "./toast";
 
 const MENU: { href: string; label: string; ready: boolean; owner?: boolean }[] = [
   { href: "/kasir", label: "Kasir", ready: true },
-  { href: "/penjualan", label: "Penjualan", ready: false },
-  { href: "/laporan", label: "Laporan", ready: false },
+  { href: "/shift", label: "Buka/Tutup Kasir", ready: true },
+  { href: "/penjualan", label: "Penjualan", ready: true },
+  { href: "/laporan", label: "Laporan", ready: true, owner: true },
   { href: "/produk", label: "Produk", ready: true, owner: true },
   { href: "/kategori", label: "Kategori", ready: true, owner: true },
   { href: "/inventori", label: "Inventori", ready: true, owner: true },
