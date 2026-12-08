@@ -1,0 +1,10 @@
+{
+  "name": "JPOS · Seblak Jagoan",
+  "short_name": "JPOS",
+  "start_url": "/kasir",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#ffffff",
+  "theme_color": "#942323",
+  "icons": [{ "src": "/logo.png", "sizes": "512x512", "type": "image/png" }]
+}

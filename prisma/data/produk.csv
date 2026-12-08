@@ -1,0 +1,412 @@
+nama_produk,kategori,sku,harga_jual,harga_modal,satuan,deskripsi,favorit,tampil_di_menu,monitor_stok,stok_minimum,kasir_ubah_harga,kasir_ubah_tidak_dapat_dijual
++KENCUR,Kuah,kncr,,,pcs,,T,Y,T,,T,T
+air mineral,Minuman,MN1,5000,,Botol,,T,Y,T,,T,Y
+Asam Jawa Large,Minuman,AJL,12000,,pcs,,T,Y,T,,T,T
+Asam Jawa Regular,Minuman,ASMJW,8000,,pcs,,T,Y,T,,T,T
+ayam fillet,Frozen,FR-AYAMFILLET,5000,,pcs,,T,Y,T,,T,T
+Backwurst Mini,Frozen,BWMN,4000,,pcs,,T,Y,T,,T,T
+Bakso Jumbo,Frozen,fzbjumbo,5000,,pcs,,T,Y,T,,T,T
+Bakso Vegetable,Frozen,Fr,2500,,pcs,,T,T,T,,T,T
+balado telur fz,Frozen,fzbalado,5000,,pcs,,T,Y,T,,T,T
+basi aci telur pack,Frozen Pack,FZPacitelur,4000,,pack,,T,Y,T,,T,T
+basi aci tulang rangu,Frozen,FZBasoAciTulangRangu,1500,,pcs,,T,Y,T,,T,T
+basi aci tulang rangu pack,Frozen Pack,FZPtulangrangu,5000,,pack,,T,Y,T,,T,T
+baso aci,Frozen,FZBasoAci,1500,,pcs,,T,Y,T,,T,T
+baso aci moza,Frozen,FZAciMoza,2000,,pcs,,T,Y,T,,T,Y
+baso ayam,Frozen,FZ7,2500,,Pack,,T,Y,T,,T,T
+BASO CABE,Frozen,FRBC,3000,,pcs,,T,T,T,,T,T
+BASO CABEE,Frozen,FR -BASO CABE,2500,,pcs,,T,Y,T,,T,T
+baso cumi,Frozen,FZBasoCumi,2000,,pcs,,T,Y,T,,T,T
+baso daging,Frozen,FZ20,1000,,pcs,,T,Y,T,,T,T
+baso ikan,Frozen,FZ8,2000,,Pack,,T,Y,T,,T,T
+baso ikan keju,Frozen,FR-BASOIKANKEJU,4500,,pcs,,T,Y,T,,T,T
+Baso Ikan Mercon,Frozen,M-99937,2500,,pcs,,T,Y,T,,T,Y
+BASO IKAN SPICY CHEESE,Frozen,FR-BASOIKANSPICYCHEESE,3000,,pcs,,T,Y,T,,T,T
+Baso ikan stik,Frozen,Fz-basoikanstik,2000,,pcs,,T,Y,T,,T,Y
+BASO IKAN TELUR ASIN,Frozen,FR-BASOIKANTELURASIN,3000,,pcs,,T,Y,T,,T,Y
+Baso jamur,Frozen,FR-BASO JAMUR,3000,,pcs,,T,Y,T,,T,T
+BASO JAMUR MN,Frozen,FR-BJAMUR,2000,,pcs,,T,Y,T,,T,T
+Baso Jumbo,Frozen,FR Baso Jumbo,5000,,pcs,,T,T,T,,T,T
+Baso Keju,Frozen,bskeju,4500,,pcs,,T,Y,T,,T,T
+Baso Keju Mini,Frozen,2500,2500,,Pack,,T,Y,T,,T,T
+BASO KRIKIL FZ,Frozen,fzkriwil,8000,,pcs,,T,Y,T,,T,Y
+BASO KRIWIL,Frozen,FRKWRL,2500,,pcs,,T,T,T,,T,T
+Baso lobster,Frozen,FR-BASOLOBSTER,3000,,pcs,,T,Y,T,,T,Y
+BASO LOHOA AYAM,Frozen,LHA-UU,2500,,pcs,,T,Y,T,,T,Y
+BASO MERCON,Frozen,fzmercon,1000,,pcs,,T,Y,T,,T,T
+BASO PCK,Frozen,fzbpck,10000,,1 pcs,,T,Y,T,,T,T
+BASO PEDAS,Frozen,FR- BASO PEDAS,2500,,pcs,,T,Y,T,,T,Y
+BASO PEDAS BESAR,Frozen,FZbasopds,6000,,pcs,,T,Y,T,,T,T
+baso pentol mozzarella,Frozen,FZBasoPentolMoza,1500,,pcs,,T,Y,T,,T,T
+Baso Salmon,Frozen,FR Salmon,2500,,pcs,,T,Y,T,,T,T
+BASO SAPI,Frozen,BSP-01,5000,,pcs,,T,Y,T,,T,T
+Baso Sayur,Frozen,FR-BASO SAYUR,2500,,pcs,,T,Y,T,,T,T
+baso udang,Frozen,FZ9,2000,,PACK,,T,Y,T,,T,T
+baso udangg,Frozen,FR-BASOUDANGG,2000,,1,,T,Y,T,,T,T
+basoo salmonn,,BASO SALMON-10,2500,,pcs,,T,T,T,,T,T
+basoo seafood,Frozen,FR-BASOSEAFOOD,2000,,pcs,,T,Y,T,,T,T
+BasoSalmon,Frozen,FRS91,2500,,pcs,,T,T,T,,T,T
+Basreng Crunchy,Kerupuk,basrengcrunchy,1000,,pcs,,T,Y,T,,T,T
+BEBEK,Frozen,fpFR-BEBEK,2000,,pcs,,T,Y,T,,T,T
+Bihun,Kerupuk,KPBihun,2500,,pcs,,T,Y,T,,T,T
+BIHUN PANCING,Kerupuk,krpkbhn,3000,,pcs,,T,T,T,,T,T
+Bihunku,Kerupuk,KR-BIHUNKU,4000,,pcs,,T,Y,T,,T,T
+BINTANG,Frozen,FR-BINTANG,2500,,pcs,,T,Y,T,,T,T
+Bintang Ikan,Frozen,FR Bintang,2500,,pcs,,T,T,T,,T,T
+BINTANG IKAN KECIL,Frozen,frzbntng,2000,,pcs,,T,T,T,,T,T
+BINTANG KECIL,Frozen,FZBINTANG,2000,,pcs,,T,Y,T,,T,T
+Bolado Telur,Frozen,FR009,5000,,pcs,,T,T,T,,T,T
+Bolado Telurr,Frozen,FR-BOLADOTELUR,5000,,pcs,,T,Y,T,,T,T
+Bratwurst Blackpapper Mini,Frozen,BRWBPPMN,2500,,pcs,,T,Y,T,,T,T
+Bundling Cheese Crust x Signature Drink,Snack,SNBundling,15000,,pcs,Bundling Cheese Crust x Signature Drink,T,Y,T,,T,T
+cappucino,Minuman,MI-CAPPUCINO,10000,,pcs,,T,Y,T,,T,T
+CECEK,Sayuran,DTA,2500,,pcs,,T,Y,T,,T,Y
+ceker,Frozen,FZ11,2500,,Pack,,T,Y,T,,T,T
+ceker pedas,Snack,ckr,10000,,pcs,,T,Y,T,,T,Y
+Ceker tanpa tulang,Frozen,FRCKR,3000,,pcs,,T,T,T,,T,T
+charge,Charge,CHARGE -1,2000,,pcs,,T,Y,T,,T,Y
+cheers,Minuman,MN07,4000,,pcs,,T,Y,T,,T,T
+Cheese Crust,Snack,SNCC,10000,,pcs,,T,Y,T,,T,T
+Cheese French Fries,Snack,SNFF,12000,,pack,,T,Y,T,,T,Y
+chicken cake roll,Frozen,FR -cakeroll,3000,,pcs,,T,Y,T,,T,Y
+CHICKEN KATSU,Snack,C-007886,6000,,pcs,,T,Y,T,,T,Y
+CHICKEN ROLL,Frozen,CR,3000,,pcs,,T,Y,T,,T,Y
+chikuwa,Frozen,FZ14,2000,,Pack,,T,Y,T,,T,T
+Chikuwa Long,Frozen,FR-CHKW,3500,,pcs,,T,T,T,,T,T
+chikuwa longg,Frozen,FR-CHIKUWA LONG,3500,,pcs,,T,Y,T,,T,T
+CHURROS IKAN,Frozen,CHRS-FZ,1000,,pcs,,T,Y,T,,T,Y
+Cilok,Frozen,fzcilok,2000,,pcs,,T,Y,T,,T,Y
+Cilok bambu,Frozen,FZSosisbambu,3000,,pcs,,T,Y,T,,T,Y
+Cilok Buah,Frozen,CLK BUAH,2500,,pcs,,T,Y,T,,T,T
+Cilok CABE,Frozen,F-000478,1500,,pcs,,T,Y,T,,T,Y
+Cilok Kejuu,Frozen,FR-CILOKKEJU,1500,,pcs,,T,Y,T,,T,T
+CILOK PEDAS,Frozen,CTP,1500,,pcs,,T,Y,T,,T,Y
+Cilok TELUR,Frozen,H-000067,1500,,pcs,,T,Y,T,,T,Y
+cilok telur puyuhh,,FR -ciloktelurpuyuh,1500,,pcs,,T,T,T,,T,T
+cirawang,Frozen,FR-CIRAWANG,2500,,pcs,,T,Y,T,,T,Y
+coca cola,Minuman,MNCocaCola,7000,,pcs,,T,Y,T,,T,T
+Coffee Latte,Minuman,MNCL,12000,,pcs,,T,Y,T,,T,T
+Cool Time/Isoplus Coconut Wtr,Minuman,cooltime,7000,,pcs,,T,Y,T,,T,T
+CORAH,Frozen,FR-Cirawi,1500,,pcs,,T,Y,T,,T,Y
+crab finger,Frozen,FZCRBFINGER,2500,,pcs,,T,Y,T,,T,T
+crab stick,Frozen,FZ15,2500,,Pack,,T,Y,T,,T,T
+cuanki lidah,Kerupuk,KRP1,1000,,Pack,,T,Y,T,,T,T
+cuanki tahu,Kerupuk,KRP33,1000,,pcs,,T,Y,T,200,T,T
+cuanki tahu besar,Kerupuk,KR-CUANKITAHUBESAR,1000,,pcs,,T,Y,T,,T,T
+cumii,Frozen,FR-CUMII,2000,,pcs,,T,Y,T,,T,T
+D keju premium,Frozen,FRDP,3500,,pcs,,T,T,T,,T,T
+dumpling ayam,Frozen,FZ3,3500,,Pack,,T,Y,T,,T,T
+dumpling ayam premium,Frozen,FR-DUMPLINGAYAMPREM,3500,,pcs,,T,Y,T,,T,Y
+dumpling bulgogi,Frozen,FZDumplingBulgogi,3500,,pcs,,T,Y,T,,T,T
+Dumpling dimsum ikan,Frozen,D-000068,3500,,pcs,,T,Y,T,,T,Y
+dumpling keju,Frozen,FZ2,3500,,Pack,,T,Y,T,,T,T
+Dumpling Keju Premium,Frozen,FR-DUMPLING KEJU PREMIUM,3500,,pcs,,T,Y,T,,T,T
+dumpling specy chees fz,Frozen,fzspicy,3500,,pcs,,T,Y,T,,T,T
+dumpling spicy cheese,Frozen,FZDumplingSpicy,3500,,pcs,,T,Y,T,,T,T
+dumpling spicy chicken,Frozen,FRDPLING900,3500,,pcs,,T,Y,T,,T,T
+DUMPLING SPICY CHIKEN,Frozen,frzdck,3500,,pcs,,T,T,T,,T,T
+DUMPLING TOBICO,Frozen,FRTBC,3500,,pcs,,T,T,T,,T,T
+DumplingTelurAsin,Frozen,FZD,3500,,pcs,,T,T,T,,T,T
+DUO TWISTER,Frozen,FRDT,3500,,pcs,,T,T,T,,T,T
+DUO TWISTER CIDEA,Frozen,fzcidea,3000,,pcs,,T,Y,T,,T,T
+duo twister shifudo,Frozen,FZ5,2000,,Pack,,T,Y,T,,T,Y
+EKADO AYAM,Snack,SEKDA,3000,,pcs,,T,Y,T,,T,Y
+ekor udang,Frozen,FZ1,3000,,Pack,,T,Y,T,,T,T
+Enoki Beef Roll,Frozen,FR-ENOKI BEFF,6000,,pcs,,T,Y,T,,T,Y
+enoki golden,Sayuran,GLNE-33,3500,,pcs,,T,Y,T,,T,T
+Eomuk Bar,Frozen,FRZEB,6000,,pcs,,T,T,T,,T,T
+EOMUK SPICY/VEGETABLE,Frozen,FR-EOMUKSV,4000,,pcs,,T,Y,T,,T,Y
+Es Cappucinoo,Minuman,MI-CAPPUCINO,12000,,pcs,,T,Y,T,,T,Y
+Es Cendol Premium Large,Minuman,Cdlpl,12000,,pcs,,T,Y,T,,T,T
+Es Cendol Premium Regular,Minuman,MI-CENDOLPREMIUM,8000,,pcs,,T,Y,T,,T,T
+Es Gurin Large,Minuman,mnesgurinlarge,12000,,pack,,T,Y,T,,T,T
+Es Gurin Regular,Minuman,MNIceGurin,8000,,Pack,,T,Y,T,,T,T
+ES Pandanova,Minuman,MI-PANDANOVA,10000,,pcs,,T,Y,T,,T,T
+Es Teh Leci Large,Minuman,MN Lacy L,9000,,pcs,,T,Y,T,,T,Y
+Es Teh Leci Regular,Minuman,MN Lacy,7000,,pcs,,T,Y,T,,T,Y
+Es Teh Lemon Large,Minuman,MN Lemon Teh L,9000,,pcs,,T,Y,T,,T,Y
+Es Teh Lemon Regular,Minuman,MN Lemon Teh R,7000,,pcs,,T,Y,T,,T,Y
+ES Teh Original - Large,Minuman,MN 06,7000,,pcs,,T,Y,T,,T,T
+ES Teh Regular,Minuman,MN 10,5000,,pcs,,T,Y,T,,T,T
+ET Strawberry lemon (R),Minuman,MI-STRAWBERRY LEMON,8000,,pcs,,T,Y,T,,T,T
+ET STRAWBERRY LEMON Large,Minuman,MI-STRAWBERRY LEMON,12000,,pcs,,T,Y,T,,T,T
+fanta,Minuman,MNFanta,7000,,pcs,,T,Y,T,,T,T
+Fish & Soy,,FR FS,3000,,pcs,,T,T,T,,T,T
+Fish Bar Mini,Frozen,FRFBR,2500,,pcs,,T,T,T,,T,T
+fish barmini,Frozen,FR-FISHBARMINI,2000,,pcs,,T,Y,T,,T,T
+Fish Cake,Frozen,FZFC,3000,,pcs,,T,Y,T,,T,T
+Fish Cake Jepang,Frozen,FR0900,2500,,pcs,,T,T,T,,T,T
+Fish cake roll,Frozen,FRZCKR,3000,,pcs,,T,T,T,,T,T
+fish coin,Frozen,FZ13,2000,,Pack,,T,Y,T,,T,Y
+fish lobster,Frozen,FZlbstr,2000,,pcs,,T,Y,T,,T,T
+FISH ROL LOBSTER,Frozen,FRLBSR,2000,,pcs,,T,T,T,,T,T
+Fish Roll,Frozen,FR-Fishroll,3000,,pcs,,T,Y,T,,T,T
+fish roll ayam,Frozen,FR,3000,,pcs,,T,T,T,,T,T
+fish roll chesee,Frozen,FR-FISHROLLCHESEE,3500,,pcs,,T,Y,T,,T,T
+fish roll keju,Frozen,fzkeju,3000,,pcs,,T,Y,T,,T,T
+fish roll lobster,Frozen,FR-FISHROLLLOBSTER,2000,,pcs,,T,Y,T,,T,T
+fish tofu,Frozen,FZ-fishtofu,2500,,pcs,,T,Y,T,,T,T
+fish tofu kecil,Frozen,FR-FISHTOFUKECIL,2000,,pcs,,T,Y,T,,T,T
+flower twister,Frozen,FZ4,2500,,Pack,,T,Y,T,,T,T
+French odeng,Snack,F-00088,7000,,pcs,,T,Y,T,,T,Y
+FUDAI,Frozen,FDA1122,3500,,pcs,,T,Y,T,,T,T
+GINGER TEA,Minuman,GNT001,12000,,pcs,,T,Y,T,,T,T
+GURIH,Kuah,kuahpedasgurih,,,pcs,,T,Y,T,,T,T
+Ice Cream Bread,Dessert,DSIceCreamBread,18000,,pcs,,T,Y,T,,T,T
+Ice Cream Bread Promo,Dessert,DSIceCreamBreadPromo,10000,,pcs,,T,T,T,,T,T
+Ice Cream Regular,Dessert,DSIceCreamR,12000,,pcs,,T,Y,T,,T,T
+Iga,Frozen,skuiga,10000,,pcs,,T,Y,T,,T,T
+Ikan Cheese,Frozen,FR-IKANCHEESE,6000,,pcs,,T,Y,T,,T,T
+JAGO HEMAT,Menu Paket,MENU PAKET-HEMAT,10000,,pcs,,T,Y,T,,T,T
+Jago Hemat 1,Paket Hemat,PH1,10000,,Porsi,"Makaroni, Kerupuk, Sosis, Telur, Sawi",T,Y,T,,T,T
+Jago Hemat 2,Paket Hemat,PH2,10000,,Porsi,"Makaroni, Kerupuk, Baso Ayam, Telur, Sawi",T,Y,T,,T,T
+Jago Hemat 3,Paket Hemat,PH3,10000,,Porsi,"Makaroni, Kerupuk, Tempura, Telur, Sawi",T,Y,T,,T,T
+Jagoan Hitam,Menu Paket,PKHitam,20000,,pcs,,T,Y,T,,T,Y
+Jagoan Merah,Menu Paket,PKMerah,25000,,pcs,,T,Y,T,,T,Y
+Jagoan Paket 25K,Menu Paket Online,PKOL25,25000,,bks,,T,Y,T,,T,T
+Jagoan Paket 30K,Menu Paket Online,PKOL30K,30000,,pcs,,T,Y,T,,T,T
+Jagoan Putih,Menu Paket,PKPutih,15000,,pcs,,T,Y,T,,T,Y
+jamur enoki,Sayuran,SY4,2500,,Pack,,T,Y,T,,T,T
+JAMUR KANCING,Sayuran,KPNG-SY,2000,,pcs,,T,Y,T,,T,T
+Jamur Kuping,Sayuran,SR100,5000,,pcs,,T,T,T,,T,T
+JAMUR OYSTER,Sayuran,K-0000475,5000,,pcs,,T,Y,T,,T,Y
+jamur salju,Sayuran,SY-JAMUR SALJU,3000,,pcs,,T,Y,T,,T,T
+Jamur Salju SY,Sayuran,S-00021,3000,,pcs,,T,Y,T,,T,Y
+JAMUR SHIMEJI,Sayuran,FRJMJHI,3500,,pcs,,T,T,T,,T,T
+Jamur Shimejii,Sayuran,SA-JAMURSHIMEJI,3500,,pcs,,T,Y,T,,T,T
+Jamur Shitake,Sayuran,SY06,2500,,pcs,,T,Y,T,,T,T
+k bawang putih,Kerupuk,KRP20,1000,,Pack,,T,Y,T,,T,T
+k jaat,Kerupuk,KRP22,1000,,Pack,,T,Y,T,,T,Y
+k pelangi warna,Kerupuk,KPPelangiWarna,1500,,pcs,,T,Y,T,,T,Y
+k stick orange,Kerupuk,KP30,2000,,Pack,,T,Y,T,,T,T
+k. bawang bintang,Kerupuk,KP31,1000,,pcs,,T,Y,T,302,T,T
+k. bawang kuning,Kerupuk,KRP17,1500,,Pack,,T,Y,T,55,T,T
+k. bawang warna,Kerupuk,KRP7,1000,,Pack,,T,Y,T,50,T,T
+k. ikan warna,Kerupuk,KRP8,1000,,Pack,,T,Y,T,195,T,T
+k. keong warna,Kerupuk,KRP19,1000,,Pack,,T,Y,T,93,T,T
+k. mawar putih,Kerupuk,KRP9,1500,,Pack,,T,Y,T,148,T,T
+k. mawar warna,Kerupuk,KRP6,1500,,Pack,,T,Y,T,170,T,T
+k. stick potato,Kerupuk,KRP11,2000,,Pack,,T,Y,T,72,T,T
+k. taro warna,Kerupuk,KRP4,1000,,Pack,,T,Y,T,311,T,T
+Kekian,Frozen,fzkekian,2500,,pcs,,T,Y,T,,T,T
+kembang cumi,Frozen,FZ10,2000,,Pack,,T,Y,T,,T,T
+Kembang Tahu,Kerupuk,KRPKT,2500,,pcs,,T,T,T,,T,T
+Kembang Tahu Besar,Kerupuk,KTJbo,3500,,pcs,,T,Y,T,,T,T
+Kembang Tahuu,Kerupuk,KR-KEMBANGTAHU,2500,,pcs,,T,Y,T,,T,T
+Kentang Goreng,Snack,snktg,10000,,pcs,,T,Y,T,,T,T
+kepiting analog,Frozen,FR-002123,2000,,pcs,,T,Y,T,,T,Y
+Kerupuk Tangga,Kerupuk,KRP5,1000,,Pack,,T,Y,T,99,T,T
+Kikil Sapi,Frozen,FZkikil,5000,,pcs,,T,Y,T,,T,T
+KING OISTER,Sayuran,SOISTER,5000,,pcs,,T,Y,T,,T,T
+Kopi Gula Aren,Minuman,MNKGL,12000,,pcs,,T,Y,T,,T,T
+Korean Fish,Frozen,FRK,5500,,pcs,,T,T,T,,T,T
+Korean Fishh,Frozen,FR-KOREANFISH,5500,,pcs,,T,Y,T,,T,T
+kornet,Frozen,FZKornet,3500,,pcs,,T,Y,T,,T,T
+KUAH ASIN,Kuah,kuahpedasasin,,,pcs,,T,Y,T,,T,T
+KUAH ASIN GURIH,Kuah,KHASINGURIH,,,Pack,,T,Y,T,,T,T
+KUAH BANYAK,Kuah,kuahbanyak,,,pcs,,T,Y,T,,T,Y
+KUAH DIKIT,Kuah,kuahdikit,,,pcs,,T,Y,T,,T,T
+KUAH GURIH MANIS,Kuah,K00523,,,pcs,,T,Y,T,,T,T
+KUAH NYEMEK,Kuah,KH2,,,Pack,,T,Y,T,,T,T
+KUAH ORIGINAL (SOP),Kuah,KH1,,,pcs,,T,Y,T,,T,Y
+KUAH PEDAS MANIS,Kuah,KH3,,,Pack,,T,Y,T,,T,T
+KUAH SEDANG,Kuah,KUAHSEDANG,,,pcs,,T,Y,T,,T,T
+kue ikan,Frozen,FzKueIkan,1500,,pcs,,T,Y,T,,T,T
+Kue Ikan Fish,Frozen,FZKueIkan,4000,,pcs,,T,Y,T,,T,T
+KUE IKAN JEPANGG,Frozen,FR-KUEIKANJEPANG,2500,,pcs,,T,Y,T,,T,T
+Kue Ikan Kukus Warna,Frozen,FRWarna,,,pcs,,T,T,T,,T,Y
+kue ikan pedas,Frozen,FZKueIkanPedas,2500,,pcs,,T,Y,T,,T,T
+KUE IKAN PEDAS JUMBO,Frozen,FRKJ,5000,,pcs,,T,T,T,,T,T
+KUE IKAN RASA PEDAS,Frozen,FR-KUEIKANRASA PEDAS,5000,,pcs,,T,Y,T,,T,T
+KUE IKAN WARNA,Frozen,FR-KUEIKAN,2000,,pcs,,T,Y,T,,T,T
+kue kepiting,Frozen,FZKueKepiting,2000,,pcs,,T,Y,T,,T,T
+KULIT,Frozen,KLT-66,4000,,pcs,,T,Y,T,,T,T
+kwetiau,Sayuran,SYKwetiau,2000,,pcs,,T,Y,T,,T,T
+KWETIAU KERING,Kerupuk,ktwkrng,3000,,pcs,,T,Y,T,,T,Y
+Lemongrass (R),Minuman,MI-LEMONGRASS,8000,,pcs,,T,Y,T,,T,T
+Lemongrass Large,Minuman,MI-LEMONGRASS,12000,,pcs,,T,Y,T,,T,T
+LEVEL ++,Level Pedas,LP4,1000,,Pack,"untuk level 4 keatas, tambah 2 quantity untuk level 5, dst",T,Y,T,,T,T
+level +++,Charge,L-02115,1000,,pcs,,T,Y,T,,T,T
+LEVEL 0,Level Pedas,LVLKH,,,pcs,,T,Y,T,,T,T
+LEVEL 1,Level Pedas,LV1,,,Pack,,T,Y,T,,T,T
+LEVEL 2,Level Pedas,LE-LEVELPEDASS,,,pcs,,T,Y,T,,T,T
+LEVEL 3,Level Pedas,LE-LEVELPEDASS,,,pcs,,T,Y,T,,T,T
+LEVEL 4,Level Pedas,LVL4,1000,,pcs,,T,Y,T,,T,T
+LEVEL 5,Level Pedas,LVL5,2000,,pcs,,T,Y,T,,T,T
+LEVEL 6,Level Pedas,LEVEL6,3000,,pcs,,T,Y,T,,T,T
+LEVEL SETENGAH,Level Pedas,LVLSTGH07,,,pcs,,T,Y,T,,T,T
+Lumpia,Frozen,L-000043,2500,,pcs,,T,Y,T,,T,T
+makaroni,Kerupuk,KRP3,1000,,Pack,,T,Y,T,,T,T
+makaroni kerang,Kerupuk,KRP21,1000,,Pack,,T,Y,T,125,T,T
+makaroni spiral,Kerupuk,KRP15,1500,,Pack,,T,Y,T,,T,T
+Mango Smoothie,Minuman,DRKMANGSMO,12000,,pcs,,T,Y,T,,T,T
+Mie Garing,Kerupuk,KpMie Garing,6000,,Pack,Mie Garing,T,Y,T,,T,Y
+mie gedek,,KRP12,2500,,Pack,,T,T,T,1,T,T
+Mie gelas,Kerupuk,KRPMie gelas,2500,,pcs,,T,Y,T,,T,T
+MIE GLOSOR,Kerupuk,FR-MIE JELETOT,3000,,pcs,,T,Y,T,,T,Y
+mie instan,Kerupuk,KRMie,4000,,pcs,,T,Y,T,,T,T
+mie instan richeese,Kerupuk,KrpRichesee,5000,,pcs,,T,Y,T,,T,Y
+Mie Jagoan ChilO,Paket Hemat,miejagoco,10000,,pack,,T,Y,T,,T,T
+mie kering,Kerupuk,KR-MIEKERING,2000,,pcs,,T,Y,T,,T,T
+mie keriting,,KRP10,2000,,Pack,,T,T,T,1,T,T
+MIE KUNING,Kerupuk,KRPKMIE,2000,,pcs,,T,T,T,,T,T
+Mie Rainbow,Kerupuk,Kpmierainbow,5000,,Pack,,T,Y,T,,T,Y
+Mie sayur,Kerupuk,KRPK,6000,,pcs,,T,T,T,,T,T
+Mie Sayur pokcoy / sawi,Kerupuk,KR-MIE SAYUR,6000,,pcs,,T,Y,T,,T,T
+Mie Soun,Kerupuk,KR-MIESOUN,3500,,pcs,,T,Y,T,,T,Y
+Mie Telur,Kerupuk,KPMieTelur,3500,,pcs,,T,Y,T,,T,T
+Mie Tiau Kering,Kerupuk,Kpmitau,3500,,pcs,,T,Y,T,,T,T
+mineral mini,Minuman,MI-MINERALMINI,2500,,pcs,,T,Y,T,,T,T
+msedap tasty,Kerupuk,krpsedaptasty,7000,,pcs,msedap tasty,T,Y,T,,T,T
+Narutomaki,Frozen,FR-NARUTOMAKI,3000,,pcs,,T,Y,T,,T,T
+Nipis Madu,Minuman,7000,7000,,pcs,,T,Y,T,,T,Y
+nori fish roll,Frozen,FZ-FishStick,2500,,pcs,,T,Y,T,,T,T
+Nori Gulung,Kerupuk,KRNRI,3000,,pcs,,T,T,T,,T,T
+Nori Gulungg,Kerupuk,KR-NORIGULUNG,3000,,pcs,,T,Y,T,,T,T
+NORI LEMBAR,Kerupuk,NR 00029,5000,,pcs,,T,Y,T,,T,T
+NORI POP,Kerupuk,KR050,3000,,pcs,,T,T,T,,T,T
+nori rumput laut,Kerupuk,KRPNori,3000,,pcs,,T,Y,T,,T,T
+nori tabur,Kerupuk,fr,3000,,pcs,,T,T,T,,T,T
+Nori Tabur New,Kerupuk,KR NR,3000,,pcs,,T,Y,T,,T,T
+Nugget,Snack,snng,10000,,pcs,,T,Y,T,,T,T
+Nugget Special,Snack,SNNG,20000,,pack,,T,Y,T,,T,Y
+odeng,Frozen,FZOdeng,3000,,pcs,,T,Y,T,,T,T
+Odeng Gulung,Frozen,FR-ODNG,6000,,pcs,,T,T,T,,T,T
+ODENG IDM,Frozen,FR-ODENGIDM,2000,,pcs,,T,Y,T,,T,Y
+Odeng lebar,Frozen,FROZ,5000,,pcs,,T,T,T,,T,T
+odeng lebar prem,Frozen,D-000087,6000,,pcs,,T,Y,T,,T,T
+Odeng Lebar Spacy,Frozen,F-002025,5000,,pcs,,T,Y,T,,T,T
+Odeng Lebarr,Frozen,FR-ODENGLEBAR,5000,,pcs,,T,Y,T,,T,T
+ongkir 10000,Ongkir,OK10000,10000,,Pack,,T,Y,T,,T,T
+ongkir 11000,Ongkir,OK11000,11000,,Pack,,T,Y,T,,T,T
+ongkir 12000,Ongkir,OK12000,12000,,Pack,,T,Y,T,,T,T
+ONGKIR 2000,Ongkir,ONGK2,2000,,pcs,,T,Y,T,,T,T
+ONGKIR 3.000,Ongkir,ON-003,3000,,pcs,,T,Y,T,,T,T
+ongkir 5000,Ongkir,000-1,5000,,pcs,,T,Y,T,,T,Y
+ongkir 6000,Ongkir,ON-ONGKIR,6000,,pcs,,T,Y,T,,T,T
+ongkir 7000,Ongkir,OK7000,7000,,Pack,,T,Y,T,,T,T
+ongkir 8000,Ongkir,okr8000,8000,,pcs,,T,Y,T,,T,T
+ongkir 9000,Ongkir,OK9000,9000,,Pack,,T,Y,T,,T,T
+Otak otak ikan,Frozen,O-000897,2000,,pcs,,T,Y,T,,T,T
+Otak Otak Mini,Frozen,FR Mini Otak Otak,2000,,pcs,,T,Y,T,,T,T
+otak otak sedang,Frozen,FROS,2500,,pcs,,T,T,T,,T,T
+otak otak sedeng fz,Frozen,fzsedang,2500,,pcs,,T,Y,T,,T,T
+otak-otak,Frozen,FZ16,4000,,Pack,,T,Y,T,,T,T
+otak-otak jumbo singapore,Frozen,FZ-OtakJumbo,8000,,pcs,,T,Y,T,,T,T
+packaging paper bowl,Packaging,PKBungkus,2000,,pcs,,T,Y,T,,T,T
+packaging tin wall,Packaging,pcktinwall,2500,,Pack,,T,Y,T,,T,T
+pakcoy,Sayuran,SY3,2000,,Pack,,T,Y,T,,T,T
+Paket AYCE,Menu Paket,MP-ALL YOU CAN EAT,15000,,pcs,,T,Y,T,,T,Y
+Paket Jagoan 1,Menu Paket,PKTJG1,20000,,pack,,T,Y,T,,T,T
+Paket Jagoan 2,Menu Paket,PKTJG2,25000,,pack,,T,Y,T,,T,T
+Paket Jagoan 3,Menu Paket,PKTJG3,30000,,pack,,T,Y,T,,T,T
+Paket Seblak Enoki Beef,Menu Paket,PKTENBEEF,28000,,pack,,T,Y,T,,T,Y
+PATRIC,Frozen,FR-PATRIC,2000,,pcs,,T,Y,T,,T,T
+patrick,Frozen,fzptrk,2000,,pcs,,T,Y,T,,T,T
+pilus cikur,Kerupuk,KRP2,1000,,Pack,,T,Y,T,,T,T
+Prem.Twister,Frozen,FPW,2000,,pcs,,T,T,T,,T,T
+Pudding Caramel,Dessert,FZPuddingCaramel,15000,,pcs,,T,Y,T,,T,T
+Pudding Caramel with Ice Cream,Dessert,MNFZPuddingIceCream,18000,,pcs,,T,Y,T,,T,T
+PUTER,Frozen,FR-CUMI RING,5000,,pcs,,T,Y,T,,T,Y
+puter,Frozen,fzputer,5000,,pcs,,T,Y,T,,T,T
+Rolade,Frozen,FZRolade,5000,,pcs,,T,Y,T,,T,Y
+ROLADE SMILE,Frozen,frzsml,2000,,pcs,,T,T,T,,T,T
+Salju Jamur,Sayuran,JM07,3000,,pcs,,T,T,T,,T,T
+sawi hijau,Sayuran,SY2,1500,,Pack,,T,Y,T,,T,Y
+sawi putih,Sayuran,SY1,1500,,Pack,,T,Y,T,,T,Y
+sayap,Frozen,FZ12,5000,,Pack,,T,Y,T,,T,T
+scalop,Frozen,FZScalop,2000,,pcs,,T,Y,T,,T,T
+seblak bakso,Menu Paket,MP4,10000,,Porsi,"Original, Bakso",T,T,T,,T,T
+Seblak Carbonara,Menu Paket,sblkkrbnr,20000,,pcs,,T,Y,T,,T,Y
+seblak ceker,Menu Paket,MP5,12000,,Porsi,"Original, Ceker",T,T,T,,T,T
+seblak original,Menu Paket,MP1,8000,,porsi,"Kerupuk, Makaroni, Telur",T,T,T,,T,T
+seblak original sayur,Menu Paket,MP2,8000,,Porsi,"Kerupuk, Makaroni, Telur, Sayur",T,T,T,,T,T
+seblak sosis,Menu Paket,MP3,10000,,Porsi,"Original, sosis",T,T,T,,T,T
+seblak special,Menu Paket,MP6,15000,,Porsi,"Original, Bakso, Ceker, Dumpling",T,T,T,,T,T
+Shirmp Fish Stick,Frozen,S-000976,2000,,pcs,,T,Y,T,,T,T
+shrimp cake roll,Frozen,FR-SHRIMPCAKEROLL,3000,,pcs,,T,Y,T,,T,Y
+SHRIMP FISH STICK,Frozen,fishstick,2000,,pcs,,T,Y,T,,T,T
+Shrimp Roll,Frozen,FR-SHRIMP ROLL,2500,,pcs,,T,Y,T,,T,T
+ShrimpRoll,Frozen,FR800,2500,,pcs,,T,T,T,,T,T
+SIOMAY,Frozen,SM -0123,6000,,pcs,,T,Y,T,,T,T
+siomay basah,Frozen,FZSiomayBasah,2500,,pcs,,T,Y,T,,T,T
+Siomay ikan udang,,FR-SIOMAYIKANUDANG,2500,,pcs,,T,T,T,,T,T
+siomay kering,Kerupuk,KRP14,2000,,Pack,,T,Y,T,172,T,T
+Siomay kering besar,Kerupuk,KR-SIOMAYKERINGBESAR,2500,,pcs,,T,Y,T,,T,Y
+SIOMAY KULIT TAHU,Frozen,KTH,3500,,pcs,,T,Y,T,,T,T
+Siomay Mercon,Frozen,FZSIOMer,3000,,pcs,,T,Y,T,,T,Y
+Siomay Segitiga,Kerupuk,KpSiomaySgt,2500,,pack,,T,Y,T,,T,Y
+smoke beef,Frozen,FRSM,1500,,pcs,,T,T,T,,T,T
+Smoked Beef,Frozen,FZSmokedBeef,6000,,pcs,,T,Y,T,,T,T
+SNACK,Snack,fzsnck,15000,,pcs,,T,Y,T,,T,T
+SNACK JEPANG,Kerupuk,jpg-325,10000,,pcs,,T,Y,T,,T,Y
+SOGO,Kerupuk,SOGO1,2000,,pcs,,T,Y,T,,T,T
+SOS DAGING AYAM,Frozen,SOSDA,3000,,pcs,,T,Y,T,,T,T
+SOSIS,Frozen,FR-00068,3000,,pcs,,T,Y,T,,T,T
+sosis ayam,Frozen,FZ6,2500,,Pack,,T,Y,T,,T,T
+SOSIS AYAM COKLAT,Frozen,fzsalju,1500,,pcs,,T,Y,T,,T,Y
+SOSIS AYAM JUMBO,Frozen,FR-SOSISCOKLAT,3000,,pcs,,T,Y,T,,T,Y
+SOSIS BAMBU,Frozen,FZ-SOSIS BAMBUTL,2000,,pcs,,T,Y,T,,T,T
+SOSIS BLACKPAPER,Frozen,FZPacisosis,4000,,pack,,T,Y,T,,T,Y
+sosis cocktail,Frozen,FZCOCTAIL,2500,,pcs,,T,Y,T,,T,T
+SOSIS FIESTA,Frozen,FZSF,3000,,pcs,,T,Y,T,,T,Y
+sosis jumbo,Frozen,FZSosisJumbo,6000,,pcs,,T,Y,T,,T,T
+sosis kanzler,Frozen,fzkanzlermini,10000,,pcs,,T,Y,T,,T,Y
+SOSIS KEJU BSR,Frozen,SOSKJU,4000,,pcs,,T,Y,T,,T,T
+SOSIS KEJU MINI,Frozen,FR-SOSIS KEJU MINI,2500,,pcs,,T,Y,T,,T,T
+Sosis Mini,Frozen,fzsosismini,2500,,Pack,,T,Y,T,,T,T
+SOSIS PACK,Frozen,fzspck,8000,,pcs,,T,Y,T,,T,T
+Sosis Salju,Frozen,SJFR,2000,,pcs,,T,T,T,,T,T
+sosis sapi,Frozen,fzsosissapi,4000,,pcs,,T,Y,T,,T,Y
+Spageti,Kerupuk,kpspg,5000,,pcs,,T,T,T,,T,T
+Spaghetti,Kerupuk,KR-SPAGHETTI,5000,,pcs,,T,Y,T,,T,T
+sprite,Minuman,MNSprite,7000,,pcs,,T,Y,T,,T,T
+"SQUASH (orange, melon, lemon)",Minuman,MI-SQUASH,10000,,pcs,,T,Y,T,,T,T
+squid cake roll,Frozen,FR-SQUIDCAKEROLL,3000,,pcs,,T,Y,T,,T,T
+Squid cakeroll,Frozen,FR00567,3000,,pcs,,T,Y,T,,T,Y
+STEAK SALJU,Frozen,steck salju,2500,,pcs,,T,Y,T,,T,Y
+stick kepiting,Frozen,FR Stick Kepiting,2500,,pcs,,T,Y,T,,T,T
+Stik ikan,Frozen,I- 000123,2500,,pcs,,T,Y,T,,T,T
+Strawberry Smoothie,Minuman,DRKSTROSMO,12000,,pcs,,T,Y,T,,T,T
+SUKI,Frozen,fr-suki,3000,,pcs,,T,Y,T,,T,Y
+SUKII,Frozen,F-007884,3500,,pcs,,T,Y,T,,T,T
+SUKRO,Kerupuk,kpsukrotictac,7000,,pcs,,T,Y,T,,T,Y
+TAHU ACI,Frozen,T-007885,1000,,pcs,,T,Y,T,,T,T
+tahu bakso,Frozen,FZTahuBakso,1500,,Pack,Tahu Bakso,T,Y,T,,T,T
+Tahu Bakso Ikan,Frozen,FR-TAHU BAKSO IKAN,2500,,pcs,,T,Y,T,,T,T
+tahu baso seafood,Frozen,FZ17,3000,,Pack,,T,Y,T,,T,T
+TAHU BULAT,Frozen,TAHU-BU,2500,,pcs,,T,Y,T,,T,T
+Tahu Cilot,Frozen,FZTahuCilot,2500,,pa,,T,Y,T,,T,T
+TAHU IKAN,Frozen,fzthk,2000,,pcs,,T,Y,T,,T,T
+Tahu Tuna,Frozen,FRTtuna,2500,,pcs,,T,T,T,,T,T
+Tahu Tunaaa,Frozen,T-000572,2500,,pcs,,T,Y,T,,T,T
+TAHU UDANG,Frozen,THU SP,8000,,pcs,,T,Y,T,,T,Y
+teh pucuk,Minuman,MN2,4000,,Botol,,T,Y,T,,T,T
+telur ayam,Kerupuk,KRP13,4000,,Pack,,T,Y,T,,T,T
+TELUR KAMPUNG,Kerupuk,KPG AYM,6000,,pcs,,T,Y,T,,T,Y
+TELUR OMEGA,Kerupuk,KRNGOMEGA,5000,,pcs,,T,Y,T,,T,T
+telur puyuh,Kerupuk,KRP24,5000,,Pack,,T,Y,T,,T,T
+Tempura,Frozen,FR-Tempura,2000,,pcs,,T,Y,T,,T,T
+Tempura kotak,Frozen,FZ-tempurakotak,3000,,pcs,,T,Y,T,,T,Y
+Tempura Kotak SK,Frozen,S-000827,3000,,pcs,,T,Y,T,,T,T
+TEMPURA NP,Frozen,FR-TEMPURA NP,1500,,pcs,,T,Y,T,,T,T
+Tempuraa,Frozen,FR-TEMPURA,2000,,pcs,,T,Y,T,,T,T
+tetelan,Frozen,skutetelan,7000,,pcs,,T,Y,T,,T,T
+THAI TEA,Minuman,MNMTHT,5000,,pcs,,T,Y,T,,T,Y
+thinwall,Charge,charger thinwall,2000,,pcs,,T,T,T,,T,T
+tic tac,Kerupuk,KR-TICTAC,2000,,pcs,,T,Y,T,,T,T
+Tictac mini,Kerupuk,KRTC05,2000,,pcs,,T,T,T,,T,T
+Tofu Roll,Kerupuk,TofuRoll,5500,,Pack,,T,Y,T,,T,T
+Tofu Sandwich,Frozen,FZTofuSandwich,2000,,pcs,,T,Y,T,,T,T
+Topping Bawa Sendiri,Ongkir,TP,3000,,pcs,,T,Y,T,,T,T
+TOPPING KEJU,Charge,TPNGKJ,3000,,pcs,,T,Y,T,,T,T
+Tulang,Frozen,FR Tulang,2000,,pcs,,T,T,T,,T,T
+TULANG SAPI,Frozen,frztls,1500,,pcs,,T,T,T,,T,T
+TULANG SAPII,Frozen,FR-TULANGSAPI,1500,,pcs,,T,Y,T,,T,T
+TULANGAN,Frozen,FR-TULANGAN,3000,,pcs,,T,Y,T,,T,T
+twister ikan,Frozen,FR-TWISTERIKAN,2000,,pcs,,T,Y,T,,T,T
+UDANG AYAM ROLL,Frozen,FR-UDANGAYAMROLL,2500,,pcs,,T,Y,T,,T,T
+Vegekado,Frozen,FZVegekado,3000,,pcs,,T,Y,T,,T,T
+Vegetable,Sayuran,SY5,13000,,pcs,,T,Y,T,,T,Y
+vigie cake roll,Frozen,FR-VIGIECAKEROL,3000,,pcs,,T,Y,T,,T,T
+Yellow Tofu,Sayuran,Sytofuyellow,3000,,pcs,,T,Y,T,,T,Y
