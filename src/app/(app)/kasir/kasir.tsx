@@ -67,11 +67,15 @@ export function Kasir({
   }, [openHeld]);
 
   useEffect(() => {
+    if (params.get("akses")) {
+      toast("Halaman itu khusus untuk Owner");
+      router.replace("/kasir");
+    }
     if (params.get("daftar")) {
       openHeld();
       router.replace("/kasir");
     }
-  }, [params, openHeld, router]);
+  }, [params, openHeld, router, toast]);
 
   const hasFav = products.some((p) => p.favorite);
   const tabs = [ALL, ...(hasFav ? [FAV] : []), ...categories];

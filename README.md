@@ -11,7 +11,10 @@ Aplikasi kasir berbasis web untuk **Seblak Jagoan**, dipakai di tablet Android (
 - **Struk 58mm** (32 kolom) dicetak ke printer Bluetooth RPP02 lewat aplikasi **RawBT**.
 - Data awal dari aplikasi kasir lama: 12 kategori + 392 produk + pilihan kuah & level pedas (`prisma/data/`).
 
-Berikutnya: produk & inventori, buka/tutup kasir, penjualan, dan laporan.
+- **Produk** & **Kategori** (khusus Owner): cari, tambah, ubah harga jual/modal, tampil di menu, favorit.
+- **Inventori** (khusus Owner): pilih produk yang dipantau, stok masuk, penyesuaian hasil hitung dengan alasan, riwayat stok, tanda stok menipis.
+
+Berikutnya: buka/tutup kasir, penjualan, dan laporan.
 
 ## Printer struk (RPP02 + RawBT)
 

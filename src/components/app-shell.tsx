@@ -7,11 +7,13 @@ import { useEffect, useState } from "react";
 import { logout } from "@/app/login/actions";
 import { ToastProvider } from "./toast";
 
-const MENU: { href: string; label: string; ready: boolean }[] = [
+const MENU: { href: string; label: string; ready: boolean; owner?: boolean }[] = [
   { href: "/kasir", label: "Kasir", ready: true },
   { href: "/penjualan", label: "Penjualan", ready: false },
   { href: "/laporan", label: "Laporan", ready: false },
-  { href: "/inventori", label: "Inventori", ready: false },
+  { href: "/produk", label: "Produk", ready: true, owner: true },
+  { href: "/kategori", label: "Kategori", ready: true, owner: true },
+  { href: "/inventori", label: "Inventori", ready: true, owner: true },
   { href: "/pengaturan", label: "Pengaturan", ready: false },
 ];
 
@@ -70,7 +72,7 @@ export function AppShell({
                 {outlet.name} · {user.name} ({user.role === "OWNER" ? "Owner" : "Kasir"})
               </div>
             </div>
-            {MENU.map((m) =>
+            {MENU.filter((m) => !m.owner || user.role === "OWNER").map((m) =>
               m.ready ? (
                 <Link key={m.href} href={m.href} className={path.startsWith(m.href) ? "on" : ""} onClick={() => setOpen(false)}>
                   {m.label}
