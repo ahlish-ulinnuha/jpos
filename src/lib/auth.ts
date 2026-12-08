@@ -13,3 +13,9 @@ export async function requireSession(): Promise<Session> {
   if (!session) redirect("/login");
   return session;
 }
+
+export async function requireOwner(): Promise<Session> {
+  const session = await requireSession();
+  if (session.role !== "OWNER") redirect("/kasir?akses=owner");
+  return session;
+}

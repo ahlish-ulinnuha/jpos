@@ -6,9 +6,25 @@ Aplikasi kasir berbasis web untuk **Seblak Jagoan**, dipakai di tablet Android (
 
 - Login dengan PIN 6 angka per staf, pilih outlet.
 - Layar **Kasir**: kategori, grid produk, cari (minimal 3 huruf), scan barcode (scanner mengetik SKU lalu Enter), keranjang, Jenis Order, nama pelanggan, pilihan **Kuah** dan **Level pedas**.
+- **Simpan** order dan buka lagi dari **Daftar Order** (nomor order format `CS/01/261208/0001`).
+- **Pembayaran**: Tunai (uang pas & pecahan cepat, nominal lain, kembalian), Nontunai (EDC), Transfer, QRIS, Komplimen, split payment, catatan. Harga selalu dihitung ulang di server.
+- **Struk 58mm** (32 kolom) dicetak ke printer Bluetooth RPP02 lewat aplikasi **RawBT**.
 - Data awal dari aplikasi kasir lama: 12 kategori + 392 produk + pilihan kuah & level pedas (`prisma/data/`).
 
-Berikutnya: pembayaran & struk (printer Bluetooth RPP02 lewat RawBT), Daftar Order, produk & inventori, buka/tutup kasir, penjualan, dan laporan.
+- **Produk** & **Kategori** (khusus Owner): cari, tambah, ubah harga jual/modal, tampil di menu, favorit.
+- **Inventori** (khusus Owner): pilih produk yang dipantau, stok masuk, penyesuaian hasil hitung dengan alasan, riwayat stok, tanda stok menipis.
+
+- **Buka/Tutup Kasir**: modal awal, uang seharusnya di laci (modal + tunai setelah kembalian), hasil hitung, selisih, riwayat. Tutup kasir dicegah bila masih ada order di Daftar Order (kecuali dicentang).
+- **Penjualan**: daftar transaksi per tanggal, cari nomor/pelanggan, detail, cetak ulang struk, batalkan transaksi dengan alasan (khusus Owner, stok yang dipantau dikembalikan).
+- **Laporan** (khusus Owner): penjualan, transaksi, rata-rata, item terjual, laba kotor (dari produk yang punya harga modal), per metode bayar, per jenis order, per jam, produk terlaris, unduh CSV.
+
+Berikutnya (v2): pelanggan, poin, promo, kupon, deposit, absensi, pengaturan outlet.
+
+## Printer struk (RPP02 + RawBT)
+
+1. Pasang aplikasi **RawBT** dari Play Store di tablet.
+2. Sambungkan printer RPP02 lewat Bluetooth di pengaturan Android, lalu pilih printer itu di RawBT (kertas 58mm).
+3. Di JPOS, setelah bayar tekan **Cetak Struk**: Chrome membuka RawBT dan struk langsung tercetak.
 
 ## Teknologi
 

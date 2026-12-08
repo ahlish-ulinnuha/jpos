@@ -1,0 +1,28 @@
+import { notFound } from "next/navigation";
+import { requireOwner } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { Flash, type FlashParams } from "@/components/flash";
+import { ProductForm } from "../product-form";
+
+export default async function ProductEditPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: FlashParams }) {
+  await requireOwner();
+  const { id } = await params;
+  const sp = await searchParams;
+  const [product, categories] = await Promise.all([
+    id === "baru" ? null : db.product.findUnique({ where: { id } }),
+    db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } }),
+  ]);
+  if (id !== "baru" && !product) notFound();
+  return (
+    <div className="page">
+      <div className="phead">
+        <div>
+          <h1>{product ? "Ubah Produk" : "Tambah Produk"}</h1>
+          <p>{product ? product.name : "Produk baru langsung muncul di layar Kasir jika tampil di menu."}</p>
+        </div>
+      </div>
+      <Flash error={sp.error} />
+      <ProductForm product={product} categories={categories} />
+    </div>
+  );
+}
