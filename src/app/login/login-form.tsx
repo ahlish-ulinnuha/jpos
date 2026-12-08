@@ -1,0 +1,62 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { loginWithPin } from "./actions";
+
+const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"];
+
+export function LoginForm({ outlets }: { outlets: { id: string; name: string }[] }) {
+  const [outletId, setOutletId] = useState(outlets[0]?.id ?? "");
+  const [pin, setPin] = useState("");
+  const [error, setError] = useState("");
+  const [pending, start] = useTransition();
+
+  function press(k: string) {
+    if (pending) return;
+    setError("");
+    if (k === "C") return setPin("");
+    if (k === "⌫") return setPin((p) => p.slice(0, -1));
+    const next = (pin + k).slice(0, 6);
+    setPin(next);
+    if (next.length === 6) {
+      start(async () => {
+        const res = await loginWithPin(outletId, next);
+        if (res?.error) {
+          setError(res.error);
+          setPin("");
+        }
+      });
+    }
+  }
+
+  return (
+    <div className="pcard">
+      <div className="eb">POINT OF SALE</div>
+      <h2>Masuk ke Kasir</h2>
+      <select aria-label="Outlet" value={outletId} onChange={(e) => setOutletId(e.target.value)}>
+        {outlets.map((o) => (
+          <option key={o.id} value={o.id}>
+            {o.name}
+          </option>
+        ))}
+      </select>
+      <div className="lbl">PIN kasir</div>
+      <div className="dots" aria-label={`${pin.length} dari 6 angka`}>
+        {Array.from({ length: 6 }, (_, k) => (
+          <i key={k} className={k < pin.length ? "f" : ""} />
+        ))}
+      </div>
+      <div className="err" role="alert">
+        {pending ? "Memeriksa PIN…" : error}
+      </div>
+      <div className="keys">
+        {KEYS.map((k) => (
+          <button key={k} type="button" onClick={() => press(k)} aria-label={k === "⌫" ? "Hapus satu angka" : k === "C" ? "Hapus PIN" : k}>
+            {k}
+          </button>
+        ))}
+      </div>
+      {outlets.length === 0 && <div className="note">Belum ada outlet. Jalankan seed database terlebih dulu.</div>}
+    </div>
+  );
+}

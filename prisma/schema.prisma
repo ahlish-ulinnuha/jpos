@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  KASIR
+}
+
+enum OptionType {
+  KUAH
+  LEVEL
+}
+
+enum SaleStatus {
+  HELD
+  PAID
+  VOID
+}
+
+enum StockMovementType {
+  SALE
+  STOCK_IN
+  ADJUSTMENT
+}
+
+model Outlet {
+  id        String   @id @default(cuid())
+  name      String
+  brand     String
+  tagline   String?
+  address   String?
+  createdAt DateTime @default(now())
+  users     User[]
+  sales     Sale[]
+  shifts    Shift[]
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  role      Role     @default(KASIR)
+  pinHash   String
+  active    Boolean  @default(true)
+  outletId  String
+  outlet    Outlet   @relation(fields: [outletId], references: [id])
+  createdAt DateTime @default(now())
+  sales     Sale[]
+  shifts    Shift[]
+}
+
+model Category {
+  id         String    @id @default(cuid())
+  name       String    @unique
+  sortOrder  Int       @default(0)
+  department String?
+  visible    Boolean   @default(true)
+  products   Product[]
+}
+
+model Product {
+  id              String          @id @default(cuid())
+  name            String
+  sku             String          @unique
+  categoryId      String
+  category        Category        @relation(fields: [categoryId], references: [id])
+  /// Harga jual dalam rupiah (tanpa desimal)
+  price           Int             @default(0)
+  /// Harga modal dalam rupiah; null jika belum diisi
+  cost            Int?
+  unit            String          @default("pcs")
+  description     String?
+  imageUrl        String?
+  favorite        Boolean         @default(false)
+  visible         Boolean         @default(true)
+  trackStock      Boolean         @default(false)
+  stock           Int             @default(0)
+  minStock        Int?
+  allowPriceEdit  Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  saleItems       SaleItem[]
+  stockMovements  StockMovement[]
+
+  @@index([categoryId])
+}
+
+/// Pilihan racikan seblak yang dipilih per order (kuah, level pedas)
+model OrderOption {
+  id        String     @id @default(cuid())
+  type      OptionType
+  name      String
+  sortOrder Int        @default(0)
+  active    Boolean    @default(true)
+
+  @@unique([type, name])
+}
+
+model Shift {
+  id          String    @id @default(cuid())
+  outletId    String
+  outlet      Outlet    @relation(fields: [outletId], references: [id])
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  openedAt    DateTime  @default(now())
+  openingCash Int       @default(0)
+  closedAt    DateTime?
+  countedCash Int?
+  note        String?
+  sales       Sale[]
+}
+
+model Sale {
+  id           String     @id @default(cuid())
+  number       String     @unique
+  outletId     String
+  outlet       Outlet     @relation(fields: [outletId], references: [id])
+  userId       String
+  user         User       @relation(fields: [userId], references: [id])
+  shiftId      String?
+  shift        Shift?     @relation(fields: [shiftId], references: [id])
+  status       SaleStatus @default(HELD)
+  orderType    String
+  customerName String?
+  kuah         String?
+  level        String?
+  note         String?
+  subtotal     Int
+  discount     Int        @default(0)
+  total        Int
+  createdAt    DateTime   @default(now())
+  paidAt       DateTime?
+  items        SaleItem[]
+  payments     Payment[]
+
+  @@index([outletId, createdAt])
+}
+
+model SaleItem {
+  id        String  @id @default(cuid())
+  saleId    String
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  name      String
+  price     Int
+  qty       Int
+}
+
+model Payment {
+  id     String   @id @default(cuid())
+  saleId String
+  sale   Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  method String
+  amount Int
+  paidAt DateTime @default(now())
+}
+
+model StockMovement {
+  id        String            @id @default(cuid())
+  productId String
+  product   Product           @relation(fields: [productId], references: [id])
+  type      StockMovementType
+  qty       Int
+  reason    String?
+  createdAt DateTime          @default(now())
+}

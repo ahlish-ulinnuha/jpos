@@ -1,3 +1,57 @@
-# JPOS
+# JPOS · Jagoan Point of Sale
 
-Jagoan Point of Sale: aplikasi kasir web untuk Seblak Jagoan.
+Aplikasi kasir berbasis web untuk **Seblak Jagoan**, dipakai di tablet Android (mode landscape) dan bisa dipasang seperti aplikasi (PWA).
+
+## Fitur yang sudah ada
+
+- Login dengan PIN 6 angka per staf, pilih outlet.
+- Layar **Kasir**: kategori, grid produk, cari (minimal 3 huruf), scan barcode (scanner mengetik SKU lalu Enter), keranjang, Jenis Order, nama pelanggan, pilihan **Kuah** dan **Level pedas**.
+- Data awal dari aplikasi kasir lama: 12 kategori + 392 produk + pilihan kuah & level pedas (`prisma/data/`).
+
+Berikutnya: pembayaran & struk (printer Bluetooth RPP02 lewat RawBT), Daftar Order, produk & inventori, buka/tutup kasir, penjualan, dan laporan.
+
+## Teknologi
+
+Next.js 15 (App Router) + TypeScript, PostgreSQL + Prisma, sesi login dengan cookie bertanda tangan (`jose`), font Nunito Sans & Fira Sans yang disimpan lokal (tetap tampil tanpa internet). Tes dengan Vitest.
+
+## Menjalankan di komputer
+
+Butuh Node.js 22 dan PostgreSQL 16 (atau Docker).
+
+```bash
+cp .env.example .env          # lalu isi AUTH_SECRET dengan string acak panjang
+docker compose up -d          # menjalankan PostgreSQL lokal (lewati jika sudah punya)
+npm install
+npm run db:migrate            # membuat tabel
+npm run db:seed               # mengisi outlet, akun, kategori, produk
+npm run dev                   # buka http://localhost:3000
+```
+
+Akun awal dari seed (ganti PIN-nya lewat `.env` sebelum seed):
+
+| Akun    | Peran | PIN awal |
+| ------- | ----- | -------- |
+| Owner   | Owner | `123456` |
+| Kasir 1 | Kasir | `111111` |
+
+Buka dari tablet di jaringan yang sama: `npm run build && npm start`, lalu akses `http://<ip-komputer>:3000`.
+
+## Perintah lain
+
+| Perintah            | Kegunaan                         |
+| ------------------- | -------------------------------- |
+| `npm test`          | Menjalankan unit test            |
+| `npm run lint`      | Memeriksa gaya kode              |
+| `npm run typecheck` | Memeriksa tipe TypeScript        |
+| `npm run db:deploy` | Menjalankan migrasi di produksi  |
+
+## Struktur
+
+```
+prisma/schema.prisma   skema database (outlet, user, kategori, produk, shift, penjualan, pembayaran, stok)
+prisma/seed.ts         pengisian data awal dari prisma/data/*.csv
+src/app/login          halaman login PIN
+src/app/(app)/kasir    layar kasir
+src/lib                format rupiah, keranjang, sesi, parser CSV
+tests/                 unit test
+```

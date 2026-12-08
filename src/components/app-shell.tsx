@@ -1,0 +1,106 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { logout } from "@/app/login/actions";
+import { ToastProvider, useToast } from "./toast";
+
+const MENU: { href: string; label: string; ready: boolean }[] = [
+  { href: "/kasir", label: "Kasir", ready: true },
+  { href: "/penjualan", label: "Penjualan", ready: false },
+  { href: "/laporan", label: "Laporan", ready: false },
+  { href: "/inventori", label: "Inventori", ready: false },
+  { href: "/pengaturan", label: "Pengaturan", ready: false },
+];
+
+export function AppShell({
+  user,
+  outlet,
+  children,
+}: {
+  user: { name: string; role: string };
+  outlet: { name: string; brand: string };
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const [online, setOnline] = useState(true);
+  const path = usePathname();
+
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online", update);
+    window.addEventListener("offline", update);
+    return () => {
+      window.removeEventListener("online", update);
+      window.removeEventListener("offline", update);
+    };
+  }, []);
+
+  return (
+    <ToastProvider>
+      <div className="app">
+        <header className="top">
+          <button className="ham" aria-label="Buka menu" onClick={() => setOpen(true)}>
+            ☰
+          </button>
+          <Image className="logo" src="/logo.png" alt={outlet.brand} width={40} height={40} />
+          <div>
+            <b>
+              {outlet.brand} · {outlet.name}
+            </b>
+            <small>
+              <span className={online ? "on" : "off"}>● {online ? "Online" : "Offline"}</span> · {user.name}
+            </small>
+          </div>
+          <div className="sp" />
+          <DaftarOrderButton />
+        </header>
+        {children}
+      </div>
+      {open && (
+        <>
+          <nav className="drawer" aria-label="Menu utama">
+            <div className="who">
+              <Image src="/logo.png" alt="" width={56} height={56} />
+              <b>{outlet.brand}</b>
+              <div className="note" style={{ textAlign: "left", padding: 0 }}>
+                {outlet.name} · {user.name} ({user.role === "OWNER" ? "Owner" : "Kasir"})
+              </div>
+            </div>
+            {MENU.map((m) =>
+              m.ready ? (
+                <Link key={m.href} href={m.href} className={path.startsWith(m.href) ? "on" : ""} onClick={() => setOpen(false)}>
+                  {m.label}
+                </Link>
+              ) : (
+                <button key={m.href} disabled>
+                  {m.label}
+                  <span className="soon">Segera</span>
+                </button>
+              ),
+            )}
+            <div className="sp" />
+            <form action={logout}>
+              <button type="submit" style={{ width: "100%" }}>
+                Keluar Kasir
+              </button>
+            </form>
+          </nav>
+          <div className="scrim" onClick={() => setOpen(false)} />
+        </>
+      )}
+    </ToastProvider>
+  );
+}
+
+function DaftarOrderButton() {
+  const toast = useToast();
+  return (
+    <button className="tbtn" onClick={() => toast("Daftar Order hadir di update berikutnya")}>
+      Daftar Order
+    </button>
+  );
+}
