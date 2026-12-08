@@ -137,6 +137,8 @@ model Sale {
   total        Int
   createdAt    DateTime   @default(now())
   paidAt       DateTime?
+  voidedAt     DateTime?
+  voidReason   String?
   items        SaleItem[]
   payments     Payment[]
 

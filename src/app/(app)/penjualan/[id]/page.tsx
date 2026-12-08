@@ -1,0 +1,63 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireSession } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { fmtDateTime } from "@/lib/dates";
+import { rawbtUrl, receiptText } from "@/lib/receipt";
+import { saleToReceipt } from "@/lib/receipt-data";
+import { Flash, type FlashParams } from "@/components/flash";
+import { voidSale } from "../actions";
+
+export default async function SaleDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: FlashParams }) {
+  const session = await requireSession();
+  const { id } = await params;
+  const sp = await searchParams;
+  const sale = await db.sale.findFirst({
+    where: { id, outletId: session.outletId, status: { in: ["PAID", "VOID"] } },
+    include: { items: true, payments: true, user: { select: { name: true } }, outlet: true },
+  });
+  if (!sale) notFound();
+  const text = receiptText(saleToReceipt(sale, sale.outlet));
+  return (
+    <div className="page">
+      <div className="phead">
+        <div>
+          <h1>{sale.number}</h1>
+          <p>
+            {sale.status === "VOID" ? `Dibatalkan ${sale.voidedAt ? fmtDateTime(sale.voidedAt) : ""}: ${sale.voidReason ?? ""}` : `Dibayar ${fmtDateTime(sale.paidAt ?? sale.createdAt)}`}
+          </p>
+        </div>
+        <Link className="btn ghost" href="/penjualan">
+          ← Penjualan
+        </Link>
+      </div>
+      <Flash ok={sp.ok} error={sp.error} />
+      <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
+        <div style={{ display: "grid", gap: 12, justifyItems: "center" }}>
+          <div className="rcpt">{text}</div>
+          {sale.status === "PAID" && (
+            <a className="btn primary" href={rawbtUrl(text)}>
+              Cetak Ulang Struk
+            </a>
+          )}
+        </div>
+        {sale.status === "PAID" && session.role === "OWNER" && (
+          <form className="form" style={{ flex: 1, minWidth: 260, gridTemplateColumns: "1fr" }} action={voidSale.bind(null, sale.id)}>
+            <label>
+              Batalkan transaksi
+              <input name="reason" placeholder="Alasan, misal: salah input" required />
+            </label>
+            <div className="note" style={{ textAlign: "left" }}>
+              Transaksi yang dibatalkan tidak dihitung di laporan, dan stok produk yang dipantau dikembalikan.
+            </div>
+            <div className="actions">
+              <button className="btn ghost" type="submit" style={{ color: "#b42318" }}>
+                Batalkan Transaksi
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

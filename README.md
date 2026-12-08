@@ -14,7 +14,11 @@ Aplikasi kasir berbasis web untuk **Seblak Jagoan**, dipakai di tablet Android (
 - **Produk** & **Kategori** (khusus Owner): cari, tambah, ubah harga jual/modal, tampil di menu, favorit.
 - **Inventori** (khusus Owner): pilih produk yang dipantau, stok masuk, penyesuaian hasil hitung dengan alasan, riwayat stok, tanda stok menipis.
 
-Berikutnya: buka/tutup kasir, penjualan, dan laporan.
+- **Buka/Tutup Kasir**: modal awal, uang seharusnya di laci (modal + tunai setelah kembalian), hasil hitung, selisih, riwayat. Tutup kasir dicegah bila masih ada order di Daftar Order (kecuali dicentang).
+- **Penjualan**: daftar transaksi per tanggal, cari nomor/pelanggan, detail, cetak ulang struk, batalkan transaksi dengan alasan (khusus Owner, stok yang dipantau dikembalikan).
+- **Laporan** (khusus Owner): penjualan, transaksi, rata-rata, item terjual, laba kotor (dari produk yang punya harga modal), per metode bayar, per jenis order, per jam, produk terlaris, unduh CSV.
+
+Berikutnya (v2): pelanggan, poin, promo, kupon, deposit, absensi, pengaturan outlet.
 
 ## Printer struk (RPP02 + RawBT)
 

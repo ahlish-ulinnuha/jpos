@@ -4,8 +4,9 @@ import { Prisma } from "@prisma/client";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { orderNumber, orderPrefix } from "@/lib/order-number";
-import { isPaymentMethod, summarize, validatePayments, type PaymentEntry } from "@/lib/payment";
+import { isPaymentMethod, validatePayments, type PaymentEntry } from "@/lib/payment";
 import type { ReceiptData } from "@/lib/receipt";
+import { saleToReceipt } from "@/lib/receipt-data";
 
 export type OrderInput = {
   saleId?: string | null;
@@ -163,7 +164,6 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
     const { items, subtotal } = await priceLines(input.lines);
     const err = validatePayments(subtotal, payments);
     if (err) throw new Error(err);
-    const { change } = summarize(subtotal, payments);
     const itemRows = items.map(({ productId, name, price, qty }) => ({ productId, name, price, qty }));
 
     const sale = await withRetry(() =>
@@ -197,27 +197,8 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
     );
 
     const outlet = await db.outlet.findUniqueOrThrow({ where: { id: session.outletId } });
-    const paidAt = sale.paidAt ?? new Date();
-    return {
-      ok: true,
-      data: {
-        brand: outlet.brand,
-        outlet: outlet.name,
-        tagline: outlet.tagline,
-        number: sale.number,
-        date: paidAt.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
-        cashier: session.name,
-        orderType: sale.orderType,
-        customer: sale.customerName,
-        kuah: sale.kuah,
-        level: sale.level,
-        note: sale.note,
-        lines: items.map(({ name, qty, price }) => ({ name, qty, price })),
-        total: sale.total,
-        payments,
-        change,
-      },
-    };
+    const full = await db.sale.findUniqueOrThrow({ where: { id: sale.id }, include: { items: true, payments: true, user: { select: { name: true } } } });
+    return { ok: true, data: saleToReceipt(full, outlet) };
   } catch (e) {
     return fail(e);
   }

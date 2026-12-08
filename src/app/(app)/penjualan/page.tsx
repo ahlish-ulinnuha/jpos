@@ -1,0 +1,79 @@
+import Link from "next/link";
+import { requireSession } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { fmtDate, fmtDateTime, isDateString, jakartaRange, todayJakarta } from "@/lib/dates";
+import { rp } from "@/lib/money";
+
+export default async function PenjualanPage({ searchParams }: { searchParams: Promise<{ tanggal?: string; q?: string }> }) {
+  const session = await requireSession();
+  const sp = await searchParams;
+  const day = isDateString(sp.tanggal) ? sp.tanggal : todayJakarta();
+  const q = sp.q?.trim() ?? "";
+  const sales = await db.sale.findMany({
+    where: {
+      outletId: session.outletId,
+      status: { in: ["PAID", "VOID"] },
+      paidAt: jakartaRange(day, day),
+      ...(q ? { OR: [{ number: { contains: q, mode: "insensitive" } }, { customerName: { contains: q, mode: "insensitive" } }] } : {}),
+    },
+    orderBy: { paidAt: "desc" },
+    include: { user: { select: { name: true } }, payments: { select: { method: true } }, _count: { select: { items: true } } },
+  });
+  const paid = sales.filter((s) => s.status === "PAID");
+  return (
+    <div className="page">
+      <div className="phead">
+        <div>
+          <h1>Penjualan</h1>
+          <p>
+            {fmtDate(day)} · {paid.length} transaksi · {rp(paid.reduce((a, s) => a + s.total, 0))}
+          </p>
+        </div>
+      </div>
+      <form className="filters" method="get">
+        <input type="date" name="tanggal" defaultValue={day} aria-label="Tanggal" style={{ flex: "none", minWidth: 0 }} />
+        <input name="q" defaultValue={q} placeholder="Cari nomor order atau nama pelanggan" aria-label="Cari" />
+        <button className="btn ghost" type="submit">
+          Terapkan
+        </button>
+      </form>
+      <div className="panel tscroll">
+        <table className="list">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>No. order</th>
+              <th>Pelanggan</th>
+              <th>Jenis</th>
+              <th>Bayar</th>
+              <th>Kasir</th>
+              <th className="r">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sales.map((s) => (
+              <tr key={s.id} style={s.status === "VOID" ? { opacity: 0.55 } : undefined}>
+                <td>{fmtDateTime(s.paidAt ?? s.createdAt).split(", ")[1]}</td>
+                <td>
+                  <Link href={`/penjualan/${s.id}`}>{s.number}</Link> {s.status === "VOID" && <span className="tag warn">Batal</span>}
+                </td>
+                <td>{s.customerName ?? "-"}</td>
+                <td>{s.orderType}</td>
+                <td>{[...new Set(s.payments.map((p) => p.method))].join(" + ")}</td>
+                <td>{s.user.name}</td>
+                <td className="r">{rp(s.total)}</td>
+              </tr>
+            ))}
+            {sales.length === 0 && (
+              <tr>
+                <td colSpan={7} className="empty">
+                  Belum ada transaksi pada tanggal ini
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
