@@ -26,6 +26,12 @@ Berikutnya (v2): pelanggan, poin, promo, kupon, deposit, absensi, pengaturan out
 2. Sambungkan printer RPP02 lewat Bluetooth di pengaturan Android, lalu pilih printer itu di RawBT (kertas 58mm).
 3. Di JPOS, setelah bayar tekan **Cetak Struk**: Chrome membuka RawBT dan struk langsung tercetak.
 
+## Pasang online (Vercel + Neon)
+
+1. Buat database di [Neon](https://neon.tech), region **Singapore**, lalu salin connection string yang **tanpa** `-pooler`.
+2. Import repo ini di [Vercel](https://vercel.com/new) dan isi Environment Variables: `DATABASE_URL` (dari Neon), `AUTH_SECRET` (string acak panjang), `SEED_OWNER_PIN`, `SEED_KASIR_PIN`.
+3. Deploy. Script `vercel-build` otomatis menjalankan migrasi, mengisi data awal hanya bila database masih kosong, lalu build. Region server diatur ke Singapura di `vercel.json`.
+
 ## Teknologi
 
 Next.js 15 (App Router) + TypeScript, PostgreSQL + Prisma, sesi login dengan cookie bertanda tangan (`jose`), font Nunito Sans & Fira Sans yang disimpan lokal (tetap tampil tanpa internet). Tes dengan Vitest.
