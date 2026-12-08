@@ -2,10 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { logout } from "@/app/login/actions";
-import { ToastProvider, useToast } from "./toast";
+import { ToastProvider } from "./toast";
 
 const MENU: { href: string; label: string; ready: boolean }[] = [
   { href: "/kasir", label: "Kasir", ready: true },
@@ -96,10 +96,16 @@ export function AppShell({
   );
 }
 
+export const OPEN_HELD_EVENT = "jpos:daftar-order";
+
 function DaftarOrderButton() {
-  const toast = useToast();
+  const path = usePathname();
+  const router = useRouter();
   return (
-    <button className="tbtn" onClick={() => toast("Daftar Order hadir di update berikutnya")}>
+    <button
+      className="tbtn"
+      onClick={() => (path.startsWith("/kasir") ? window.dispatchEvent(new Event(OPEN_HELD_EVENT)) : router.push("/kasir?daftar=1"))}
+    >
       Daftar Order
     </button>
   );
