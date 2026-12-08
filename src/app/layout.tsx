@@ -4,7 +4,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "JPOS · Seblak Jagoan",
   description: "Jagoan Point of Sale",
-  icons: { icon: "/logo.png", apple: "/logo.png" },
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "JPOS", statusBarStyle: "default" },
   manifest: "/manifest.webmanifest",
 };
 

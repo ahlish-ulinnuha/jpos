@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { logout } from "@/app/login/actions";
+import { InstallApp } from "./install-app";
 import { ToastProvider } from "./toast";
 
 const MENU: { href: string; label: string; ready: boolean; owner?: boolean }[] = [
@@ -86,6 +87,7 @@ export function AppShell({
               ),
             )}
             <div className="sp" />
+            <InstallApp />
             <form action={logout}>
               <button type="submit" style={{ width: "100%" }}>
                 Keluar Kasir

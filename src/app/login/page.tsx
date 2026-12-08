@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { InstallApp } from "@/components/install-app";
 import { db } from "@/lib/db";
 import { LoginForm } from "./login-form";
 
@@ -20,6 +21,7 @@ export default async function LoginPage() {
         <h1>Jualan Lebih Cepat, Pelanggan Makin Puas</h1>
         <p>Kasir {brand} dalam satu layar yang cepat, mudah, dan real time.</p>
         <Image className="lg" src="/logo.png" alt={brand} width={150} height={150} priority />
+        <InstallApp className="install" />
       </div>
       <div className="lpad">
         <LoginForm outlets={outlets.map((o) => ({ id: o.id, name: o.name }))} />
