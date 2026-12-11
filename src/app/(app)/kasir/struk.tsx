@@ -7,12 +7,12 @@ export function Struk({ receipt, onNew }: { receipt: ReceiptData; onNew: () => v
   return (
     <div className="done-wrap">
       <h2>Transaksi berhasil</h2>
-      <div className={receipt.small ? "rcpt small" : "rcpt"}>{text}</div>
+      <div className="rcpt">{text}</div>
       <div className="btns">
-        <a className="btn primary" href={rawbtUrl(text, receipt.small)}>
+        <a className="btn primary" href={rawbtUrl(text)}>
           Cetak Struk
         </a>
-        <a className="btn ghost" href={rawbtUrl(kitchenText(receipt), receipt.kitchenSmall)}>
+        <a className="btn ghost" href={rawbtUrl(kitchenText(receipt))}>
           Cetak Dapur
         </a>
         <button className="btn ghost" onClick={onNew}>

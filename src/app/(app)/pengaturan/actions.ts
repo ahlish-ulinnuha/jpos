@@ -29,8 +29,6 @@ export async function saveReceiptSettings(form: FormData) {
         receiptHeader: cleanText(form.get("receiptHeader")),
         receiptFooter: cleanText(form.get("receiptFooter")),
         receiptMessages: cleanText(form.get("receiptMessages"), 50, false),
-        receiptSmall: form.get("receiptSmall") === "on",
-        kitchenSmall: form.get("kitchenSmall") === "on",
       },
     }),
     db.category.updateMany({ where: { id: { in: sectionIds } }, data: { receiptSection: true } }),

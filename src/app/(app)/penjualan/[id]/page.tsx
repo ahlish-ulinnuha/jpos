@@ -35,13 +35,13 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
       <Flash ok={sp.ok} error={sp.error} />
       <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
         <div style={{ display: "grid", gap: 12, justifyItems: "center" }}>
-          <div className={receipt.small ? "rcpt small" : "rcpt"}>{text}</div>
+          <div className="rcpt">{text}</div>
           {sale.status === "PAID" && (
             <div className="btns">
-              <a className="btn primary" href={rawbtUrl(text, receipt.small)}>
+              <a className="btn primary" href={rawbtUrl(text)}>
                 Cetak Ulang Struk
               </a>
-              <a className="btn ghost" href={rawbtUrl(kitchenText(receipt), receipt.kitchenSmall)}>
+              <a className="btn ghost" href={rawbtUrl(kitchenText(receipt))}>
                 Cetak Dapur
               </a>
             </div>

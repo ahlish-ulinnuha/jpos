@@ -73,18 +73,6 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
             <small>Selalu dicetak paling bawah. Contoh: nomor WhatsApp, akun Instagram, atau info Wi-Fi.</small>
           </label>
           <fieldset className="full sections">
-            <legend>Hemat kertas</legend>
-            <small>Huruf kecil memuat 42 karakter per baris (normal 32) dan jarak baris lebih rapat, jadi struk lebih pendek. Matikan bila hasil cetak printer terlalu kecil atau berantakan.</small>
-            <div>
-              <label className="check">
-                <input type="checkbox" name="receiptSmall" defaultChecked={outlet.receiptSmall} /> Struk pakai huruf kecil
-              </label>
-              <label className="check">
-                <input type="checkbox" name="kitchenSmall" defaultChecked={outlet.kitchenSmall} /> Cetakan dapur pakai huruf kecil
-              </label>
-            </div>
-          </fieldset>
-          <fieldset className="full sections">
             <legend>Cetak di bagian sendiri</legend>
             <small>Item dari kategori yang dicentang dicetak terpisah di bawah struk dengan judul kategorinya. Yang tidak dicentang dicetak campur.</small>
             <div>
@@ -103,9 +91,9 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
         </form>
         <div>
           <h2 className="ptitle">Contoh struk</h2>
-          <div className={sample.small ? "rcpt small" : "rcpt"}>{receiptText(sample)}</div>
+          <div className="rcpt">{receiptText(sample)}</div>
           <h2 className="ptitle" style={{ marginTop: 18 }}>Contoh cetakan dapur</h2>
-          <div className={sample.kitchenSmall ? "rcpt small" : "rcpt"}>{kitchenText(sample)}</div>
+          <div className="rcpt">{kitchenText(sample)}</div>
         </div>
       </div>
     </div>
