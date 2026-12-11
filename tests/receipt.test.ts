@@ -31,7 +31,7 @@ describe("receipt", () => {
     expect(text).toContain("KEMBALIAN");
     expect(text).toContain("Kuah Nyemek");
   });
-  it("prints Rasa - Kuah, then Level, and separate sections at the bottom", () => {
+  it("prints Rasa - Kuah - Level on one line, and separate sections at the bottom", () => {
     const text = receiptText({
       ...r,
       rasa: "Pedas Manis",
@@ -41,9 +41,9 @@ describe("receipt", () => {
       ],
     });
     const rows = text.split("\n");
-    const racik = rows.indexOf("Pedas Manis - Kuah Nyemek");
+    const racik = rows.indexOf("Pedas Manis-Kuah Nyemek-Level 2");
     expect(racik).toBeGreaterThan(0);
-    expect(rows[racik + 1]).toBe("Level 2");
+    expect(rows[racik + 1]).toBe("");
     const bakso = rows.indexOf("Bakso Jumbo");
     const section = rows.indexOf("MINUMAN");
     expect(bakso).toBeGreaterThan(racik);
@@ -67,7 +67,8 @@ describe("receipt", () => {
     const text = kitchenText({ ...r, rasa: "Gurih", note: "Tanpa sayur", lines: [{ name: "Es Teh", qty: 2, price: 5000, section: "Minuman" }, ...r.lines] });
     for (const line of text.split("\n")) expect(line.length).toBeLessThanOrEqual(RECEIPT_WIDTH);
     const rows = text.split("\n");
-    expect(rows).toContain("Gurih - Kuah Nyemek");
+    expect(rows).toContain("Gurih - Kuah Nyemek - Level 2");
+    expect(receiptText({ ...r, rasa: "Gurih", kuah: "Kuah Dikit", level: "Level 3" })).toContain("\nGurih - Kuah Dikit - Level 3\n");
     expect(rows).toContain("2x   Bakso Jumbo");
     expect(rows.indexOf("MINUMAN")).toBeLessThan(rows.indexOf("2x   Es Teh"));
     expect(rows.indexOf("MINUMAN")).toBeGreaterThan(rows.indexOf("2x   Bakso Jumbo"));

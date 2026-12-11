@@ -54,10 +54,16 @@ function orderLabel(r: ReceiptData): string {
   return [r.customer?.trim(), r.orderType].filter(Boolean).join(" - ");
 }
 
-/** Racikan: "Rasa - Kuah" lalu Level di baris berikutnya, diakhiri baris kosong. */
+/**
+ * Racikan dalam satu baris: "Rasa - Kuah - Level". Bila lebih dari 32 kolom, spasi di sekitar
+ * tanda "-" dibuang agar tetap muat; baru dipecah ke baris berikut bila masih terlalu panjang.
+ */
 function racikLines(r: ReceiptData): string[] {
-  const racik = [[r.rasa, r.kuah].filter(Boolean).join(" - "), r.level].filter(Boolean).map(String);
-  return racik.length ? [...racik.flatMap((x) => wrap(x)), ""] : [];
+  const parts = [r.rasa, r.kuah, r.level].filter((x): x is string => !!x);
+  if (!parts.length) return [];
+  const spaced = parts.join(" - ");
+  const line = spaced.length <= RECEIPT_WIDTH ? spaced : parts.join("-");
+  return [...wrap(line), ""];
 }
 
 /** Item campur lebih dulu, lalu tiap bagian sendiri dengan judul rata kiri huruf besar. */
