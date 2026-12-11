@@ -192,3 +192,12 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .shiftgate>div{background:#fff;border-radius:20px;padding:28px 30px;max-width:420px;text-align:center;box-shadow:0 18px 40px rgba(148,35,35,.16)}
 .shiftgate h2{font:700 24px var(--head);color:var(--red);margin:0 0 8px}
 .shiftgate p{color:var(--mute);margin:0 0 18px;line-height:1.5}
+.settings{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}
+.settings .form{max-width:none}
+.settings small{font-weight:400;color:var(--mute);font-size:12px}
+.settings textarea{font-family:ui-monospace,Menlo,monospace!important;font-size:14px!important;resize:vertical}
+.settings .sections{border:0;padding:0;margin:0;display:grid;gap:6px}
+.settings .sections legend{font-size:13px;font-weight:700;color:#5a5253;padding:0}
+.settings .sections>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;margin-top:4px}
+.ptitle{font:700 17px var(--head);color:var(--red);margin:0 0 8px}
+@media (max-width:900px){.settings{grid-template-columns:1fr}}

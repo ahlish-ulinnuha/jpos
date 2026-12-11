@@ -1,6 +1,6 @@
 "use client";
 
-import { rawbtUrl, receiptText, type ReceiptData } from "@/lib/receipt";
+import { kitchenText, rawbtUrl, receiptText, type ReceiptData } from "@/lib/receipt";
 
 export function Struk({ receipt, onNew }: { receipt: ReceiptData; onNew: () => void }) {
   const text = receiptText(receipt);
@@ -12,11 +12,14 @@ export function Struk({ receipt, onNew }: { receipt: ReceiptData; onNew: () => v
         <a className="btn primary" href={rawbtUrl(text)}>
           Cetak Struk
         </a>
+        <a className="btn ghost" href={rawbtUrl(kitchenText(receipt))}>
+          Cetak Dapur
+        </a>
         <button className="btn ghost" onClick={onNew}>
           Transaksi Baru
         </button>
       </div>
-      <div className="note">Cetak Struk membuka aplikasi RawBT di tablet, lalu struk dicetak ke printer Bluetooth RPP02.</div>
+      <div className="note">Cetak Struk dan Cetak Dapur membuka aplikasi RawBT di tablet, lalu dicetak ke printer Bluetooth RPP02. Cetak Dapur tanpa harga, untuk bagian dapur.</div>
     </div>
   );
 }

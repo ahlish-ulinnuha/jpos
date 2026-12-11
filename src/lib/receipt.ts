@@ -4,6 +4,10 @@ export type ReceiptData = {
   brand: string;
   outlet: string;
   tagline?: string | null;
+  /** Baris kepala struk dari Pengaturan. Kosong = brand, outlet, tagline. */
+  header?: string[];
+  /** Baris kaki struk dari Pengaturan. Kosong = "Terima kasih!". */
+  footer?: string[];
   number: string;
   date: string;
   cashier: string;
@@ -13,7 +17,8 @@ export type ReceiptData = {
   rasa?: string | null;
   level?: string | null;
   note?: string | null;
-  lines: { name: string; qty: number; price: number }[];
+  /** `section` diisi untuk kategori yang dicetak di bagian sendiri (misal Minuman). */
+  lines: { name: string; qty: number; price: number; section?: string | null }[];
   total: number;
   payments: { method: string; amount: number }[];
   change: number;
@@ -44,30 +49,68 @@ function wrap(s: string, width = RECEIPT_WIDTH): string[] {
   return out;
 }
 
+/** "Nama pelanggan - Jenis order", atau jenis order saja bila tanpa nama. */
+function orderLabel(r: ReceiptData): string {
+  return [r.customer?.trim(), r.orderType].filter(Boolean).join(" - ");
+}
+
+/**
+ * Racikan dalam satu baris: "Rasa - Kuah - Level". Bila lebih dari 32 kolom, spasi di sekitar
+ * tanda "-" dibuang agar tetap muat; baru dipecah ke baris berikut bila masih terlalu panjang.
+ */
+function racikLines(r: ReceiptData): string[] {
+  const parts = [r.rasa, r.kuah, r.level].filter((x): x is string => !!x);
+  if (!parts.length) return [];
+  const spaced = parts.join(" - ");
+  const line = spaced.length <= RECEIPT_WIDTH ? spaced : parts.join("-");
+  return [...wrap(line), ""];
+}
+
+/** Item campur lebih dulu, lalu tiap bagian sendiri dengan judul rata kiri huruf besar. */
+function eachSection(r: ReceiptData, out: string[], item: (l: ReceiptData["lines"][number]) => void) {
+  r.lines.filter((l) => !l.section).forEach(item);
+  const sections = [...new Set(r.lines.map((l) => l.section).filter((s): s is string => !!s))];
+  for (const s of sections) {
+    out.push("", s.toUpperCase());
+    r.lines.filter((l) => l.section === s).forEach(item);
+  }
+}
+
+/** Cetakan dapur: tanpa harga dan kaki, hanya jumlah dan nama produk, tetap dibagi per bagian. */
+export function kitchenText(r: ReceiptData): string {
+  const dash = "-".repeat(RECEIPT_WIDTH);
+  const lines = [center("DAPUR"), dash, row(r.number, r.date), ...wrap(orderLabel(r)), dash];
+  lines.push(...racikLines(r));
+  eachSection(r, lines, (l) => {
+    const [first, ...rest] = wrap(l.name, RECEIPT_WIDTH - 5);
+    lines.push(`${`${l.qty}x`.padEnd(4)} ${first ?? ""}`, ...rest.map((x) => `     ${x}`));
+  });
+  if (r.note) lines.push(dash, ...wrap(`Catatan: ${r.note}`));
+  return lines.join("\n");
+}
+
 /** Teks struk polos 32 kolom, dipakai untuk pratinjau dan dicetak lewat RawBT. */
 export function receiptText(r: ReceiptData): string {
   const dash = "-".repeat(RECEIPT_WIDTH);
+  const header = r.header?.length ? r.header : [r.brand.toUpperCase(), r.outlet, ...(r.tagline ? [r.tagline] : [])];
+  const footer = r.footer?.length ? r.footer : ["Terima kasih!"];
   const lines = [
-    center(r.brand.toUpperCase()),
-    center(r.outlet),
-    ...(r.tagline ? [center(r.tagline)] : []),
+    ...header.flatMap((h) => (h.trim() ? wrap(h).map((w) => center(w)) : [""])),
     dash,
-    r.number,
-    row(r.date, r.cashier),
-    row(r.orderType, r.customer ?? ""),
+    row(r.number, r.date),
+    row(orderLabel(r), r.cashier),
     dash,
   ];
-  const racik = [r.kuah, r.rasa, r.level].filter(Boolean).map(String);
-  if (racik.length) lines.push(...racik, "");
-  for (const l of r.lines) {
+  lines.push(...racikLines(r));
+  eachSection(r, lines, (l) => {
     lines.push(...wrap(l.name));
     lines.push(row(`  ${l.qty} x ${num(l.price)}`, num(l.qty * l.price)));
-  }
+  });
   lines.push(dash, row("TOTAL", rp(r.total)));
   for (const p of r.payments) lines.push(row(p.method, rp(p.amount)));
   lines.push(row("KEMBALIAN", rp(r.change)));
   if (r.note) lines.push(dash, ...wrap(`Catatan: ${r.note}`));
-  lines.push(dash, center("Terima kasih!"));
+  lines.push(dash, ...footer.flatMap((f) => (f.trim() ? wrap(f).map((w) => center(w)) : [""])));
   return lines.join("\n");
 }
 

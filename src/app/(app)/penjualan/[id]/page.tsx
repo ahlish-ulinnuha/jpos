@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDateTime } from "@/lib/dates";
-import { rawbtUrl, receiptText } from "@/lib/receipt";
+import { kitchenText, rawbtUrl, receiptText } from "@/lib/receipt";
 import { saleToReceipt } from "@/lib/receipt-data";
 import { Flash, type FlashParams } from "@/components/flash";
 import { voidSale } from "../actions";
@@ -14,10 +14,11 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
   const sp = await searchParams;
   const sale = await db.sale.findFirst({
     where: { id, outletId: session.outletId, status: { in: ["PAID", "VOID"] } },
-    include: { items: true, payments: true, user: { select: { name: true } }, outlet: true },
+    include: { items: { include: { product: { select: { category: { select: { name: true, sortOrder: true, receiptSection: true } } } } } }, payments: true, user: { select: { name: true } }, outlet: true },
   });
   if (!sale) notFound();
-  const text = receiptText(saleToReceipt(sale, sale.outlet));
+  const receipt = saleToReceipt(sale, sale.outlet);
+  const text = receiptText(receipt);
   return (
     <div className="page">
       <div className="phead">
@@ -36,9 +37,14 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
         <div style={{ display: "grid", gap: 12, justifyItems: "center" }}>
           <div className="rcpt">{text}</div>
           {sale.status === "PAID" && (
-            <a className="btn primary" href={rawbtUrl(text)}>
-              Cetak Ulang Struk
-            </a>
+            <div className="btns">
+              <a className="btn primary" href={rawbtUrl(text)}>
+                Cetak Ulang Struk
+              </a>
+              <a className="btn ghost" href={rawbtUrl(kitchenText(receipt))}>
+                Cetak Dapur
+              </a>
+            </div>
           )}
         </div>
         {sale.status === "PAID" && session.role === "OWNER" && (

@@ -19,6 +19,8 @@ const read = (f: string) => parseCsv(fs.readFileSync(path.join(dataDir, f), "utf
 // Kategori yang dipakai produk tetapi tidak tampil di menu aplikasi lama.
 const HIDDEN_EXTRA = ["Paket Hemat", "Menu Paket Online"];
 const FALLBACK_CATEGORY = "Lainnya";
+// Kategori yang dicetak di bagian sendiri pada struk.
+const RECEIPT_SECTIONS = ["Minuman", "Dessert", "Snack"];
 
 const yes = (v: string) => v.trim().toUpperCase() === "Y";
 const int = (v: string) => (v && /^\d+$/.test(v) ? Number(v) : null);
@@ -46,7 +48,13 @@ async function main() {
     await db.category.upsert({
       where: { name: c.nama_kategori },
       update: {},
-      create: { name: c.nama_kategori, sortOrder: Number(c.urutan) || 0, department: c.departemen || null, visible: c.status === "Tampil di Menu" },
+      create: {
+        name: c.nama_kategori,
+        sortOrder: Number(c.urutan) || 0,
+        department: c.departemen || null,
+        visible: c.status === "Tampil di Menu",
+        receiptSection: RECEIPT_SECTIONS.includes(c.nama_kategori),
+      },
     });
   }
   const maxOrder = Math.max(0, ...categories.map((c) => Number(c.urutan) || 0));
