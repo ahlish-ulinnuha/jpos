@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { orderNumber, orderPrefix } from "@/lib/order-number";
-import { escpos, kitchenText, rawbtUrl, receiptText, RECEIPT_WIDTH } from "@/lib/receipt";
+import { escpos, kitchenText, rawbtUrl, receiptText, RECEIPT_WIDTH, RECEIPT_WIDTH_SMALL } from "@/lib/receipt";
 import { pickBy, titleCase } from "@/lib/text";
 
 const r = {
@@ -44,11 +44,11 @@ describe("receipt", () => {
     const racik = rows.indexOf("Pedas Manis-Kuah Nyemek-Level 2");
     expect(racik).toBeGreaterThan(0);
     expect(rows[racik + 1]).toBe("");
-    const bakso = rows.indexOf("Bakso Jumbo");
+    const bakso = rows.findIndex((l) => l.startsWith("2x Bakso Jumbo"));
     const section = rows.indexOf("MINUMAN");
     expect(bakso).toBeGreaterThan(racik);
     expect(section).toBeGreaterThan(bakso);
-    expect(rows.indexOf("Es Teh")).toBeGreaterThan(section);
+    expect(rows.findIndex((l) => l.startsWith("1x Es Teh"))).toBeGreaterThan(section);
   });
   it("uses custom header and footer lines", () => {
     const text = receiptText({ ...r, header: ["SEBLAK JAGOAN", "Jl. Contoh No. 1"], footer: ["WA 0812-0000-0000"] });
@@ -82,6 +82,14 @@ describe("receipt", () => {
     expect(pickBy(msgs, "CS/01/261211/0001")).toBe(pickBy(msgs, "CS/01/261211/0001"));
     expect(pickBy([], "x")).toBeUndefined();
   });
+  it("prints each item as qty x name with the line total on the right", () => {
+    const rows = receiptText(r).split("\n");
+    expect(rows).toContain("2x Bakso Jumbo" + " ".repeat(32 - 14 - 6) + "10.000");
+    const long = rows.findIndex((l) => l.startsWith("1x Mie Sayur"));
+    expect(rows[long].endsWith("6.000")).toBe(true);
+    expect(rows[long + 1].startsWith("   ")).toBe(true);
+    expect(receiptText(r)).not.toMatch(/ x 5\.000/);
+  });
   it("wraps ESC/POS with init and cut", () => {
     const b = escpos("Hé");
     expect(Array.from(b.slice(0, 2))).toEqual([0x1b, 0x40]);
@@ -99,5 +107,28 @@ describe("order number", () => {
     const d = new Date(2026, 11, 8);
     expect(orderNumber("01", d, 84)).toBe("CS/01/261208/0084");
     expect(orderPrefix("01", d)).toBe("CS/01/261208/");
+  });
+});
+
+describe("hemat kertas", () => {
+  it("uses 42 columns for small receipts and fewer lines", () => {
+    const normal = receiptText(r).split("\n");
+    const small = receiptText({ ...r, small: true }).split("\n");
+    for (const line of small) expect(line.length).toBeLessThanOrEqual(RECEIPT_WIDTH_SMALL);
+    expect(small[small.indexOf(small.find((l) => l.startsWith("---"))!)]).toHaveLength(RECEIPT_WIDTH_SMALL);
+    expect(small.length).toBeLessThan(normal.length);
+    expect(small.find((l) => l.startsWith("1x Mie Sayur"))).toMatch(/6\.000$/);
+  });
+  it("switches the printer to Font B with tight line spacing, then back", () => {
+    const bytes = Array.from(escpos("A", true));
+    expect(bytes.slice(0, 8)).toEqual([0x1b, 0x40, 0x1b, 0x4d, 0x01, 0x1b, 0x33, 20]);
+    expect(bytes).toEqual(expect.arrayContaining([0x1b, 0x4d, 0x00]));
+    expect(Array.from(escpos("A")).slice(0, 3)).toEqual([0x1b, 0x40, 65]);
+  });
+  it("keeps the kitchen ticket at its own size", () => {
+    const k = kitchenText({ ...r, small: true, kitchenSmall: false }).split("\n");
+    for (const line of k) expect(line.length).toBeLessThanOrEqual(RECEIPT_WIDTH);
+    const ks = kitchenText({ ...r, kitchenSmall: true }).split("\n");
+    expect(ks.some((l) => l.length > RECEIPT_WIDTH)).toBe(true);
   });
 });

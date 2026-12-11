@@ -8,7 +8,7 @@ Aplikasi kasir berbasis web untuk **Seblak Jagoan**, dipakai di tablet Android (
 - Layar **Kasir**: kategori, grid produk, cari (minimal 3 huruf), scan barcode (scanner mengetik SKU lalu Enter), keranjang, Jenis Order (Dine In, Take Away, Grab Food, Shopee Food, GoFood, DO, Pickup), nama pelanggan, pilihan **Kuah**, **Rasa**, dan **Level pedas** (termasuk level tulis sendiri). Transaksi hanya bisa dilakukan setelah **Buka Kasir**.
 - **Simpan** order dan buka lagi dari **Daftar Order** (nomor order format `CS/01/261208/0001`).
 - **Pembayaran**: Tunai (uang pas & pecahan cepat, nominal lain, kembalian), Nontunai (EDC), Transfer, QRIS, Komplimen, split payment, catatan. Harga selalu dihitung ulang di server.
-- **Struk 58mm** (32 kolom) dicetak ke printer Bluetooth RPP02 lewat aplikasi **RawBT**. Kepala dan kaki struk, serta kategori yang dicetak di bagian sendiri (misal Minuman), diatur Owner di **Pengaturan**.
+- **Struk 58mm** (huruf kecil 42 kolom agar hemat kertas, atau huruf normal 32 kolom; item ditulis `2x Nama Produk` dengan total di kanan) dicetak ke printer Bluetooth RPP02 lewat aplikasi **RawBT**. Kepala dan kaki struk, serta kategori yang dicetak di bagian sendiri (misal Minuman), diatur Owner di **Pengaturan**.
 - Data awal dari aplikasi kasir lama: 12 kategori + 392 produk + pilihan kuah & level pedas (`prisma/data/`).
 
 - **Produk** & **Kategori** (khusus Owner): cari, tambah, ubah harga jual/modal, tampil di menu, favorit.
