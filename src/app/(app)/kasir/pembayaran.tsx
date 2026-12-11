@@ -15,7 +15,7 @@ export function Pembayaran({
 }: {
   cart: Cart;
   total: number;
-  header: { number: string | null; customer: string; orderType: string; kuah: string | null; level: string | null };
+  header: { number: string | null; customer: string; orderType: string; kuah: string | null; rasa: string | null; level: string | null };
   busy: boolean;
   onBack: () => void;
   onPay: (payments: PaymentEntry[], note: string) => void;
@@ -114,9 +114,9 @@ export function Pembayaran({
           </span>
           <span>{header.number ?? "Order baru"}</span>
         </div>
-        {(header.kuah || header.level) && (
+        {(header.kuah || header.rasa || header.level) && (
           <div className="ono">
-            <span>{header.kuah}</span>
+            <span>{[header.kuah, header.rasa].filter(Boolean).join(" · ")}</span>
             <span>{header.level}</span>
           </div>
         )}

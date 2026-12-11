@@ -9,6 +9,7 @@ import type { PaymentEntry } from "@/lib/payment";
 import { checkout, deleteHeldOrder, holdOrder, listHeldOrders, type HeldOrder } from "./actions";
 import { Pembayaran } from "./pembayaran";
 import { Struk } from "./struk";
+import { LEVEL_CUSTOM, ORDER_TYPES } from "@/lib/racikan";
 import { addToCart, cartCount, cartTotal, changeQty, needsRacikan, type Cart } from "@/lib/cart";
 import { rp } from "@/lib/money";
 import { initials } from "@/lib/text";
@@ -26,18 +27,19 @@ export type KasirProduct = {
 
 const ALL = "Semua Kategori";
 const FAV = "Favorit";
-export const ORDER_TYPES = ["Makan di Tempat", "Bawa Pulang", "GoFood", "GrabFood", "ShopeeFood"];
 
 export function Kasir({
   categories,
   products,
   kuahOptions,
+  rasaOptions,
   levelOptions,
   shiftOpen,
 }: {
   categories: string[];
   products: KasirProduct[];
   kuahOptions: string[];
+  rasaOptions: string[];
   levelOptions: string[];
   shiftOpen: boolean;
 }) {
@@ -48,7 +50,9 @@ export function Kasir({
   const [orderType, setOrderType] = useState(ORDER_TYPES[0]);
   const [customer, setCustomer] = useState("");
   const [kuah, setKuah] = useState(kuahOptions[0] ?? "");
+  const [rasa, setRasa] = useState(rasaOptions[0] ?? "");
   const [level, setLevel] = useState(levelOptions.find((l) => l === "Level 1") ?? levelOptions[0] ?? "");
+  const [levelLain, setLevelLain] = useState("");
   const [modal, setModal] = useState<null | "jenis" | "pelanggan" | "held">(null);
   const [stage, setStage] = useState<"order" | "bayar" | "struk">("order");
   const [sale, setSale] = useState<{ id: string; number: string } | null>(null);
@@ -94,7 +98,8 @@ export function Kasir({
 
   const count = cartCount(cart);
   const total = cartTotal(cart);
-  const racik = needsRacikan(cart) && (kuahOptions.length > 0 || levelOptions.length > 0);
+  const racik = needsRacikan(cart) && (kuahOptions.length > 0 || rasaOptions.length > 0 || levelOptions.length > 0);
+  const levelValue = level === LEVEL_CUSTOM ? levelLain.trim() : level;
 
   function clear() {
     setCart([]);
@@ -110,11 +115,21 @@ export function Kasir({
       orderType,
       customerName: customer,
       kuah: racik ? kuah : null,
-      level: racik ? level : null,
+      rasa: racik ? rasa : null,
+      level: racik ? levelValue : null,
     };
   }
 
+  /** Cek sebelum simpan/bayar; mengembalikan pesan bila belum boleh lanjut. */
+  function blocker() {
+    if (!shiftOpen) return "Kasir belum dibuka. Buka Kasir dulu sebelum transaksi.";
+    if (racik && level === LEVEL_CUSTOM && !levelLain.trim()) return "Tulis level pedas untuk pilihan Lain-lain";
+    return null;
+  }
+
   function simpan() {
+    const why = blocker();
+    if (why) return toast(why);
     startBusy(async () => {
       const res = await holdOrder(orderInput());
       if (!res.ok) return toast(res.error);
@@ -138,7 +153,14 @@ export function Kasir({
     setOrderType(o.orderType);
     setCustomer(o.customerName ?? "");
     if (o.kuah) setKuah(o.kuah);
-    if (o.level) setLevel(o.level);
+    if (o.rasa) setRasa(o.rasa);
+    if (o.level) {
+      if (levelOptions.includes(o.level)) setLevel(o.level);
+      else {
+        setLevel(LEVEL_CUSTOM);
+        setLevelLain(o.level);
+      }
+    }
     setSale({ id: o.id, number: o.number });
     setModal(null);
   }
@@ -159,7 +181,7 @@ export function Kasir({
         cart={cart}
         total={total}
         busy={busy}
-        header={{ number: sale?.number ?? null, customer, orderType, kuah: racik ? kuah : null, level: racik ? level : null }}
+        header={{ number: sale?.number ?? null, customer, orderType, kuah: racik ? kuah : null, rasa: racik ? rasa : null, level: racik ? levelValue : null }}
         onBack={() => setStage("order")}
         onPay={bayar}
       />
@@ -181,17 +203,24 @@ export function Kasir({
 
   return (
     <div className="main">
+      {!shiftOpen && (
+        <div className="shiftgate" role="dialog" aria-modal="true" aria-labelledby="shiftgate-t">
+          <div>
+            <h2 id="shiftgate-t">Kasir belum dibuka</h2>
+            <p>Isi modal awal di laci dulu supaya transaksi bisa dimulai dan tercatat di shift ini.</p>
+            <Link className="btn primary" href="/shift">
+              Buka Kasir
+            </Link>
+          </div>
+        </div>
+      )}
       <nav className="cats" aria-label="Kategori produk">
         {tabs.map((c) => (
           <button key={c} className={c === cat ? "on" : ""} onClick={() => setCat(c)}>
             {c}
           </button>
         ))}
-        {!shiftOpen && (
-          <Link className="shiftwarn" href="/shift">
-            Kasir belum dibuka. <u>Buka Kasir</u>
-          </Link>
-        )}
+
       </nav>
 
       <section className="mid">
@@ -256,6 +285,14 @@ export function Kasir({
               </select>
             </label>
             <label>
+              Rasa
+              <select value={rasa} onChange={(e) => setRasa(e.target.value)}>
+                {rasaOptions.map((k) => (
+                  <option key={k}>{k}</option>
+                ))}
+              </select>
+            </label>
+            <label>
               Level pedas
               <select value={level} onChange={(e) => setLevel(e.target.value)}>
                 {levelOptions.map((k) => (
@@ -263,6 +300,12 @@ export function Kasir({
                 ))}
               </select>
             </label>
+            {level === LEVEL_CUSTOM && (
+              <label>
+                Level lain
+                <input value={levelLain} onChange={(e) => setLevelLain(e.target.value)} placeholder="Tulis level" maxLength={40} />
+              </label>
+            )}
           </div>
         )}
         <div className="items">
@@ -292,7 +335,15 @@ export function Kasir({
           </button>
           <button onClick={() => toast("Promo masuk versi 2")}>Promo</button>
         </div>
-        <button className="pay" disabled={!count} onClick={() => setStage("bayar")}>
+        <button
+          className="pay"
+          disabled={!count}
+          onClick={() => {
+            const why = blocker();
+            if (why) return toast(why);
+            setStage("bayar");
+          }}
+        >
           <span>
             <span className="badge">{count}</span>Bayar
           </span>

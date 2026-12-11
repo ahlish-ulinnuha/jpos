@@ -54,10 +54,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .scrim{position:fixed;inset:0;z-index:9}
 
 /* Kasir */
-.main{flex:1;display:grid;grid-template-columns:170px minmax(0,1fr) 340px;min-height:0}
+.main{position:relative;flex:1;display:grid;grid-template-columns:170px minmax(0,1fr) 340px;min-height:0}
 .cats{border-right:1px solid var(--line);overflow:auto;padding:8px}
 .cats button{display:block;width:100%;text-align:left;padding:11px 12px;border-radius:99px;color:var(--mute);font-weight:600}
-.shiftwarn{display:block;margin:12px 4px 4px;padding:10px 12px;border-radius:14px;background:#fdecec;color:#b42318;font-size:13px;font-weight:600;line-height:1.35}
 .cats button.on{background:var(--red);color:#fff;box-shadow:0 6px 14px rgba(148,35,35,.25)}
 .mid{display:flex;flex-direction:column;min-height:0;background:var(--blush)}
 .search{display:flex;gap:8px;padding:10px 12px}
@@ -77,6 +76,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .ono{font-size:12px;color:var(--mute);padding:8px 14px;display:flex;justify-content:space-between;gap:8px}
 .racik{padding:4px 14px 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-bottom:1px solid var(--line)}
 .racik label{font-size:12px;color:var(--mute);display:grid;gap:3px}
+.racik input{font:inherit;font-size:14px;padding:7px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);min-width:0}
 .racik select{font:inherit;font-size:14px;padding:7px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .items{flex:1;overflow:auto}
 .it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
@@ -187,3 +187,8 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .install-help ol{margin:0;padding:4px 4px 8px 22px;line-height:1.7}
 .install-help li{padding:4px 0}
 .lhero .install{align-self:flex-start;margin-top:22px;padding:10px 18px;border-radius:99px;background:#fff;color:var(--red);font-weight:700;box-shadow:0 8px 20px rgba(148,35,35,.14)}
+
+.shiftgate{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(250,244,244,.82);backdrop-filter:blur(2px)}
+.shiftgate>div{background:#fff;border-radius:20px;padding:28px 30px;max-width:420px;text-align:center;box-shadow:0 18px 40px rgba(148,35,35,.16)}
+.shiftgate h2{font:700 24px var(--head);color:var(--red);margin:0 0 8px}
+.shiftgate p{color:var(--mute);margin:0 0 18px;line-height:1.5}

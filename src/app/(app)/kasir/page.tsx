@@ -21,6 +21,7 @@ export default async function KasirPage() {
       categories={categories.map((c) => c.name)}
       products={products.map((p) => ({ id: p.id, name: p.name, sku: p.sku, price: p.price, imageUrl: p.imageUrl, favorite: p.favorite, category: p.category.name }))}
       kuahOptions={options.filter((o) => o.type === "KUAH").map((o) => o.name)}
+      rasaOptions={options.filter((o) => o.type === "RASA").map((o) => o.name)}
       levelOptions={options.filter((o) => o.type === "LEVEL").map((o) => o.name)}
       shiftOpen={!!shift}
     />

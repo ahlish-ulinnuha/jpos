@@ -10,6 +10,7 @@ import bcrypt from "bcryptjs";
 import fs from "fs";
 import path from "path";
 import { parseCsv } from "../src/lib/csv";
+import { KUAH_OPTIONS, LEVEL_OPTIONS, RASA_OPTIONS } from "../src/lib/racikan";
 
 const db = new PrismaClient();
 const dataDir = path.join(__dirname, "data");
@@ -18,10 +19,7 @@ const read = (f: string) => parseCsv(fs.readFileSync(path.join(dataDir, f), "utf
 // Kategori yang dipakai produk tetapi tidak tampil di menu aplikasi lama.
 const HIDDEN_EXTRA = ["Paket Hemat", "Menu Paket Online"];
 const FALLBACK_CATEGORY = "Lainnya";
-const KUAH_ORDER = ["KUAH ORIGINAL (SOP)", "KUAH NYEMEK", "KUAH GURIH MANIS", "KUAH PEDAS MANIS", "KUAH ASIN GURIH", "KUAH ASIN", "GURIH", "KUAH BANYAK", "KUAH SEDANG", "KUAH DIKIT"];
-const LEVEL_ORDER = ["LEVEL 0", "LEVEL SETENGAH", "LEVEL 1", "LEVEL 2", "LEVEL 3", "LEVEL 4", "LEVEL 5", "LEVEL 6", "LEVEL ++"];
 
-const titleCase = (s: string) => s.toLowerCase().replace(/(^|[\s(])([a-z])/g, (_, a, b) => a + b.toUpperCase());
 const yes = (v: string) => v.trim().toUpperCase() === "Y";
 const int = (v: string) => (v && /^\d+$/.test(v) ? Number(v) : null);
 
@@ -59,23 +57,11 @@ async function main() {
 
   const catId = new Map((await db.category.findMany()).map((c) => [c.name, c.id]));
   let products = 0;
-  let options = 0;
   const seenSku = new Map<string, number>();
   for (const p of read("produk.csv")) {
     const category = p.kategori.trim();
-    // Kuah & level pedas tanpa harga menjadi pilihan racikan, bukan produk.
-    if (category === "Level Pedas" || (category === "Kuah" && !p.harga_jual && p.nama_produk !== "+KENCUR")) {
-      const type = category === "Level Pedas" ? OptionType.LEVEL : OptionType.KUAH;
-      const order = type === OptionType.LEVEL ? LEVEL_ORDER : KUAH_ORDER;
-      const idx = order.indexOf(p.nama_produk.toUpperCase());
-      await db.orderOption.upsert({
-        where: { type_name: { type, name: titleCase(p.nama_produk) } },
-        update: {},
-        create: { type, name: titleCase(p.nama_produk), sortOrder: idx < 0 ? 99 : idx },
-      });
-      options++;
-      continue;
-    }
+    // Kuah & level pedas tanpa harga adalah pilihan racikan (dibuat di bawah), bukan produk.
+    if (category === "Level Pedas" || (category === "Kuah" && !p.harga_jual && p.nama_produk !== "+KENCUR")) continue;
     const categoryId = catId.get(category) ?? catId.get(FALLBACK_CATEGORY)!;
     // Beberapa produk di ekspor lama memakai SKU yang sama; beri akhiran agar tetap unik.
     const n = (seenSku.get(p.sku) ?? 0) + 1;
@@ -101,6 +87,19 @@ async function main() {
     });
     products++;
   }
+  let options = 0;
+  const racikan: [OptionType, string[]][] = [
+    [OptionType.KUAH, KUAH_OPTIONS],
+    [OptionType.RASA, RASA_OPTIONS],
+    [OptionType.LEVEL, LEVEL_OPTIONS],
+  ];
+  for (const [type, names] of racikan) {
+    for (const [sortOrder, name] of names.entries()) {
+      await db.orderOption.upsert({ where: { type_name: { type, name } }, update: {}, create: { type, name, sortOrder } });
+      options++;
+    }
+  }
+
   console.log(`Seed selesai: outlet "${outlet.name}", ${products} produk, ${options} pilihan racikan.`);
 }
 
