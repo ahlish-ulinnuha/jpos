@@ -127,7 +127,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .done-wrap{flex:1;overflow:auto;padding:20px 16px;display:grid;gap:14px;justify-items:center;align-content:start;background:var(--blush)}
 .done-wrap h2{margin:0;font:700 24px var(--head);color:var(--grn)}
 .rcpt{background:#fff;color:#111;width:max-content;max-width:100%;overflow-x:auto;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;padding:14px 12px;box-shadow:0 6px 18px rgba(60,20,20,.08);white-space:pre}
-.rcpt.small{font-size:9.2px;line-height:1.25}
 .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:99px;font:600 16px var(--head);text-decoration:none}
 .btn.primary{background:var(--red);color:#fff;box-shadow:0 6px 14px rgba(148,35,35,.22)}

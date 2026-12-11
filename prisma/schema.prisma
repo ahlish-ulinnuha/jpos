@@ -44,10 +44,6 @@ model Outlet {
   receiptFooter   String?
   /// Kata-kata penutup struk, satu per baris; satu dipilih acak per transaksi
   receiptMessages String?
-  /// Struk dicetak dengan huruf kecil (Font B, 42 kolom) agar hemat kertas
-  receiptSmall    Boolean  @default(true)
-  /// Cetakan dapur dicetak dengan huruf kecil
-  kitchenSmall    Boolean  @default(false)
   createdAt       DateTime @default(now())
   users           User[]
   sales           Sale[]

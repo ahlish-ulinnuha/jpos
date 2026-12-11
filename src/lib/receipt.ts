@@ -22,16 +22,9 @@ export type ReceiptData = {
   total: number;
   payments: { method: string; amount: number }[];
   change: number;
-  /** Struk pakai huruf kecil (Font B, 42 kolom) agar hemat kertas. */
-  small?: boolean;
-  /** Cetakan dapur pakai huruf kecil. */
-  kitchenSmall?: boolean;
 };
 
-export const RECEIPT_WIDTH = 32; // karakter per baris untuk kertas 58mm, huruf normal (Font A)
-export const RECEIPT_WIDTH_SMALL = 42; // huruf kecil (Font B 9x17 titik), 384 titik / 9 = 42 kolom
-
-export const widthFor = (small?: boolean) => (small ? RECEIPT_WIDTH_SMALL : RECEIPT_WIDTH);
+export const RECEIPT_WIDTH = 32; // karakter per baris untuk kertas 58mm
 
 function row(left: string, right = "", width = RECEIPT_WIDTH): string {
   const l = left.slice(0, Math.max(0, width - right.length - 1));
@@ -65,12 +58,12 @@ function orderLabel(r: ReceiptData): string {
  * Racikan dalam satu baris: "Rasa - Kuah - Level". Bila lebih dari 32 kolom, spasi di sekitar
  * tanda "-" dibuang agar tetap muat; baru dipecah ke baris berikut bila masih terlalu panjang.
  */
-function racikLines(r: ReceiptData, w: number): string[] {
+function racikLines(r: ReceiptData): string[] {
   const parts = [r.rasa, r.kuah, r.level].filter((x): x is string => !!x);
   if (!parts.length) return [];
   const spaced = parts.join(" - ");
-  const line = spaced.length <= w ? spaced : parts.join("-");
-  return [...wrap(line, w), ""];
+  const line = spaced.length <= RECEIPT_WIDTH ? spaced : parts.join("-");
+  return [...wrap(line), ""];
 }
 
 /** Item campur lebih dulu, lalu tiap bagian sendiri dengan judul rata kiri huruf besar. */
@@ -85,64 +78,54 @@ function eachSection(r: ReceiptData, out: string[], item: (l: ReceiptData["lines
 
 /** Cetakan dapur: tanpa harga dan kaki, hanya jumlah dan nama produk, tetap dibagi per bagian. */
 export function kitchenText(r: ReceiptData): string {
-  const w = widthFor(r.kitchenSmall);
-  const dash = "-".repeat(w);
-  const lines = [center("DAPUR", w), dash, row(r.number, r.date, w), ...wrap(orderLabel(r), w), dash];
-  lines.push(...racikLines(r, w));
+  const dash = "-".repeat(RECEIPT_WIDTH);
+  const lines = [center("DAPUR"), dash, row(r.number, r.date), ...wrap(orderLabel(r)), dash];
+  lines.push(...racikLines(r));
   eachSection(r, lines, (l) => {
-    const [first, ...rest] = wrap(l.name, w - 5);
+    const [first, ...rest] = wrap(l.name, RECEIPT_WIDTH - 5);
     lines.push(`${`${l.qty}x`.padEnd(4)} ${first ?? ""}`, ...rest.map((x) => `     ${x}`));
   });
-  if (r.note) lines.push(dash, ...wrap(`Catatan: ${r.note}`, w));
+  if (r.note) lines.push(dash, ...wrap(`Catatan: ${r.note}`));
   return lines.join("\n");
 }
 
-/** Teks struk polos (32 kolom, atau 42 kolom bila huruf kecil), untuk pratinjau dan dicetak lewat RawBT. */
+/** Teks struk polos 32 kolom, dipakai untuk pratinjau dan dicetak lewat RawBT. */
 export function receiptText(r: ReceiptData): string {
-  const w = widthFor(r.small);
-  const dash = "-".repeat(w);
+  const dash = "-".repeat(RECEIPT_WIDTH);
   const header = r.header?.length ? r.header : [r.brand.toUpperCase(), r.outlet, ...(r.tagline ? [r.tagline] : [])];
   const footer = r.footer?.length ? r.footer : ["Terima kasih!"];
   const lines = [
-    ...header.flatMap((h) => (h.trim() ? wrap(h, w).map((x) => center(x, w)) : [""])),
+    ...header.flatMap((h) => (h.trim() ? wrap(h).map((w) => center(w)) : [""])),
     dash,
-    row(r.number, r.date, w),
-    row(orderLabel(r), r.cashier, w),
+    row(r.number, r.date),
+    row(orderLabel(r), r.cashier),
     dash,
   ];
-  lines.push(...racikLines(r, w));
+  lines.push(...racikLines(r));
   eachSection(r, lines, (l) => {
     // "2x Nama Produk" dengan total harga di kanan; nama panjang lanjut di baris berikut.
     const total = num(l.qty * l.price);
     const qty = `${l.qty}x `;
-    const [first, ...rest] = wrap(l.name, w - qty.length - total.length - 1);
-    lines.push(row(qty + (first ?? ""), total, w));
+    const [first, ...rest] = wrap(l.name, RECEIPT_WIDTH - qty.length - total.length - 1);
+    lines.push(row(qty + (first ?? ""), total));
     const indent = " ".repeat(qty.length);
-    for (const part of rest) lines.push(...wrap(part, w - qty.length).map((x) => indent + x));
+    for (const part of rest) lines.push(...wrap(part, RECEIPT_WIDTH - qty.length).map((x) => indent + x));
   });
-  lines.push(dash, row("TOTAL", rp(r.total), w));
-  for (const p of r.payments) lines.push(row(p.method, rp(p.amount), w));
-  lines.push(row("KEMBALIAN", rp(r.change), w));
-  if (r.note) lines.push(dash, ...wrap(`Catatan: ${r.note}`, w));
-  lines.push(dash, ...footer.flatMap((f) => (f.trim() ? wrap(f, w).map((x) => center(x, w)) : [""])));
+  lines.push(dash, row("TOTAL", rp(r.total)));
+  for (const p of r.payments) lines.push(row(p.method, rp(p.amount)));
+  lines.push(row("KEMBALIAN", rp(r.change)));
+  if (r.note) lines.push(dash, ...wrap(`Catatan: ${r.note}`));
+  lines.push(dash, ...footer.flatMap((f) => (f.trim() ? wrap(f).map((w) => center(w)) : [""])));
   return lines.join("\n");
 }
 
-const ascii = (s: string) =>
-  Array.from(s.replace(/\r/g, ""), (c) => {
+/** Ubah teks struk menjadi perintah ESC/POS (init, teks, feed, potong). Karakter non-ASCII diganti "?". */
+export function escpos(text: string): Uint8Array {
+  const body = Array.from(text.replace(/\r/g, "") + "\n\n\n", (c) => {
     const code = c.charCodeAt(0);
     return code === 10 || (code >= 32 && code < 127) ? code : 63;
   });
-
-/**
- * Ubah teks struk menjadi perintah ESC/POS (init, teks, feed, potong). Karakter non-ASCII diganti "?".
- * Huruf kecil: Font B (ESC M 1) dengan jarak baris 20 titik (ESC 3 20), lalu kembali normal untuk feed akhir
- * agar kertas tetap keluar cukup panjang untuk disobek.
- */
-export function escpos(text: string, small = false): Uint8Array {
-  const start = small ? [0x1b, 0x4d, 0x01, 0x1b, 0x33, 20] : [];
-  const end = small ? [0x1b, 0x4d, 0x00, 0x1b, 0x32] : [];
-  return Uint8Array.from([0x1b, 0x40, ...start, ...ascii(text + "\n"), ...end, ...ascii("\n\n"), 0x1d, 0x56, 0x42, 0x00]);
+  return Uint8Array.from([0x1b, 0x40, ...body, 0x1d, 0x56, 0x42, 0x00]);
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -152,6 +135,6 @@ function toBase64(bytes: Uint8Array): string {
 }
 
 /** Tautan intent Android yang membuka aplikasi RawBT dan langsung mencetak ke printer Bluetooth. */
-export function rawbtUrl(text: string, small = false): string {
-  return `intent:base64,${toBase64(escpos(text, small))}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
+export function rawbtUrl(text: string): string {
+  return `intent:base64,${toBase64(escpos(text))}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
 }
