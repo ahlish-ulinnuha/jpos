@@ -5,7 +5,7 @@ import { buildReport, cashIn, netPayments, shiftCash, toCsv } from "@/lib/report
 const at = (h: number) => new Date(`2026-12-08T${String(h).padStart(2, "0")}:15:00+07:00`);
 const s1 = {
   total: 12000,
-  orderType: "Makan di Tempat",
+  orderType: "Dine In",
   createdAt: at(19),
   paidAt: at(19),
   items: [

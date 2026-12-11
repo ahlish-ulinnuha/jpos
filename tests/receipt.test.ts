@@ -8,7 +8,7 @@ const r = {
   number: "CS/01/261208/0001",
   date: "08/12/2026 19.40",
   cashier: "Kasir 1",
-  orderType: "Makan di Tempat",
+  orderType: "Dine In",
   customer: "Adi",
   kuah: "Kuah Nyemek",
   level: "Level 2",

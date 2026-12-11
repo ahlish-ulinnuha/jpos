@@ -7,6 +7,7 @@ import { orderNumber, orderPrefix } from "@/lib/order-number";
 import { isPaymentMethod, validatePayments, type PaymentEntry } from "@/lib/payment";
 import type { ReceiptData } from "@/lib/receipt";
 import { saleToReceipt } from "@/lib/receipt-data";
+import { ORDER_TYPES } from "@/lib/racikan";
 
 export type OrderInput = {
   saleId?: string | null;
@@ -14,6 +15,7 @@ export type OrderInput = {
   orderType: string;
   customerName?: string;
   kuah?: string | null;
+  rasa?: string | null;
   level?: string | null;
   note?: string;
 };
@@ -24,6 +26,7 @@ export type HeldOrder = {
   orderType: string;
   customerName: string | null;
   kuah: string | null;
+  rasa: string | null;
   level: string | null;
   note: string | null;
   total: number;
@@ -76,12 +79,20 @@ function fail(e: unknown): { ok: false; error: string } {
 
 function orderFields(input: OrderInput) {
   return {
-    orderType: input.orderType || "Makan di Tempat",
+    orderType: input.orderType || ORDER_TYPES[0],
     customerName: input.customerName?.trim() || null,
     kuah: input.kuah || null,
-    level: input.level || null,
+    rasa: input.rasa?.trim() || null,
+    level: input.level?.trim().slice(0, 40) || null,
     note: input.note?.trim() || null,
   };
+}
+
+/** Transaksi hanya boleh dilakukan saat kasir sudah dibuka. */
+async function requireOpenShift(tx: Prisma.TransactionClient | typeof db, outletId: string) {
+  const shift = await tx.shift.findFirst({ where: { outletId, closedAt: null }, orderBy: { openedAt: "desc" } });
+  if (!shift) throw new Error("Kasir belum dibuka. Buka Kasir dulu sebelum transaksi.");
+  return shift;
 }
 
 async function heldSale(id: string, outletId: string) {
@@ -93,6 +104,7 @@ async function heldSale(id: string, outletId: string) {
 export async function holdOrder(input: OrderInput): Promise<Result<{ id: string; number: string }>> {
   try {
     const session = await requireSession();
+    await requireOpenShift(db, session.outletId);
     const { items, subtotal } = await priceLines(input.lines);
     const itemRows = items.map(({ productId, name, price, qty }) => ({ productId, name, price, qty }));
     const sale = await withRetry(() =>
@@ -138,6 +150,7 @@ export async function listHeldOrders(): Promise<HeldOrder[]> {
     orderType: s.orderType,
     customerName: s.customerName,
     kuah: s.kuah,
+    rasa: s.rasa,
     level: s.level,
     note: s.note,
     total: s.total,
@@ -168,12 +181,12 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
 
     const sale = await withRetry(() =>
       db.$transaction(async (tx) => {
-        const shift = await tx.shift.findFirst({ where: { outletId: session.outletId, closedAt: null }, orderBy: { openedAt: "desc" } });
+        const shift = await requireOpenShift(tx, session.outletId);
         const data = {
           ...orderFields(input),
           status: "PAID" as const,
           userId: session.userId,
-          shiftId: shift?.id ?? null,
+          shiftId: shift.id,
           subtotal,
           total: subtotal,
           paidAt: new Date(),

@@ -10,6 +10,7 @@ export type ReceiptData = {
   orderType: string;
   customer?: string | null;
   kuah?: string | null;
+  rasa?: string | null;
   level?: string | null;
   note?: string | null;
   lines: { name: string; qty: number; price: number }[];
@@ -56,7 +57,8 @@ export function receiptText(r: ReceiptData): string {
     row(r.orderType, r.customer ?? ""),
     dash,
   ];
-  if (r.kuah || r.level) lines.push(...[r.kuah, r.level].filter(Boolean).map(String), "");
+  const racik = [r.kuah, r.rasa, r.level].filter(Boolean).map(String);
+  if (racik.length) lines.push(...racik, "");
   for (const l of r.lines) {
     lines.push(...wrap(l.name));
     lines.push(row(`  ${l.qty} x ${num(l.price)}`, num(l.qty * l.price)));

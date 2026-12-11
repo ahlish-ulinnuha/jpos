@@ -6,6 +6,7 @@ type SaleForReceipt = {
   orderType: string;
   customerName: string | null;
   kuah: string | null;
+  rasa: string | null;
   level: string | null;
   note: string | null;
   total: number;
@@ -28,6 +29,7 @@ export function saleToReceipt(sale: SaleForReceipt, outlet: { brand: string; nam
     orderType: sale.orderType,
     customer: sale.customerName,
     kuah: sale.kuah,
+    rasa: sale.rasa,
     level: sale.level,
     note: sale.note,
     lines: sale.items.map(({ name, qty, price }) => ({ name, qty, price })),
