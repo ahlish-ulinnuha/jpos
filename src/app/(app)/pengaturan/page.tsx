@@ -23,7 +23,7 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
       number: "CS/01/261211/0001",
       orderType: "Dine In",
       customerName: "Contoh",
-      kuah: "Kuah Nyemek",
+      kuah: "K. Nyemek",
       rasa: "Pedas Manis",
       level: "Level 3",
       note: null,
