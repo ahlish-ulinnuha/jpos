@@ -16,7 +16,7 @@ const MENU: { href: string; label: string; ready: boolean; owner?: boolean }[] =
   { href: "/produk", label: "Produk", ready: true, owner: true },
   { href: "/kategori", label: "Kategori", ready: true, owner: true },
   { href: "/inventori", label: "Inventori", ready: true, owner: true },
-  { href: "/pengaturan", label: "Pengaturan", ready: false },
+  { href: "/pengaturan", label: "Pengaturan", ready: true, owner: true },
 ];
 
 export function AppShell({

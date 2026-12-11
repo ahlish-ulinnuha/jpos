@@ -210,7 +210,7 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
     );
 
     const outlet = await db.outlet.findUniqueOrThrow({ where: { id: session.outletId } });
-    const full = await db.sale.findUniqueOrThrow({ where: { id: sale.id }, include: { items: true, payments: true, user: { select: { name: true } } } });
+    const full = await db.sale.findUniqueOrThrow({ where: { id: sale.id }, include: { items: { include: { product: { select: { category: { select: { name: true, sortOrder: true, receiptSection: true } } } } } }, payments: true, user: { select: { name: true } } } });
     return { ok: true, data: saleToReceipt(full, outlet) };
   } catch (e) {
     return fail(e);

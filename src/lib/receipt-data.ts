@@ -12,17 +12,35 @@ type SaleForReceipt = {
   total: number;
   createdAt: Date;
   paidAt: Date | null;
-  items: { name: string; qty: number; price: number }[];
+  items: { name: string; qty: number; price: number; product?: { category: { name: string; sortOrder: number; receiptSection: boolean } } }[];
   payments: { method: string; amount: number }[];
   user: { name: string };
 };
 
-export function saleToReceipt(sale: SaleForReceipt, outlet: { brand: string; name: string; tagline: string | null }): ReceiptData {
+export type OutletForReceipt = { brand: string; name: string; tagline: string | null; receiptHeader?: string | null; receiptFooter?: string | null };
+
+export const textLines = (v: string | null | undefined) => (v?.trim() ? v.replace(/\r/g, "").trimEnd().split("\n").map((l) => l.trimEnd()) : undefined);
+
+/** Item kategori "bagian sendiri" ditandai dengan nama kategorinya dan diurutkan sesuai urutan kategori. */
+function receiptLines(items: SaleForReceipt["items"]): ReceiptData["lines"] {
+  const main = items.filter((i) => !i.product?.category.receiptSection);
+  const sectioned = items
+    .filter((i) => i.product?.category.receiptSection)
+    .sort((a, b) => a.product!.category.sortOrder - b.product!.category.sortOrder);
+  return [
+    ...main.map(({ name, qty, price }) => ({ name, qty, price })),
+    ...sectioned.map(({ name, qty, price, product }) => ({ name, qty, price, section: product!.category.name })),
+  ];
+}
+
+export function saleToReceipt(sale: SaleForReceipt, outlet: OutletForReceipt): ReceiptData {
   const paid = sale.payments.reduce((a, p) => a + p.amount, 0);
   return {
     brand: outlet.brand,
     outlet: outlet.name,
     tagline: outlet.tagline,
+    header: textLines(outlet.receiptHeader),
+    footer: textLines(outlet.receiptFooter),
     number: sale.number,
     date: fmtDateTime(sale.paidAt ?? sale.createdAt),
     cashier: sale.user.name,
@@ -32,7 +50,7 @@ export function saleToReceipt(sale: SaleForReceipt, outlet: { brand: string; nam
     rasa: sale.rasa,
     level: sale.level,
     note: sale.note,
-    lines: sale.items.map(({ name, qty, price }) => ({ name, qty, price })),
+    lines: receiptLines(sale.items),
     total: sale.total,
     payments: sale.payments.map(({ method, amount }) => ({ method, amount })),
     change: Math.max(0, paid - sale.total),

@@ -14,7 +14,7 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
   const sp = await searchParams;
   const sale = await db.sale.findFirst({
     where: { id, outletId: session.outletId, status: { in: ["PAID", "VOID"] } },
-    include: { items: true, payments: true, user: { select: { name: true } }, outlet: true },
+    include: { items: { include: { product: { select: { category: { select: { name: true, sortOrder: true, receiptSection: true } } } } } }, payments: true, user: { select: { name: true } }, outlet: true },
   });
   if (!sale) notFound();
   const text = receiptText(saleToReceipt(sale, sale.outlet));

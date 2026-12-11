@@ -1,0 +1,34 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireOwner } from "@/lib/auth";
+import { db } from "@/lib/db";
+
+const MAX_LINES = 8;
+
+/** Rapikan isian teks struk: buang spasi di ujung baris, batasi jumlah baris. Kosong = pakai bawaan. */
+function cleanText(v: FormDataEntryValue | null): string | null {
+  const lines = String(v ?? "")
+    .replace(/\r/g, "")
+    .split("\n")
+    .map((l) => l.trimEnd().slice(0, 64));
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  while (lines.length && !lines[0]) lines.shift();
+  return lines.length ? lines.slice(0, MAX_LINES).join("\n") : null;
+}
+
+export async function saveReceiptSettings(form: FormData) {
+  const session = await requireOwner();
+  const sectionIds = form.getAll("section").map(String);
+  await db.$transaction([
+    db.outlet.update({
+      where: { id: session.outletId },
+      data: { receiptHeader: cleanText(form.get("receiptHeader")), receiptFooter: cleanText(form.get("receiptFooter")) },
+    }),
+    db.category.updateMany({ where: { id: { in: sectionIds } }, data: { receiptSection: true } }),
+    db.category.updateMany({ where: { id: { notIn: sectionIds } }, data: { receiptSection: false } }),
+  ]);
+  revalidatePath("/pengaturan");
+  redirect(`/pengaturan?ok=${encodeURIComponent("Pengaturan struk disimpan")}`);
+}

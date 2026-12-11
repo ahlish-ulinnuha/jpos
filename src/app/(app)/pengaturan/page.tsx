@@ -1,0 +1,89 @@
+import { requireOwner } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { receiptText } from "@/lib/receipt";
+import { saleToReceipt } from "@/lib/receipt-data";
+import { Flash, type FlashParams } from "@/components/flash";
+import { saveReceiptSettings } from "./actions";
+
+export const dynamic = "force-dynamic";
+
+export default async function PengaturanPage({ searchParams }: { searchParams: FlashParams }) {
+  const session = await requireOwner();
+  const sp = await searchParams;
+  const [outlet, categories] = await Promise.all([
+    db.outlet.findUniqueOrThrow({ where: { id: session.outletId } }),
+    db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+  ]);
+  const defaultHeader = [outlet.brand.toUpperCase(), outlet.name, outlet.tagline].filter(Boolean).join("\n");
+
+  // Contoh struk dengan pengaturan yang tersimpan: satu item seblak + satu item dari tiap bagian terpisah.
+  const cat = (name: string) => categories.find((c) => c.name === name) ?? { name, sortOrder: 0, receiptSection: false };
+  const sample = saleToReceipt(
+    {
+      number: "CS/01/261211/0001",
+      orderType: "Dine In",
+      customerName: "Contoh",
+      kuah: "Kuah Nyemek",
+      rasa: "Pedas Manis",
+      level: "Level 3",
+      note: null,
+      total: 21000,
+      createdAt: new Date(),
+      paidAt: new Date(),
+      items: [
+        { name: "Bakso Jumbo", qty: 2, price: 5000, product: { category: cat("Frozen") } },
+        { name: "Es Teh Manis", qty: 1, price: 5000, product: { category: cat("Minuman") } },
+        { name: "Pudding Coklat", qty: 1, price: 6000, product: { category: cat("Dessert") } },
+      ],
+      payments: [{ method: "Tunai", amount: 25000 }],
+      user: { name: session.name },
+    },
+    outlet,
+  );
+
+  return (
+    <div className="page">
+      <div className="phead">
+        <div>
+          <h1>Pengaturan</h1>
+          <p>Tampilan struk untuk {outlet.name}</p>
+        </div>
+      </div>
+      <Flash ok={sp.ok} error={sp.error} />
+      <div className="settings">
+        <form className="form" action={saveReceiptSettings}>
+          <label className="full">
+            Kepala struk
+            <textarea name="receiptHeader" rows={4} defaultValue={outlet.receiptHeader ?? ""} placeholder={defaultHeader} />
+            <small>Satu baris per baris, dicetak di tengah. Kosongkan untuk memakai nama toko dan outlet.</small>
+          </label>
+          <label className="full">
+            Kaki struk
+            <textarea name="receiptFooter" rows={3} defaultValue={outlet.receiptFooter ?? ""} placeholder="Terima kasih!" />
+            <small>Contoh: ucapan terima kasih, nomor WhatsApp, akun Instagram, atau info Wi-Fi.</small>
+          </label>
+          <fieldset className="full sections">
+            <legend>Cetak di bagian sendiri</legend>
+            <small>Item dari kategori yang dicentang dicetak terpisah di bawah struk dengan judul kategorinya. Yang tidak dicentang dicetak campur.</small>
+            <div>
+              {categories.map((c) => (
+                <label key={c.id} className="check">
+                  <input type="checkbox" name="section" value={c.id} defaultChecked={c.receiptSection} /> {c.name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="actions">
+            <button className="btn primary" type="submit">
+              Simpan
+            </button>
+          </div>
+        </form>
+        <div>
+          <h2 className="ptitle">Contoh struk</h2>
+          <div className="rcpt">{receiptText(sample)}</div>
+        </div>
+      </div>
+    </div>
+  );
+}

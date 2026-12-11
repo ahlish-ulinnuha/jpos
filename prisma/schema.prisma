@@ -31,17 +31,21 @@ enum StockMovementType {
 }
 
 model Outlet {
-  id        String   @id @default(cuid())
-  name      String
+  id            String   @id @default(cuid())
+  name          String
   /// Kode pendek untuk nomor order, contoh "01" pada CS/01/261208/0084
-  code      String   @default("01")
-  brand     String
-  tagline   String?
-  address   String?
-  createdAt DateTime @default(now())
-  users     User[]
-  sales     Sale[]
-  shifts    Shift[]
+  code          String   @default("01")
+  brand         String
+  tagline       String?
+  address       String?
+  /// Teks kepala struk (satu baris per baris). Kosong = nama brand, outlet, tagline
+  receiptHeader String?
+  /// Teks kaki struk (satu baris per baris). Kosong = "Terima kasih!"
+  receiptFooter String?
+  createdAt     DateTime @default(now())
+  users         User[]
+  sales         Sale[]
+  shifts        Shift[]
 }
 
 model User {
@@ -58,37 +62,39 @@ model User {
 }
 
 model Category {
-  id         String    @id @default(cuid())
-  name       String    @unique
-  sortOrder  Int       @default(0)
-  department String?
-  visible    Boolean   @default(true)
-  products   Product[]
+  id             String    @id @default(cuid())
+  name           String    @unique
+  sortOrder      Int       @default(0)
+  department     String?
+  visible        Boolean   @default(true)
+  /// Item kategori ini dicetak di bagian terpisah di bawah struk (misal Minuman)
+  receiptSection Boolean   @default(false)
+  products       Product[]
 }
 
 model Product {
-  id              String          @id @default(cuid())
-  name            String
-  sku             String          @unique
-  categoryId      String
-  category        Category        @relation(fields: [categoryId], references: [id])
+  id             String          @id @default(cuid())
+  name           String
+  sku            String          @unique
+  categoryId     String
+  category       Category        @relation(fields: [categoryId], references: [id])
   /// Harga jual dalam rupiah (tanpa desimal)
-  price           Int             @default(0)
+  price          Int             @default(0)
   /// Harga modal dalam rupiah; null jika belum diisi
-  cost            Int?
-  unit            String          @default("pcs")
-  description     String?
-  imageUrl        String?
-  favorite        Boolean         @default(false)
-  visible         Boolean         @default(true)
-  trackStock      Boolean         @default(false)
-  stock           Int             @default(0)
-  minStock        Int?
-  allowPriceEdit  Boolean         @default(false)
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  saleItems       SaleItem[]
-  stockMovements  StockMovement[]
+  cost           Int?
+  unit           String          @default("pcs")
+  description    String?
+  imageUrl       String?
+  favorite       Boolean         @default(false)
+  visible        Boolean         @default(true)
+  trackStock     Boolean         @default(false)
+  stock          Int             @default(0)
+  minStock       Int?
+  allowPriceEdit Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  saleItems      SaleItem[]
+  stockMovements StockMovement[]
 
   @@index([categoryId])
 }

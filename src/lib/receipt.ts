@@ -4,6 +4,10 @@ export type ReceiptData = {
   brand: string;
   outlet: string;
   tagline?: string | null;
+  /** Baris kepala struk dari Pengaturan. Kosong = brand, outlet, tagline. */
+  header?: string[];
+  /** Baris kaki struk dari Pengaturan. Kosong = "Terima kasih!". */
+  footer?: string[];
   number: string;
   date: string;
   cashier: string;
@@ -13,7 +17,8 @@ export type ReceiptData = {
   rasa?: string | null;
   level?: string | null;
   note?: string | null;
-  lines: { name: string; qty: number; price: number }[];
+  /** `section` diisi untuk kategori yang dicetak di bagian sendiri (misal Minuman). */
+  lines: { name: string; qty: number; price: number; section?: string | null }[];
   total: number;
   payments: { method: string; amount: number }[];
   change: number;
@@ -47,27 +52,34 @@ function wrap(s: string, width = RECEIPT_WIDTH): string[] {
 /** Teks struk polos 32 kolom, dipakai untuk pratinjau dan dicetak lewat RawBT. */
 export function receiptText(r: ReceiptData): string {
   const dash = "-".repeat(RECEIPT_WIDTH);
+  const header = r.header?.length ? r.header : [r.brand.toUpperCase(), r.outlet, ...(r.tagline ? [r.tagline] : [])];
+  const footer = r.footer?.length ? r.footer : ["Terima kasih!"];
   const lines = [
-    center(r.brand.toUpperCase()),
-    center(r.outlet),
-    ...(r.tagline ? [center(r.tagline)] : []),
+    ...header.flatMap((h) => (h.trim() ? wrap(h).map((w) => center(w)) : [""])),
     dash,
     r.number,
     row(r.date, r.cashier),
     row(r.orderType, r.customer ?? ""),
     dash,
   ];
-  const racik = [r.kuah, r.rasa, r.level].filter(Boolean).map(String);
-  if (racik.length) lines.push(...racik, "");
-  for (const l of r.lines) {
+  const rasaKuah = [r.rasa, r.kuah].filter(Boolean).join(" - ");
+  const racik = [rasaKuah, r.level].filter(Boolean).map(String);
+  if (racik.length) lines.push(...racik.flatMap((x) => wrap(x)), "");
+  const item = (l: ReceiptData["lines"][number]) => {
     lines.push(...wrap(l.name));
     lines.push(row(`  ${l.qty} x ${num(l.price)}`, num(l.qty * l.price)));
+  };
+  r.lines.filter((l) => !l.section).forEach(item);
+  const sections = [...new Set(r.lines.map((l) => l.section).filter((s): s is string => !!s))];
+  for (const s of sections) {
+    lines.push("", center(`-- ${s} --`));
+    r.lines.filter((l) => l.section === s).forEach(item);
   }
   lines.push(dash, row("TOTAL", rp(r.total)));
   for (const p of r.payments) lines.push(row(p.method, rp(p.amount)));
   lines.push(row("KEMBALIAN", rp(r.change)));
   if (r.note) lines.push(dash, ...wrap(`Catatan: ${r.note}`));
-  lines.push(dash, center("Terima kasih!"));
+  lines.push(dash, ...footer.flatMap((f) => (f.trim() ? wrap(f).map((w) => center(w)) : [""])));
   return lines.join("\n");
 }
 

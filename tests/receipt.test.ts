@@ -30,6 +30,33 @@ describe("receipt", () => {
     expect(text).toContain("KEMBALIAN");
     expect(text).toContain("Kuah Nyemek");
   });
+  it("prints Rasa - Kuah, then Level, and separate sections at the bottom", () => {
+    const text = receiptText({
+      ...r,
+      rasa: "Pedas Manis",
+      lines: [
+        { name: "Es Teh", qty: 1, price: 5000, section: "Minuman" },
+        { name: "Bakso Jumbo", qty: 2, price: 5000 },
+      ],
+    });
+    const rows = text.split("\n");
+    const racik = rows.indexOf("Pedas Manis - Kuah Nyemek");
+    expect(racik).toBeGreaterThan(0);
+    expect(rows[racik + 1]).toBe("Level 2");
+    const bakso = rows.indexOf("Bakso Jumbo");
+    const section = rows.findIndex((l) => l.trim() === "-- Minuman --");
+    expect(bakso).toBeGreaterThan(racik);
+    expect(section).toBeGreaterThan(bakso);
+    expect(rows.indexOf("Es Teh")).toBeGreaterThan(section);
+  });
+  it("uses custom header and footer lines", () => {
+    const text = receiptText({ ...r, header: ["SEBLAK JAGOAN", "Jl. Contoh No. 1"], footer: ["WA 0812-0000-0000"] });
+    const rows = text.split("\n");
+    expect(rows[0].trim()).toBe("SEBLAK JAGOAN");
+    expect(rows[1].trim()).toBe("Jl. Contoh No. 1");
+    expect(rows[rows.length - 1].trim()).toBe("WA 0812-0000-0000");
+    expect(text).not.toContain("Jagoan Gogorante");
+  });
   it("wraps ESC/POS with init and cut", () => {
     const b = escpos("Hé");
     expect(Array.from(b.slice(0, 2))).toEqual([0x1b, 0x40]);
