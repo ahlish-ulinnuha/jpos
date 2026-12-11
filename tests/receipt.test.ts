@@ -44,11 +44,11 @@ describe("receipt", () => {
     const racik = rows.indexOf("Pedas Manis-Kuah Nyemek-Level 2");
     expect(racik).toBeGreaterThan(0);
     expect(rows[racik + 1]).toBe("");
-    const bakso = rows.indexOf("Bakso Jumbo");
+    const bakso = rows.findIndex((l) => l.startsWith("2x Bakso Jumbo"));
     const section = rows.indexOf("MINUMAN");
     expect(bakso).toBeGreaterThan(racik);
     expect(section).toBeGreaterThan(bakso);
-    expect(rows.indexOf("Es Teh")).toBeGreaterThan(section);
+    expect(rows.findIndex((l) => l.startsWith("1x Es Teh"))).toBeGreaterThan(section);
   });
   it("uses custom header and footer lines", () => {
     const text = receiptText({ ...r, header: ["SEBLAK JAGOAN", "Jl. Contoh No. 1"], footer: ["WA 0812-0000-0000"] });
@@ -81,6 +81,14 @@ describe("receipt", () => {
     const msgs = ["a", "b", "c"];
     expect(pickBy(msgs, "CS/01/261211/0001")).toBe(pickBy(msgs, "CS/01/261211/0001"));
     expect(pickBy([], "x")).toBeUndefined();
+  });
+  it("prints each item as qty x name with the line total on the right", () => {
+    const rows = receiptText(r).split("\n");
+    expect(rows).toContain("2x Bakso Jumbo" + " ".repeat(32 - 14 - 6) + "10.000");
+    const long = rows.findIndex((l) => l.startsWith("1x Mie Sayur"));
+    expect(rows[long].endsWith("6.000")).toBe(true);
+    expect(rows[long + 1].startsWith("   ")).toBe(true);
+    expect(receiptText(r)).not.toMatch(/ x 5\.000/);
   });
   it("wraps ESC/POS with init and cut", () => {
     const b = escpos("Hé");

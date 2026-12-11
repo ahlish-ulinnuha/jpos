@@ -103,8 +103,13 @@ export function receiptText(r: ReceiptData): string {
   ];
   lines.push(...racikLines(r));
   eachSection(r, lines, (l) => {
-    lines.push(...wrap(l.name));
-    lines.push(row(`  ${l.qty} x ${num(l.price)}`, num(l.qty * l.price)));
+    // "2x Nama Produk" dengan total harga di kanan; nama panjang lanjut di baris berikut.
+    const total = num(l.qty * l.price);
+    const qty = `${l.qty}x `;
+    const [first, ...rest] = wrap(l.name, RECEIPT_WIDTH - qty.length - total.length - 1);
+    lines.push(row(qty + (first ?? ""), total));
+    const indent = " ".repeat(qty.length);
+    for (const part of rest) lines.push(...wrap(part, RECEIPT_WIDTH - qty.length).map((x) => indent + x));
   });
   lines.push(dash, row("TOTAL", rp(r.total)));
   for (const p of r.payments) lines.push(row(p.method, rp(p.amount)));
