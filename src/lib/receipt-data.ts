@@ -18,7 +18,7 @@ type SaleForReceipt = {
   user: { name: string };
 };
 
-export type OutletForReceipt = { brand: string; name: string; tagline: string | null; receiptHeader?: string | null; receiptFooter?: string | null; receiptMessages?: string | null };
+export type OutletForReceipt = { brand: string; name: string; tagline: string | null; receiptHeader?: string | null; receiptFooter?: string | null; receiptMessages?: string | null; receiptSmall?: boolean; kitchenSmall?: boolean };
 
 export const textLines = (v: string | null | undefined) => (v?.trim() ? v.replace(/\r/g, "").trimEnd().split("\n").map((l) => l.trimEnd()) : undefined);
 
@@ -62,5 +62,7 @@ export function saleToReceipt(sale: SaleForReceipt, outlet: OutletForReceipt): R
     total: sale.total,
     payments: sale.payments.map(({ method, amount }) => ({ method, amount })),
     change: Math.max(0, paid - sale.total),
+    small: outlet.receiptSmall ?? false,
+    kitchenSmall: outlet.kitchenSmall ?? false,
   };
 }
