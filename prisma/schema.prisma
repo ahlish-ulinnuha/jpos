@@ -31,21 +31,23 @@ enum StockMovementType {
 }
 
 model Outlet {
-  id            String   @id @default(cuid())
-  name          String
+  id              String   @id @default(cuid())
+  name            String
   /// Kode pendek untuk nomor order, contoh "01" pada CS/01/261208/0084
-  code          String   @default("01")
-  brand         String
-  tagline       String?
-  address       String?
+  code            String   @default("01")
+  brand           String
+  tagline         String?
+  address         String?
   /// Teks kepala struk (satu baris per baris). Kosong = nama brand, outlet, tagline
-  receiptHeader String?
+  receiptHeader   String?
   /// Teks kaki struk (satu baris per baris). Kosong = "Terima kasih!"
-  receiptFooter String?
-  createdAt     DateTime @default(now())
-  users         User[]
-  sales         Sale[]
-  shifts        Shift[]
+  receiptFooter   String?
+  /// Kata-kata penutup struk, satu per baris; satu dipilih acak per transaksi
+  receiptMessages String?
+  createdAt       DateTime @default(now())
+  users           User[]
+  sales           Sale[]
+  shifts          Shift[]
 }
 
 model User {

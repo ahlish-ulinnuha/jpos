@@ -1,6 +1,6 @@
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { receiptText } from "@/lib/receipt";
+import { kitchenText, receiptText } from "@/lib/receipt";
 import { saleToReceipt } from "@/lib/receipt-data";
 import { Flash, type FlashParams } from "@/components/flash";
 import { saveReceiptSettings } from "./actions";
@@ -58,9 +58,19 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
             <small>Satu baris per baris, dicetak di tengah. Kosongkan untuk memakai nama toko dan outlet.</small>
           </label>
           <label className="full">
+            Kata-kata penutup (acak)
+            <textarea
+              name="receiptMessages"
+              rows={5}
+              defaultValue={outlet.receiptMessages ?? ""}
+              placeholder={"Terima kasih sudah jajan!\nPedasnya bikin nagih, sampai jumpa lagi!\nSemoga harimu sepedas seblak kami"}
+            />
+            <small>Satu kata-kata per baris. Setiap struk memilih satu secara acak, dicetak di atas kaki struk. Cetak ulang tetap memakai kata-kata yang sama.</small>
+          </label>
+          <label className="full">
             Kaki struk
             <textarea name="receiptFooter" rows={3} defaultValue={outlet.receiptFooter ?? ""} placeholder="Terima kasih!" />
-            <small>Contoh: ucapan terima kasih, nomor WhatsApp, akun Instagram, atau info Wi-Fi.</small>
+            <small>Selalu dicetak paling bawah. Contoh: nomor WhatsApp, akun Instagram, atau info Wi-Fi.</small>
           </label>
           <fieldset className="full sections">
             <legend>Cetak di bagian sendiri</legend>
@@ -82,6 +92,8 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
         <div>
           <h2 className="ptitle">Contoh struk</h2>
           <div className="rcpt">{receiptText(sample)}</div>
+          <h2 className="ptitle" style={{ marginTop: 18 }}>Contoh cetakan dapur</h2>
+          <div className="rcpt">{kitchenText(sample)}</div>
         </div>
       </div>
     </div>

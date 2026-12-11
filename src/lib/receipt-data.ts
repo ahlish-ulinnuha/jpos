@@ -1,4 +1,5 @@
-import { fmtDateTime } from "./dates";
+import { fmtShort } from "./dates";
+import { pickBy, titleCase } from "./text";
 import type { ReceiptData } from "./receipt";
 
 type SaleForReceipt = {
@@ -17,7 +18,7 @@ type SaleForReceipt = {
   user: { name: string };
 };
 
-export type OutletForReceipt = { brand: string; name: string; tagline: string | null; receiptHeader?: string | null; receiptFooter?: string | null };
+export type OutletForReceipt = { brand: string; name: string; tagline: string | null; receiptHeader?: string | null; receiptFooter?: string | null; receiptMessages?: string | null };
 
 export const textLines = (v: string | null | undefined) => (v?.trim() ? v.replace(/\r/g, "").trimEnd().split("\n").map((l) => l.trimEnd()) : undefined);
 
@@ -28,9 +29,16 @@ function receiptLines(items: SaleForReceipt["items"]): ReceiptData["lines"] {
     .filter((i) => i.product?.category.receiptSection)
     .sort((a, b) => a.product!.category.sortOrder - b.product!.category.sortOrder);
   return [
-    ...main.map(({ name, qty, price }) => ({ name, qty, price })),
-    ...sectioned.map(({ name, qty, price, product }) => ({ name, qty, price, section: product!.category.name })),
+    ...main.map(({ name, qty, price }) => ({ name: titleCase(name), qty, price })),
+    ...sectioned.map(({ name, qty, price, product }) => ({ name: titleCase(name), qty, price, section: product!.category.name })),
   ];
+}
+
+/** Satu kata-kata penutup acak (tetap untuk nomor order yang sama), lalu baris kaki tetap. */
+function footerLines(outlet: OutletForReceipt, number: string): string[] | undefined {
+  const message = pickBy(textLines(outlet.receiptMessages)?.filter((l) => l.trim()) ?? [], number);
+  const lines = [...(message ? [message] : []), ...(textLines(outlet.receiptFooter) ?? [])];
+  return lines.length ? lines : undefined;
 }
 
 export function saleToReceipt(sale: SaleForReceipt, outlet: OutletForReceipt): ReceiptData {
@@ -40,9 +48,9 @@ export function saleToReceipt(sale: SaleForReceipt, outlet: OutletForReceipt): R
     outlet: outlet.name,
     tagline: outlet.tagline,
     header: textLines(outlet.receiptHeader),
-    footer: textLines(outlet.receiptFooter),
+    footer: footerLines(outlet, sale.number),
     number: sale.number,
-    date: fmtDateTime(sale.paidAt ?? sale.createdAt),
+    date: fmtShort(sale.paidAt ?? sale.createdAt),
     cashier: sale.user.name,
     orderType: sale.orderType,
     customer: sale.customerName,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { orderNumber, orderPrefix } from "@/lib/order-number";
-import { escpos, rawbtUrl, receiptText, RECEIPT_WIDTH } from "@/lib/receipt";
+import { escpos, kitchenText, rawbtUrl, receiptText, RECEIPT_WIDTH } from "@/lib/receipt";
+import { pickBy, titleCase } from "@/lib/text";
 
 const r = {
   brand: "Seblak Jagoan",
@@ -44,7 +45,7 @@ describe("receipt", () => {
     expect(racik).toBeGreaterThan(0);
     expect(rows[racik + 1]).toBe("Level 2");
     const bakso = rows.indexOf("Bakso Jumbo");
-    const section = rows.findIndex((l) => l.trim() === "-- Minuman --");
+    const section = rows.indexOf("MINUMAN");
     expect(bakso).toBeGreaterThan(racik);
     expect(section).toBeGreaterThan(bakso);
     expect(rows.indexOf("Es Teh")).toBeGreaterThan(section);
@@ -56,6 +57,29 @@ describe("receipt", () => {
     expect(rows[1].trim()).toBe("Jl. Contoh No. 1");
     expect(rows[rows.length - 1].trim()).toBe("WA 0812-0000-0000");
     expect(text).not.toContain("Jagoan Gogorante");
+  });
+  it("puts order number with date, then customer - type with cashier", () => {
+    const rows = receiptText({ ...r, date: "11/12/26 19.39" }).split("\n");
+    expect(rows).toContain("CS/01/261208/0001 11/12/26 19.39");
+    expect(rows.find((l) => l.startsWith("Adi - Dine In"))?.trimEnd().endsWith("Kasir 1")).toBe(true);
+  });
+  it("prints a kitchen ticket without prices or footer, split by section", () => {
+    const text = kitchenText({ ...r, rasa: "Gurih", note: "Tanpa sayur", lines: [{ name: "Es Teh", qty: 2, price: 5000, section: "Minuman" }, ...r.lines] });
+    for (const line of text.split("\n")) expect(line.length).toBeLessThanOrEqual(RECEIPT_WIDTH);
+    const rows = text.split("\n");
+    expect(rows).toContain("Gurih - Kuah Nyemek");
+    expect(rows).toContain("2x   Bakso Jumbo");
+    expect(rows.indexOf("MINUMAN")).toBeLessThan(rows.indexOf("2x   Es Teh"));
+    expect(rows.indexOf("MINUMAN")).toBeGreaterThan(rows.indexOf("2x   Bakso Jumbo"));
+    expect(text).toContain("Catatan: Tanpa sayur");
+    expect(text).not.toMatch(/Rp|TOTAL|Terima kasih|5\.000/);
+  });
+  it("capitalizes each word and picks a stable message", () => {
+    expect(titleCase("BASO CABEE")).toBe("Baso Cabee");
+    expect(titleCase("Mie Sayur pokcoy / sawi")).toBe("Mie Sayur Pokcoy / Sawi");
+    const msgs = ["a", "b", "c"];
+    expect(pickBy(msgs, "CS/01/261211/0001")).toBe(pickBy(msgs, "CS/01/261211/0001"));
+    expect(pickBy([], "x")).toBeUndefined();
   });
   it("wraps ESC/POS with init and cut", () => {
     const b = escpos("Hé");

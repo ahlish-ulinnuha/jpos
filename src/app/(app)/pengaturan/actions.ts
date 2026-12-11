@@ -8,14 +8,15 @@ import { db } from "@/lib/db";
 const MAX_LINES = 8;
 
 /** Rapikan isian teks struk: buang spasi di ujung baris, batasi jumlah baris. Kosong = pakai bawaan. */
-function cleanText(v: FormDataEntryValue | null): string | null {
+function cleanText(v: FormDataEntryValue | null, maxLines = MAX_LINES, keepBlank = true): string | null {
   const lines = String(v ?? "")
     .replace(/\r/g, "")
     .split("\n")
-    .map((l) => l.trimEnd().slice(0, 64));
+    .map((l) => l.trimEnd().slice(0, 64))
+    .filter((l) => keepBlank || l.trim());
   while (lines.length && !lines[lines.length - 1]) lines.pop();
   while (lines.length && !lines[0]) lines.shift();
-  return lines.length ? lines.slice(0, MAX_LINES).join("\n") : null;
+  return lines.length ? lines.slice(0, maxLines).join("\n") : null;
 }
 
 export async function saveReceiptSettings(form: FormData) {
@@ -24,7 +25,11 @@ export async function saveReceiptSettings(form: FormData) {
   await db.$transaction([
     db.outlet.update({
       where: { id: session.outletId },
-      data: { receiptHeader: cleanText(form.get("receiptHeader")), receiptFooter: cleanText(form.get("receiptFooter")) },
+      data: {
+        receiptHeader: cleanText(form.get("receiptHeader")),
+        receiptFooter: cleanText(form.get("receiptFooter")),
+        receiptMessages: cleanText(form.get("receiptMessages"), 50, false),
+      },
     }),
     db.category.updateMany({ where: { id: { in: sectionIds } }, data: { receiptSection: true } }),
     db.category.updateMany({ where: { id: { notIn: sectionIds } }, data: { receiptSection: false } }),

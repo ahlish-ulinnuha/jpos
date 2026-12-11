@@ -28,3 +28,8 @@ export function fmtDateTime(d: Date): string {
 export function fmtDate(v: string): string {
   return new Date(`${v}T00:00:00+07:00`).toLocaleDateString("id-ID", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
+
+/** Tanggal & jam singkat untuk struk: "11/12/26 19.39". */
+export function fmtShort(d: Date): string {
+  return d.toLocaleString("id-ID", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "");
+}
