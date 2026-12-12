@@ -2,7 +2,7 @@ import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDateTime } from "@/lib/dates";
 import { rp } from "@/lib/money";
-import { shiftCash } from "@/lib/report";
+import { byCashier, shiftCash } from "@/lib/report";
 import { Flash, type FlashParams } from "@/components/flash";
 import { closeShift, openShift } from "./actions";
 
@@ -13,10 +13,11 @@ export default async function ShiftPage({ searchParams }: { searchParams: FlashP
     where: { outletId: session.outletId },
     orderBy: { openedAt: "desc" },
     take: 10,
-    include: { user: { select: { name: true } }, sales: { where: { status: "PAID" }, select: { total: true, payments: { select: { method: true, amount: true } } } } },
+    include: { user: { select: { name: true } }, sales: { where: { status: "PAID" }, select: { total: true, payments: { select: { method: true, amount: true } }, user: { select: { name: true } } } } },
   });
   const open = shifts.find((s) => !s.closedAt);
   const cur = open ? shiftCash(open.openingCash, open.sales) : null;
+  const perCashier = open ? byCashier(open.sales) : [];
   return (
     <div className="page">
       <div className="phead">
@@ -55,6 +56,30 @@ export default async function ShiftPage({ searchParams }: { searchParams: FlashP
               <b style={{ color: "var(--red)" }}>{rp(cur.expected)}</b>
             </div>
           </div>
+          {perCashier.length > 0 && (
+            <div className="full panel tscroll">
+              <table className="list">
+                <thead>
+                  <tr>
+                    <th>Kasir</th>
+                    <th className="r">Transaksi</th>
+                    <th className="r">Total penjualan</th>
+                    <th className="r">Tunai masuk laci</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {perCashier.map((c) => (
+                    <tr key={c.name}>
+                      <td>{c.name}</td>
+                      <td className="r">{c.count}</td>
+                      <td className="r">{rp(c.total)}</td>
+                      <td className="r">{rp(c.cash)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <label>
             Uang hasil hitung di laci (Rp)
             <input name="countedCash" inputMode="numeric" required />

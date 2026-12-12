@@ -84,6 +84,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);font-weight:800}
 .qty span{min-width:20px;text-align:center;font-weight:700}
 .it .pr{white-space:nowrap;font:600 15px var(--head)}
+.it.auto{background:var(--blush)}
+.it.auto .qty{justify-content:center;min-width:72px}
+.it.auto small{display:block;color:var(--mute);font-size:12px}
 .empty{color:var(--mute);text-align:center;padding:40px 20px}
 .acts{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line)}
 .acts button{padding:12px 6px;font-weight:700;font-size:14px}
@@ -133,6 +136,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .btn.ghost{background:#fff;color:var(--red);border:1px solid var(--line)}
 .held-acts{display:flex;gap:8px}
 .held-acts button{padding:8px 12px;border-radius:99px;font-weight:700}
+.held-acts button:disabled{opacity:.45}
+.lrow .locked{display:block;color:var(--red);font-weight:700;font-size:12px;margin-top:2px}
 .held-acts .open{background:var(--red);color:#fff}
 .held-acts .del{color:var(--red)}
 @media(max-width:900px){.bay{grid-template-columns:minmax(0,1fr) 280px}.pm{grid-template-columns:130px 1fr}}

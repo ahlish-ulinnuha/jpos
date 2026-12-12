@@ -3,11 +3,11 @@
 import { Prisma } from "@prisma/client";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { orderNumber, orderPrefix } from "@/lib/order-number";
+import { orderNumber } from "@/lib/order-number";
 import { isPaymentMethod, validatePayments, type PaymentEntry } from "@/lib/payment";
 import type { ReceiptData } from "@/lib/receipt";
 import { saleToReceipt } from "@/lib/receipt-data";
-import { ORDER_TYPES } from "@/lib/racikan";
+import { LEVEL_EXTRA_SKU, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
 
 export type OrderInput = {
   saleId?: string | null;
@@ -31,41 +31,51 @@ export type HeldOrder = {
   note: string | null;
   total: number;
   createdAt: string;
+  /** Nama kasir yang sedang membuka order ini di tablet lain, bila ada. */
+  lockedBy: string | null;
   lines: { productId: string; name: string; price: number; qty: number; category: string }[];
 };
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
-/** Ambil harga dari database (bukan dari tablet) dan hitung subtotal. */
-async function priceLines(lines: OrderInput["lines"]) {
+/**
+ * Ambil harga dari database (bukan dari tablet) dan hitung subtotal. Biaya level pedas di atas Level 3
+ * selalu dihitung ulang di sini sebagai item Level++, jadi baris Level++ dari tablet diabaikan.
+ */
+async function priceLines(lines: OrderInput["lines"], level: string | null) {
   const clean = lines.filter((l) => Number.isInteger(l.qty) && l.qty > 0);
   if (!clean.length) throw new Error("Keranjang masih kosong");
   const products = await db.product.findMany({ where: { id: { in: clean.map((l) => l.productId) } } });
   const byId = new Map(products.map((p) => [p.id, p]));
-  const items = clean.map((l) => {
+  const items = clean.flatMap((l) => {
     const p = byId.get(l.productId);
     if (!p) throw new Error("Ada produk yang sudah tidak tersedia");
-    return { productId: p.id, name: p.name, price: p.price, qty: l.qty, trackStock: p.trackStock };
+    if (p.sku === LEVEL_EXTRA_SKU) return [];
+    return [{ productId: p.id, name: p.name, price: p.price, qty: l.qty, trackStock: p.trackStock }];
   });
+  const extra = levelExtraQty(level);
+  if (extra > 0) {
+    const p = await db.product.findUnique({ where: { sku: LEVEL_EXTRA_SKU } });
+    if (p) items.push({ productId: p.id, name: p.name, price: p.price, qty: extra, trackStock: false });
+  }
   const subtotal = items.reduce((a, i) => a + i.price * i.qty, 0);
   return { items, subtotal };
 }
 
-/** Buat nomor order berikutnya untuk outlet & hari ini. */
-async function nextNumber(tx: Prisma.TransactionClient, outletId: string) {
-  const outlet = await tx.outlet.findUniqueOrThrow({ where: { id: outletId } });
-  const now = new Date();
-  const prefix = orderPrefix(outlet.code, now);
-  const last = await tx.sale.findFirst({ where: { number: { startsWith: prefix } }, orderBy: { number: "desc" }, select: { number: true } });
-  const seq = last ? Number(last.number.slice(prefix.length)) + 1 : 1;
-  return orderNumber(outlet.code, now, seq);
+/** Nomor invoice baru: SBJ/<outlet>/<kasir>/<yymmdd>/<unix>. `bump` menggeser detik bila bentrok. */
+async function nextNumber(tx: Prisma.TransactionClient, outletId: string, userId: string, bump: number) {
+  const [outlet, user] = await Promise.all([
+    tx.outlet.findUniqueOrThrow({ where: { id: outletId }, select: { code: true } }),
+    tx.user.findUniqueOrThrow({ where: { id: userId }, select: { code: true } }),
+  ]);
+  return orderNumber(outlet.code, user.code, new Date(), bump);
 }
 
-/** Jalankan ulang jika nomor order bentrok karena dua tablet menyimpan bersamaan. */
-async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
+/** Jalankan ulang jika nomor order bentrok (kasir yang sama menyimpan di detik yang sama). */
+async function withRetry<T>(fn: (attempt: number) => Promise<T>): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await fn();
+      return await fn(attempt);
     } catch (e) {
       const dup = e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
       if (!dup || attempt >= 4) throw e;
@@ -95,31 +105,71 @@ async function requireOpenShift(tx: Prisma.TransactionClient | typeof db, outlet
   return shift;
 }
 
-async function heldSale(id: string, outletId: string) {
+/** Kunci order tersimpan berlaku 10 menit sejak dibuka; setelah itu dianggap ditinggal. */
+const LOCK_MS = 10 * 60 * 1000;
+const lockCutoff = () => new Date(Date.now() - LOCK_MS);
+
+type LockInfo = { lockedById: string | null; lockedByName: string | null; lockedAt: Date | null };
+/** Nama kasir lain yang masih memegang kunci order, atau null bila bebas. */
+function lockedByOther(sale: LockInfo, userId: string): string | null {
+  if (!sale.lockedById || sale.lockedById === userId || !sale.lockedAt || sale.lockedAt < lockCutoff()) return null;
+  return sale.lockedByName ?? "kasir lain";
+}
+const noLock = { lockedById: null, lockedByName: null, lockedAt: null };
+
+async function heldSale(id: string, outletId: string, userId: string) {
   const sale = await db.sale.findFirst({ where: { id, outletId, status: "HELD" } });
   if (!sale) throw new Error("Order tersimpan tidak ditemukan atau sudah dibayar");
+  const other = lockedByOther(sale, userId);
+  if (other) throw new Error(`Order ${sale.number} sedang dibuka oleh ${other} di tablet lain`);
   return sale;
+}
+
+/** Tandai order tersimpan sedang dibuka di tablet ini, agar tablet lain tidak mengubahnya bersamaan. */
+export async function claimHeldOrder(id: string): Promise<Result<null>> {
+  try {
+    const session = await requireSession();
+    const res = await db.sale.updateMany({
+      where: {
+        id,
+        outletId: session.outletId,
+        status: "HELD",
+        OR: [{ lockedById: null }, { lockedById: session.userId }, { lockedAt: null }, { lockedAt: { lt: lockCutoff() } }],
+      },
+      data: { lockedById: session.userId, lockedByName: session.name, lockedAt: new Date() },
+    });
+    if (!res.count) await heldSale(id, session.outletId, session.userId);
+    return { ok: true, data: null };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Lepas kunci saat keranjang dikosongkan tanpa disimpan atau dibayar. */
+export async function releaseHeldOrder(id: string): Promise<void> {
+  const session = await requireSession();
+  await db.sale.updateMany({ where: { id, outletId: session.outletId, lockedById: session.userId }, data: noLock });
 }
 
 export async function holdOrder(input: OrderInput): Promise<Result<{ id: string; number: string }>> {
   try {
     const session = await requireSession();
     await requireOpenShift(db, session.outletId);
-    const { items, subtotal } = await priceLines(input.lines);
+    const { items, subtotal } = await priceLines(input.lines, orderFields(input).level);
     const itemRows = items.map(({ productId, name, price, qty }) => ({ productId, name, price, qty }));
-    const sale = await withRetry(() =>
+    const sale = await withRetry((attempt) =>
       db.$transaction(async (tx) => {
         if (input.saleId) {
-          await heldSale(input.saleId, session.outletId);
+          await heldSale(input.saleId, session.outletId, session.userId);
           await tx.saleItem.deleteMany({ where: { saleId: input.saleId } });
           return tx.sale.update({
             where: { id: input.saleId },
-            data: { ...orderFields(input), subtotal, total: subtotal, items: { create: itemRows } },
+            data: { ...orderFields(input), ...noLock, subtotal, total: subtotal, items: { create: itemRows } },
           });
         }
         return tx.sale.create({
           data: {
-            number: await nextNumber(tx, session.outletId),
+            number: await nextNumber(tx, session.outletId, session.userId, attempt),
             outletId: session.outletId,
             userId: session.userId,
             status: "HELD",
@@ -142,7 +192,7 @@ export async function listHeldOrders(): Promise<HeldOrder[]> {
   const sales = await db.sale.findMany({
     where: { outletId: session.outletId, status: "HELD" },
     orderBy: { createdAt: "asc" },
-    include: { items: { include: { product: { select: { category: { select: { name: true } } } } } } },
+    include: { items: { include: { product: { select: { sku: true, category: { select: { name: true } } } } } } },
   });
   return sales.map((s) => ({
     id: s.id,
@@ -155,15 +205,17 @@ export async function listHeldOrders(): Promise<HeldOrder[]> {
     note: s.note,
     total: s.total,
     createdAt: s.createdAt.toISOString(),
-    lines: s.items.map((i) => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty, category: i.product.category.name })),
+    lockedBy: lockedByOther(s, session.userId),
+    // Level++ dihitung otomatis dari level, jadi tidak dimuat ke keranjang.
+    lines: s.items.filter((i) => i.product.sku !== LEVEL_EXTRA_SKU).map((i) => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty, category: i.product.category.name })),
   }));
 }
 
 export async function deleteHeldOrder(id: string): Promise<Result<null>> {
   try {
     const session = await requireSession();
-    await heldSale(id, session.outletId);
-    await db.sale.update({ where: { id }, data: { status: "VOID" } });
+    await heldSale(id, session.outletId, session.userId);
+    await db.sale.update({ where: { id }, data: { status: "VOID", ...noLock } });
     return { ok: true, data: null };
   } catch (e) {
     return fail(e);
@@ -174,17 +226,18 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
   try {
     const session = await requireSession();
     const payments = input.payments.filter((p) => isPaymentMethod(p.method));
-    const { items, subtotal } = await priceLines(input.lines);
+    const { items, subtotal } = await priceLines(input.lines, orderFields(input).level);
     const err = validatePayments(subtotal, payments);
     if (err) throw new Error(err);
     const itemRows = items.map(({ productId, name, price, qty }) => ({ productId, name, price, qty }));
 
-    const sale = await withRetry(() =>
+    const sale = await withRetry((attempt) =>
       db.$transaction(async (tx) => {
         const shift = await requireOpenShift(tx, session.outletId);
         const data = {
           ...orderFields(input),
           status: "PAID" as const,
+          ...noLock,
           userId: session.userId,
           shiftId: shift.id,
           subtotal,
@@ -195,11 +248,11 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
         };
         let saved;
         if (input.saleId) {
-          await heldSale(input.saleId, session.outletId);
+          await heldSale(input.saleId, session.outletId, session.userId);
           await tx.saleItem.deleteMany({ where: { saleId: input.saleId } });
           saved = await tx.sale.update({ where: { id: input.saleId }, data });
         } else {
-          saved = await tx.sale.create({ data: { ...data, number: await nextNumber(tx, session.outletId), outletId: session.outletId } });
+          saved = await tx.sale.create({ data: { ...data, number: await nextNumber(tx, session.outletId, session.userId, attempt), outletId: session.outletId } });
         }
         for (const i of items.filter((x) => x.trackStock)) {
           await tx.product.update({ where: { id: i.productId }, data: { stock: { decrement: i.qty } } });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseCategoryForm, parseProductForm, parseRupiah, parseStockForm } from "@/lib/forms";
+import { parseUserForm, WEAK_PINS } from "@/lib/user-form";
 
 const fd = (o: Record<string, string>) => {
   const f = new FormData();
@@ -43,5 +44,24 @@ describe("parseStockForm", () => {
     expect(parseStockForm(fd({ productId: "p", type: "STOCK_IN", qty: "10" }))).toMatchObject({ ok: true, data: { qty: 10 } });
     expect(parseStockForm(fd({ productId: "p", type: "ADJUSTMENT", qty: "3" }))).toMatchObject({ ok: false });
     expect(parseStockForm(fd({ productId: "p", type: "ADJUSTMENT", qty: "0", reason: "rusak" }))).toMatchObject({ ok: true });
+  });
+});
+
+describe("akun kasir", () => {
+  const f = (o: Record<string, string>) => {
+    const d = new FormData();
+    for (const [k, v] of Object.entries(o)) d.set(k, v);
+    return d;
+  };
+  it("requires a name, 2-digit code and a 6-digit PIN for new accounts", () => {
+    expect(parseUserForm(f({ name: "Rina", code: "k2", pin: "482915" }), true)).toEqual({ ok: true, data: { name: "Rina", code: "K2", role: "KASIR", active: true, pin: "482915" } });
+    expect(parseUserForm(f({ name: "Rina", code: "K", pin: "482915" }), true).ok).toBe(false);
+    expect(parseUserForm(f({ name: "Rina", code: "02" }), true).ok).toBe(false);
+    expect(parseUserForm(f({ name: "Rina", code: "02", pin: "12345" }), true).ok).toBe(false);
+  });
+  it("keeps the old PIN when editing with an empty PIN", () => {
+    const r = parseUserForm(f({ name: "Rina", code: "02", role: "OWNER", active: "on" }), false);
+    expect(r).toEqual({ ok: true, data: { name: "Rina", code: "02", role: "OWNER", active: true, pin: null } });
+    expect(WEAK_PINS.has("000000")).toBe(true);
   });
 });

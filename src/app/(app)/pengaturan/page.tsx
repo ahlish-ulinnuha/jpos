@@ -1,6 +1,7 @@
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { kitchenText, receiptText } from "@/lib/receipt";
+import { orderNumber } from "@/lib/order-number";
 import { saleToReceipt } from "@/lib/receipt-data";
 import { Flash, type FlashParams } from "@/components/flash";
 import { saveReceiptSettings } from "./actions";
@@ -20,7 +21,7 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
   const cat = (name: string) => categories.find((c) => c.name === name) ?? { name, sortOrder: 0, receiptSection: false };
   const sample = saleToReceipt(
     {
-      number: "CS/01/261211/0001",
+      number: orderNumber(outlet.code, "K1", new Date()),
       orderType: "Dine In",
       customerName: "Contoh",
       kuah: "K. Nyemek",
@@ -46,7 +47,7 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
       <div className="phead">
         <div>
           <h1>Pengaturan</h1>
-          <p>Tampilan struk untuk {outlet.name}</p>
+          <p>Struk dan keamanan tablet untuk {outlet.name}</p>
         </div>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
@@ -71,6 +72,23 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
             Kaki struk
             <textarea name="receiptFooter" rows={3} defaultValue={outlet.receiptFooter ?? ""} placeholder="Terima kasih!" />
             <small>Selalu dicetak paling bawah. Contoh: nomor WhatsApp, akun Instagram, atau info Wi-Fi.</small>
+          </label>
+          <label className="full">
+            Kode outlet (2 huruf/angka)
+            <input name="outletCode" defaultValue={outlet.code} pattern="[A-Za-z0-9]{2}" maxLength={2} required style={{ textTransform: "uppercase" }} />
+            <small>Dipakai di nomor invoice: SBJ + kode outlet + kode kasir, contoh SBJ{outlet.code}K1/261212/1797079238. Kode kasir diatur di Akun Kasir.</small>
+          </label>
+          <label className="full">
+            Kunci layar otomatis
+            <select name="autoLockMinutes" defaultValue={outlet.autoLockMinutes}>
+              {[1, 2, 3, 5, 10, 15, 30].map((m) => (
+                <option key={m} value={m}>
+                  Setelah {m} menit tidak dipakai
+                </option>
+              ))}
+              <option value={0}>Tidak pernah</option>
+            </select>
+            <small>Tablet kembali ke layar PIN bila tidak disentuh, jadi kasir berikutnya masuk dengan PIN sendiri. Kasir yang sudah dibuka tetap berjalan. Keranjang yang belum disimpan ikut terhapus, jadi tekan Simpan bila ditinggal.</small>
           </label>
           <fieldset className="full sections">
             <legend>Cetak di bagian sendiri</legend>
