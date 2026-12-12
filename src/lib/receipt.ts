@@ -79,7 +79,7 @@ function eachSection(r: ReceiptData, out: string[], item: (l: ReceiptData["lines
 /** Cetakan dapur: tanpa harga dan kaki, hanya jumlah dan nama produk, tetap dibagi per bagian. */
 export function kitchenText(r: ReceiptData): string {
   const dash = "-".repeat(RECEIPT_WIDTH);
-  const lines = [center("DAPUR"), dash, row(r.number, r.date), ...wrap(orderLabel(r)), dash];
+  const lines = [center("DAPUR"), dash, r.number, r.date, ...wrap(orderLabel(r)), dash];
   lines.push(...racikLines(r));
   eachSection(r, lines, (l) => {
     const [first, ...rest] = wrap(l.name, RECEIPT_WIDTH - 5);
@@ -97,7 +97,9 @@ export function receiptText(r: ReceiptData): string {
   const lines = [
     ...header.flatMap((h) => (h.trim() ? wrap(h).map((w) => center(w)) : [""])),
     dash,
-    row(r.number, r.date),
+    // Nomor invoice SBJ/.. terlalu panjang untuk berbagi baris, jadi tanggal di baris sendiri.
+    r.number,
+    r.date,
     row(orderLabel(r), r.cashier),
     dash,
   ];

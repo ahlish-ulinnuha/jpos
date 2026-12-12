@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { orderNumber, orderPrefix } from "@/lib/order-number";
+import { orderNumber } from "@/lib/order-number";
 import { escpos, kitchenText, rawbtUrl, receiptText, RECEIPT_WIDTH } from "@/lib/receipt";
 import { pickBy, titleCase } from "@/lib/text";
 
 const r = {
   brand: "Seblak Jagoan",
   outlet: "Jagoan Gogorante",
-  number: "CS/01/261208/0001",
+  number: "SBJ/01/01/261208/1765197600",
   date: "08/12/2026 19.40",
   cashier: "Kasir 1",
   orderType: "Dine In",
@@ -58,9 +58,11 @@ describe("receipt", () => {
     expect(rows[rows.length - 1].trim()).toBe("WA 0812-0000-0000");
     expect(text).not.toContain("Jagoan Gogorante");
   });
-  it("puts order number with date, then customer - type with cashier", () => {
+  it("puts the order number and date on their own lines, then customer - type with cashier", () => {
     const rows = receiptText({ ...r, date: "11/12/26 19.39" }).split("\n");
-    expect(rows).toContain("CS/01/261208/0001 11/12/26 19.39");
+    const n = rows.indexOf("SBJ/01/01/261208/1765197600");
+    expect(n).toBeGreaterThan(0);
+    expect(rows[n + 1]).toBe("11/12/26 19.39");
     expect(rows.find((l) => l.startsWith("Adi - Dine In"))?.trimEnd().endsWith("Kasir 1")).toBe(true);
   });
   it("prints a kitchen ticket without prices or footer, split by section", () => {
@@ -103,9 +105,11 @@ describe("receipt", () => {
 });
 
 describe("order number", () => {
-  it("formats outlet, date and sequence", () => {
-    const d = new Date(2026, 11, 8);
-    expect(orderNumber("01", d, 84)).toBe("CS/01/261208/0084");
-    expect(orderPrefix("01", d)).toBe("CS/01/261208/");
+  it("formats SBJ/outlet/cashier/date/unix timestamp", () => {
+    const d = new Date(2026, 11, 12, 19, 35, 34);
+    const unix = Math.floor(d.getTime() / 1000);
+    expect(orderNumber("01", "02", d)).toBe(`SBJ/01/02/261212/${unix}`);
+    expect(orderNumber("01", "02", d, 1)).toBe(`SBJ/01/02/261212/${unix + 1}`);
+    expect(orderNumber("01", "02", d).length).toBeLessThanOrEqual(RECEIPT_WIDTH);
   });
 });

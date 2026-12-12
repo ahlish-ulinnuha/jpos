@@ -44,6 +44,8 @@ model Outlet {
   receiptFooter   String?
   /// Kata-kata penutup struk, satu per baris; satu dipilih acak per transaksi
   receiptMessages String?
+  /// Layar terkunci (minta PIN lagi) setelah sekian menit tidak dipakai; 0 = tidak pernah
+  autoLockMinutes Int      @default(5)
   createdAt       DateTime @default(now())
   users           User[]
   sales           Sale[]
@@ -55,12 +57,16 @@ model User {
   name      String
   role      Role     @default(KASIR)
   pinHash   String
+  /// Kode kasir 2 digit untuk nomor invoice, contoh "01" pada SBJ/01/01/261212/1765543534
+  code      String   @default("01")
   active    Boolean  @default(true)
   outletId  String
   outlet    Outlet   @relation(fields: [outletId], references: [id])
   createdAt DateTime @default(now())
   sales     Sale[]
   shifts    Shift[]
+
+  @@unique([outletId, code])
 }
 
 model Category {
@@ -149,6 +155,10 @@ model Sale {
   paidAt       DateTime?
   voidedAt     DateTime?
   voidReason   String?
+  /// Order tersimpan yang sedang dibuka di satu tablet, agar tidak diubah bersamaan dari tablet lain
+  lockedById   String?
+  lockedByName String?
+  lockedAt     DateTime?
   items        SaleItem[]
   payments     Payment[]
 

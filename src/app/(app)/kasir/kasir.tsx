@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { OPEN_HELD_EVENT } from "@/components/app-shell";
 import type { ReceiptData } from "@/lib/receipt";
 import type { PaymentEntry } from "@/lib/payment";
-import { checkout, deleteHeldOrder, holdOrder, listHeldOrders, type HeldOrder } from "./actions";
+import { checkout, claimHeldOrder, deleteHeldOrder, holdOrder, listHeldOrders, releaseHeldOrder, type HeldOrder } from "./actions";
 import { Pembayaran } from "./pembayaran";
 import { Struk } from "./struk";
 import { LEVEL_CUSTOM, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
@@ -109,6 +109,8 @@ export function Kasir({
   const total = cartTotal(fullCart);
 
   function clear() {
+    // Order tersimpan yang dibuka lalu dikosongkan: lepas kuncinya agar bisa dibuka tablet lain.
+    if (sale) void releaseHeldOrder(sale.id).catch(() => {});
     setCart([]);
     setCustomer("");
     setSale(null);
@@ -156,6 +158,14 @@ export function Kasir({
 
   function loadHeld(o: HeldOrder) {
     if (cart.length && sale?.id !== o.id) return toast("Simpan atau hapus keranjang sekarang dulu");
+    startBusy(async () => {
+      const res = await claimHeldOrder(o.id);
+      if (!res.ok) return toast(res.error);
+      applyHeld(o);
+    });
+  }
+
+  function applyHeld(o: HeldOrder) {
     setCart(o.lines);
     setOrderType(o.orderType);
     setCustomer(o.customerName ?? "");
@@ -404,12 +414,13 @@ export function Kasir({
                       <small style={{ display: "block", color: "var(--mute)" }}>
                         {o.number} · {o.orderType} · {o.lines.reduce((a, l) => a + l.qty, 0)} item · {rp(o.total)}
                       </small>
+                      {o.lockedBy && <small className="locked">Sedang dibuka oleh {o.lockedBy}</small>}
                     </span>
                     <span className="held-acts">
-                      <button className="del" onClick={() => removeHeld(o)} disabled={busy}>
+                      <button className="del" onClick={() => removeHeld(o)} disabled={busy || !!o.lockedBy}>
                         Batalkan
                       </button>
-                      <button className="open" onClick={() => loadHeld(o)}>
+                      <button className="open" onClick={() => loadHeld(o)} disabled={busy || !!o.lockedBy}>
                         Buka
                       </button>
                     </span>

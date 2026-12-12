@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireOwner } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { Flash, type FlashParams } from "@/components/flash";
+import { saveUser } from "../actions";
+
+export default async function AkunEditPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: FlashParams }) {
+  const session = await requireOwner();
+  const { id } = await params;
+  const sp = await searchParams;
+  const u = id === "baru" ? null : await db.user.findFirst({ where: { id, outletId: session.outletId } });
+  if (id !== "baru" && !u) notFound();
+  // Usulan kode untuk kasir baru: angka berikutnya setelah kode terbesar.
+  const codes = u ? [] : (await db.user.findMany({ where: { outletId: session.outletId }, select: { code: true } })).map((x) => Number(x.code) || 0);
+  const nextCode = String(Math.min(99, Math.max(0, ...codes) + 1)).padStart(2, "0");
+  return (
+    <div className="page">
+      <div className="phead">
+        <h1>{u ? `Ubah Akun ${u.name}` : "Tambah Kasir"}</h1>
+      </div>
+      <Flash error={sp.error} />
+      <form className="form" action={saveUser.bind(null, u?.id ?? null)} autoComplete="off">
+        <label>
+          Nama
+          <input name="name" defaultValue={u?.name} placeholder="Contoh: Kasir 2 / Rina" required maxLength={40} />
+        </label>
+        <label>
+          Kode kasir (2 angka)
+          <input name="code" defaultValue={u?.code ?? nextCode} inputMode="numeric" pattern="\d{2}" maxLength={2} required />
+        </label>
+        <label>
+          {u ? "PIN baru (kosongkan bila tidak diganti)" : "PIN (6 angka)"}
+          <input name="pin" type="password" inputMode="numeric" pattern="\d{6}" maxLength={6} required={!u} autoComplete="new-password" />
+        </label>
+        <label>
+          Peran
+          <select name="role" defaultValue={u?.role ?? "KASIR"}>
+            <option value="KASIR">Kasir</option>
+            <option value="OWNER">Owner (bisa buka Laporan, Produk, Pengaturan)</option>
+          </select>
+        </label>
+        {u && (
+          <label className="check full">
+            <input type="checkbox" name="active" defaultChecked={u.active} /> Aktif (bisa login)
+          </label>
+        )}
+        <div className="note full" style={{ textAlign: "left" }}>
+          PIN tidak boleh sama dengan akun lain dan jangan yang mudah ditebak seperti 000000 atau 123456. Akun yang dinonaktifkan langsung keluar dari semua tablet.
+        </div>
+        <div className="actions">
+          <Link className="btn ghost" href="/akun">
+            Batal
+          </Link>
+          <button className="btn primary" type="submit">
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

@@ -8,7 +8,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const session = await requireSession();
   const outlet = await db.outlet.findUnique({ where: { id: session.outletId } });
   return (
-    <AppShell user={{ name: session.name, role: session.role }} outlet={{ name: outlet?.name ?? "", brand: outlet?.brand ?? "" }}>
+    <AppShell
+      user={{ name: session.name, role: session.role }}
+      outlet={{ name: outlet?.name ?? "", brand: outlet?.brand ?? "" }}
+      lockMinutes={outlet?.autoLockMinutes ?? 5}
+    >
       {children}
     </AppShell>
   );

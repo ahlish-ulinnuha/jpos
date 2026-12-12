@@ -16,21 +16,27 @@ const MENU: { href: string; label: string; ready: boolean; owner?: boolean }[] =
   { href: "/produk", label: "Produk", ready: true, owner: true },
   { href: "/kategori", label: "Kategori", ready: true, owner: true },
   { href: "/inventori", label: "Inventori", ready: true, owner: true },
+  { href: "/akun", label: "Akun Kasir", ready: true, owner: true },
   { href: "/pengaturan", label: "Pengaturan", ready: true, owner: true },
 ];
 
 export function AppShell({
   user,
   outlet,
+  lockMinutes,
   children,
 }: {
   user: { name: string; role: string };
   outlet: { name: string; brand: string };
+  /** Kunci layar setelah sekian menit tidak disentuh; 0 = tidak pernah. */
+  lockMinutes: number;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const [online, setOnline] = useState(true);
   const path = usePathname();
+
+  useAutoLock(lockMinutes);
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -114,4 +120,31 @@ function DaftarOrderButton() {
       Daftar Order
     </button>
   );
+}
+
+/**
+ * Kunci otomatis: bila tablet tidak disentuh selama `minutes` menit, keluar ke layar PIN,
+ * supaya kasir berikutnya login dengan PIN-nya sendiri. Shift (Buka Kasir) tetap berjalan.
+ */
+function useAutoLock(minutes: number) {
+  useEffect(() => {
+    if (!minutes) return;
+    let last = Date.now();
+    let locking = false;
+    const touch = () => (last = Date.now());
+    const check = () => {
+      if (locking || Date.now() - last < minutes * 60_000) return;
+      locking = true;
+      void logout();
+    };
+    const events = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
+    events.forEach((e) => window.addEventListener(e, touch, { passive: true }));
+    document.addEventListener("visibilitychange", check);
+    const timer = window.setInterval(check, 15_000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, touch));
+      document.removeEventListener("visibilitychange", check);
+      window.clearInterval(timer);
+    };
+  }, [minutes]);
 }

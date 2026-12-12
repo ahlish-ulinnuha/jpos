@@ -34,13 +34,13 @@ async function main() {
     (await db.outlet.findFirst({ where: { name: "Jagoan Gogorante" } })) ??
     (await db.outlet.create({ data: { name: "Jagoan Gogorante", brand: "Seblak Jagoan", tagline: "Jagonya Seblak Prasmanan" } }));
 
-  const users: [string, Role, string][] = [
-    ["Owner", Role.OWNER, process.env.SEED_OWNER_PIN || "123456"],
-    ["Kasir 1", Role.KASIR, process.env.SEED_KASIR_PIN || "111111"],
+  const users: [string, Role, string, string][] = [
+    ["Owner", Role.OWNER, process.env.SEED_OWNER_PIN || "123456", "00"],
+    ["Kasir 1", Role.KASIR, process.env.SEED_KASIR_PIN || "111111", "01"],
   ];
-  for (const [name, role, pin] of users) {
+  for (const [name, role, pin, code] of users) {
     const exists = await db.user.findFirst({ where: { outletId: outlet.id, name } });
-    if (!exists) await db.user.create({ data: { name, role, outletId: outlet.id, pinHash: await bcrypt.hash(pin, 10) } });
+    if (!exists) await db.user.create({ data: { name, role, code, outletId: outlet.id, pinHash: await bcrypt.hash(pin, 10) } });
   }
 
   const categories = read("kategori.csv");

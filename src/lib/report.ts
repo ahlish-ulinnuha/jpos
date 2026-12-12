@@ -74,6 +74,19 @@ export function shiftCash(openingCash: number, sales: Pick<ReportSale, "total" |
   return { cashSales, expected, difference: counted == null ? null : counted - expected };
 }
 
+/** Rekap per kasir dalam satu shift: jumlah transaksi, total penjualan, dan uang tunai yang masuk laci. */
+export function byCashier<S extends Pick<ReportSale, "total" | "payments"> & { user: { name: string } }>(sales: S[]) {
+  const map = new Map<string, { name: string; count: number; total: number; cash: number }>();
+  for (const s of sales) {
+    const row = map.get(s.user.name) ?? { name: s.user.name, count: 0, total: 0, cash: 0 };
+    row.count++;
+    row.total += s.total;
+    row.cash += cashIn(s);
+    map.set(s.user.name, row);
+  }
+  return [...map.values()].sort((a, b) => b.total - a.total);
+}
+
 export function toCsv(rows: (string | number | null)[][]): string {
   const cell = (v: string | number | null) => {
     const s = v == null ? "" : String(v);

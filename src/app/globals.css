@@ -136,6 +136,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .btn.ghost{background:#fff;color:var(--red);border:1px solid var(--line)}
 .held-acts{display:flex;gap:8px}
 .held-acts button{padding:8px 12px;border-radius:99px;font-weight:700}
+.held-acts button:disabled{opacity:.45}
+.lrow .locked{display:block;color:var(--red);font-weight:700;font-size:12px;margin-top:2px}
 .held-acts .open{background:var(--red);color:#fff}
 .held-acts .del{color:var(--red)}
 @media(max-width:900px){.bay{grid-template-columns:minmax(0,1fr) 280px}.pm{grid-template-columns:130px 1fr}}
