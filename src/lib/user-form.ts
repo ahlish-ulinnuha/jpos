@@ -1,3 +1,5 @@
+import { CODE_RE, normCode } from "./order-number";
+
 type Parsed<T> = { ok: true; data: T } | { ok: false; error: string };
 
 export type UserInput = { name: string; code: string; role: "OWNER" | "KASIR"; active: boolean; pin: string | null };
@@ -8,12 +10,12 @@ export const WEAK_PINS = new Set(["000000", "111111", "222222", "333333", "44444
 /** Data form akun kasir. PIN wajib untuk akun baru; kosong saat ubah = PIN lama tetap. */
 export function parseUserForm(f: FormData, isNew: boolean): Parsed<UserInput> {
   const name = String(f.get("name") ?? "").trim().slice(0, 40);
-  const code = String(f.get("code") ?? "").trim();
+  const code = normCode(f.get("code"));
   const pin = String(f.get("pin") ?? "").trim();
   const role = f.get("role") === "OWNER" ? "OWNER" : "KASIR";
   const active = f.get("active") === "on";
   if (!name) return { ok: false, error: "Isi nama kasir" };
-  if (!/^\d{2}$/.test(code)) return { ok: false, error: "Kode kasir harus 2 angka, contoh 02" };
+  if (!CODE_RE.test(code)) return { ok: false, error: "Kode kasir harus 2 huruf/angka, contoh K2" };
   if (pin && !/^\d{6}$/.test(pin)) return { ok: false, error: "PIN harus 6 angka" };
   if (isNew && !pin) return { ok: false, error: "Isi PIN 6 angka untuk akun baru" };
   return { ok: true, data: { name, code, role, active: isNew ? true : active, pin: pin || null } };

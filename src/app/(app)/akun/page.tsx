@@ -17,7 +17,7 @@ export default async function AkunPage({ searchParams }: { searchParams: FlashPa
       <div className="phead">
         <div>
           <h1>Akun Kasir</h1>
-          <p>Setiap kasir login dengan PIN sendiri, jadi transaksi tercatat atas namanya. Kode kasir dipakai di nomor invoice.</p>
+          <p>Setiap kasir login dengan PIN sendiri, jadi transaksi tercatat atas namanya. Kode kasir dipakai di nomor invoice, contoh SBJGGK1/261212/1797079238.</p>
         </div>
         <Link className="btn primary" href="/akun/baru">
           + Tambah Kasir

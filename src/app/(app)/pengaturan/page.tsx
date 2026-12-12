@@ -21,7 +21,7 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
   const cat = (name: string) => categories.find((c) => c.name === name) ?? { name, sortOrder: 0, receiptSection: false };
   const sample = saleToReceipt(
     {
-      number: orderNumber(outlet.code, "01", new Date()),
+      number: orderNumber(outlet.code, "K1", new Date()),
       orderType: "Dine In",
       customerName: "Contoh",
       kuah: "K. Nyemek",
@@ -72,6 +72,11 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
             Kaki struk
             <textarea name="receiptFooter" rows={3} defaultValue={outlet.receiptFooter ?? ""} placeholder="Terima kasih!" />
             <small>Selalu dicetak paling bawah. Contoh: nomor WhatsApp, akun Instagram, atau info Wi-Fi.</small>
+          </label>
+          <label className="full">
+            Kode outlet (2 huruf/angka)
+            <input name="outletCode" defaultValue={outlet.code} pattern="[A-Za-z0-9]{2}" maxLength={2} required style={{ textTransform: "uppercase" }} />
+            <small>Dipakai di nomor invoice: SBJ + kode outlet + kode kasir, contoh SBJ{outlet.code}K1/261212/1797079238. Kode kasir diatur di Akun Kasir.</small>
           </label>
           <label className="full">
             Kunci layar otomatis

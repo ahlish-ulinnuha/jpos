@@ -11,9 +11,9 @@ export default async function AkunEditPage({ params, searchParams }: { params: P
   const sp = await searchParams;
   const u = id === "baru" ? null : await db.user.findFirst({ where: { id, outletId: session.outletId } });
   if (id !== "baru" && !u) notFound();
-  // Usulan kode untuk kasir baru: angka berikutnya setelah kode terbesar.
-  const codes = u ? [] : (await db.user.findMany({ where: { outletId: session.outletId }, select: { code: true } })).map((x) => Number(x.code) || 0);
-  const nextCode = String(Math.min(99, Math.max(0, ...codes) + 1)).padStart(2, "0");
+  // Usulan kode untuk kasir baru: K1, K2, ... yang belum dipakai.
+  const used = new Set(u ? [] : (await db.user.findMany({ where: { outletId: session.outletId }, select: { code: true } })).map((x) => x.code));
+  const nextCode = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((c) => `K${c}`).find((c) => !used.has(c)) ?? "";
   return (
     <div className="page">
       <div className="phead">
@@ -26,8 +26,8 @@ export default async function AkunEditPage({ params, searchParams }: { params: P
           <input name="name" defaultValue={u?.name} placeholder="Contoh: Kasir 2 / Rina" required maxLength={40} />
         </label>
         <label>
-          Kode kasir (2 angka)
-          <input name="code" defaultValue={u?.code ?? nextCode} inputMode="numeric" pattern="\d{2}" maxLength={2} required />
+          Kode kasir (2 huruf/angka)
+          <input name="code" defaultValue={u?.code ?? nextCode} pattern="[A-Za-z0-9]{2}" maxLength={2} required style={{ textTransform: "uppercase" }} />
         </label>
         <label>
           {u ? "PIN baru (kosongkan bila tidak diganti)" : "PIN (6 angka)"}

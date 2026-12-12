@@ -33,7 +33,7 @@ enum StockMovementType {
 model Outlet {
   id              String   @id @default(cuid())
   name            String
-  /// Kode pendek untuk nomor order, contoh "01" pada CS/01/261208/0084
+  /// Kode outlet 2 huruf/angka untuk nomor invoice, contoh "GG" pada SBJGGK1/261212/1797079238
   code            String   @default("01")
   brand           String
   tagline         String?
@@ -57,7 +57,7 @@ model User {
   name      String
   role      Role     @default(KASIR)
   pinHash   String
-  /// Kode kasir 2 digit untuk nomor invoice, contoh "01" pada SBJ/01/01/261212/1765543534
+  /// Kode kasir 2 huruf/angka untuk nomor invoice, contoh "K1" pada SBJGGK1/261212/1797079238
   code      String   @default("01")
   active    Boolean  @default(true)
   outletId  String

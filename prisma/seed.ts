@@ -32,11 +32,11 @@ async function main() {
   }
   const outlet =
     (await db.outlet.findFirst({ where: { name: "Jagoan Gogorante" } })) ??
-    (await db.outlet.create({ data: { name: "Jagoan Gogorante", brand: "Seblak Jagoan", tagline: "Jagonya Seblak Prasmanan" } }));
+    (await db.outlet.create({ data: { name: "Jagoan Gogorante", code: "GG", brand: "Seblak Jagoan", tagline: "Jagonya Seblak Prasmanan" } }));
 
   const users: [string, Role, string, string][] = [
-    ["Owner", Role.OWNER, process.env.SEED_OWNER_PIN || "123456", "00"],
-    ["Kasir 1", Role.KASIR, process.env.SEED_KASIR_PIN || "111111", "01"],
+    ["Owner", Role.OWNER, process.env.SEED_OWNER_PIN || "123456", "OW"],
+    ["Kasir 1", Role.KASIR, process.env.SEED_KASIR_PIN || "111111", "K1"],
   ];
   for (const [name, role, pin, code] of users) {
     const exists = await db.user.findFirst({ where: { outletId: outlet.id, name } });

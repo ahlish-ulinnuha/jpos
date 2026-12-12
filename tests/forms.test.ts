@@ -54,8 +54,8 @@ describe("akun kasir", () => {
     return d;
   };
   it("requires a name, 2-digit code and a 6-digit PIN for new accounts", () => {
-    expect(parseUserForm(f({ name: "Rina", code: "02", pin: "482915" }), true)).toEqual({ ok: true, data: { name: "Rina", code: "02", role: "KASIR", active: true, pin: "482915" } });
-    expect(parseUserForm(f({ name: "Rina", code: "2", pin: "482915" }), true).ok).toBe(false);
+    expect(parseUserForm(f({ name: "Rina", code: "k2", pin: "482915" }), true)).toEqual({ ok: true, data: { name: "Rina", code: "K2", role: "KASIR", active: true, pin: "482915" } });
+    expect(parseUserForm(f({ name: "Rina", code: "K", pin: "482915" }), true).ok).toBe(false);
     expect(parseUserForm(f({ name: "Rina", code: "02" }), true).ok).toBe(false);
     expect(parseUserForm(f({ name: "Rina", code: "02", pin: "12345" }), true).ok).toBe(false);
   });
