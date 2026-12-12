@@ -10,7 +10,7 @@ import bcrypt from "bcryptjs";
 import fs from "fs";
 import path from "path";
 import { parseCsv } from "../src/lib/csv";
-import { KUAH_OPTIONS, LEVEL_OPTIONS, RASA_OPTIONS } from "../src/lib/racikan";
+import { KUAH_OPTIONS, LEVEL_EXTRA_NAME, LEVEL_EXTRA_SKU, LEVEL_OPTIONS, RASA_OPTIONS } from "../src/lib/racikan";
 
 const db = new PrismaClient();
 const dataDir = path.join(__dirname, "data");
@@ -95,6 +95,19 @@ async function main() {
     });
     products++;
   }
+  // Level++ dipakai Kasir untuk biaya level pedas di atas Level 3; tidak tampil di menu.
+  await db.product.upsert({
+    where: { sku: LEVEL_EXTRA_SKU },
+    update: {},
+    create: {
+      name: LEVEL_EXTRA_NAME,
+      sku: LEVEL_EXTRA_SKU,
+      categoryId: catId.get("Charge") ?? catId.get(FALLBACK_CATEGORY)!,
+      price: 1000,
+      description: "Otomatis untuk level pedas di atas Level 3: Level 4 = 1x, Level 5 = 2x, dst.",
+      visible: false,
+    },
+  });
   let options = 0;
   const racikan: [OptionType, string[]][] = [
     [OptionType.KUAH, KUAH_OPTIONS],

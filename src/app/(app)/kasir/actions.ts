@@ -7,7 +7,7 @@ import { orderNumber, orderPrefix } from "@/lib/order-number";
 import { isPaymentMethod, validatePayments, type PaymentEntry } from "@/lib/payment";
 import type { ReceiptData } from "@/lib/receipt";
 import { saleToReceipt } from "@/lib/receipt-data";
-import { ORDER_TYPES } from "@/lib/racikan";
+import { LEVEL_EXTRA_SKU, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
 
 export type OrderInput = {
   saleId?: string | null;
@@ -36,17 +36,26 @@ export type HeldOrder = {
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
-/** Ambil harga dari database (bukan dari tablet) dan hitung subtotal. */
-async function priceLines(lines: OrderInput["lines"]) {
+/**
+ * Ambil harga dari database (bukan dari tablet) dan hitung subtotal. Biaya level pedas di atas Level 3
+ * selalu dihitung ulang di sini sebagai item Level++, jadi baris Level++ dari tablet diabaikan.
+ */
+async function priceLines(lines: OrderInput["lines"], level: string | null) {
   const clean = lines.filter((l) => Number.isInteger(l.qty) && l.qty > 0);
   if (!clean.length) throw new Error("Keranjang masih kosong");
   const products = await db.product.findMany({ where: { id: { in: clean.map((l) => l.productId) } } });
   const byId = new Map(products.map((p) => [p.id, p]));
-  const items = clean.map((l) => {
+  const items = clean.flatMap((l) => {
     const p = byId.get(l.productId);
     if (!p) throw new Error("Ada produk yang sudah tidak tersedia");
-    return { productId: p.id, name: p.name, price: p.price, qty: l.qty, trackStock: p.trackStock };
+    if (p.sku === LEVEL_EXTRA_SKU) return [];
+    return [{ productId: p.id, name: p.name, price: p.price, qty: l.qty, trackStock: p.trackStock }];
   });
+  const extra = levelExtraQty(level);
+  if (extra > 0) {
+    const p = await db.product.findUnique({ where: { sku: LEVEL_EXTRA_SKU } });
+    if (p) items.push({ productId: p.id, name: p.name, price: p.price, qty: extra, trackStock: false });
+  }
   const subtotal = items.reduce((a, i) => a + i.price * i.qty, 0);
   return { items, subtotal };
 }
@@ -105,7 +114,7 @@ export async function holdOrder(input: OrderInput): Promise<Result<{ id: string;
   try {
     const session = await requireSession();
     await requireOpenShift(db, session.outletId);
-    const { items, subtotal } = await priceLines(input.lines);
+    const { items, subtotal } = await priceLines(input.lines, orderFields(input).level);
     const itemRows = items.map(({ productId, name, price, qty }) => ({ productId, name, price, qty }));
     const sale = await withRetry(() =>
       db.$transaction(async (tx) => {
@@ -142,7 +151,7 @@ export async function listHeldOrders(): Promise<HeldOrder[]> {
   const sales = await db.sale.findMany({
     where: { outletId: session.outletId, status: "HELD" },
     orderBy: { createdAt: "asc" },
-    include: { items: { include: { product: { select: { category: { select: { name: true } } } } } } },
+    include: { items: { include: { product: { select: { sku: true, category: { select: { name: true } } } } } } },
   });
   return sales.map((s) => ({
     id: s.id,
@@ -155,7 +164,8 @@ export async function listHeldOrders(): Promise<HeldOrder[]> {
     note: s.note,
     total: s.total,
     createdAt: s.createdAt.toISOString(),
-    lines: s.items.map((i) => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty, category: i.product.category.name })),
+    // Level++ dihitung otomatis dari level, jadi tidak dimuat ke keranjang.
+    lines: s.items.filter((i) => i.product.sku !== LEVEL_EXTRA_SKU).map((i) => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty, category: i.product.category.name })),
   }));
 }
 
@@ -174,7 +184,7 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
   try {
     const session = await requireSession();
     const payments = input.payments.filter((p) => isPaymentMethod(p.method));
-    const { items, subtotal } = await priceLines(input.lines);
+    const { items, subtotal } = await priceLines(input.lines, orderFields(input).level);
     const err = validatePayments(subtotal, payments);
     if (err) throw new Error(err);
     const itemRows = items.map(({ productId, name, price, qty }) => ({ productId, name, price, qty }));

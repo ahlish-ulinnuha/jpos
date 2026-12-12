@@ -5,7 +5,7 @@ Aplikasi kasir berbasis web untuk **Seblak Jagoan**, dipakai di tablet Android (
 ## Fitur yang sudah ada
 
 - Login dengan PIN 6 angka per staf, pilih outlet.
-- Layar **Kasir**: kategori, grid produk, cari (minimal 3 huruf), scan barcode (scanner mengetik SKU lalu Enter), keranjang, Jenis Order (Dine In, Take Away, Grab Food, Shopee Food, GoFood, DO, Pickup), nama pelanggan, pilihan **Kuah**, **Rasa**, dan **Level pedas** (termasuk level tulis sendiri). Transaksi hanya bisa dilakukan setelah **Buka Kasir**.
+- Layar **Kasir**: kategori, grid produk, cari (minimal 3 huruf), scan barcode (scanner mengetik SKU lalu Enter), keranjang, Jenis Order (Dine In, Take Away, Grab Food, Shopee Food, GoFood, DO, Pickup), nama pelanggan, pilihan **Kuah**, **Rasa**, dan **Level pedas** (termasuk level tulis sendiri). Level 1–3 gratis; Level 4 ke atas otomatis menambah item **Level++** (Rp 1.000, Level 5 = 2x, dst; harga diubah di Produk). Transaksi hanya bisa dilakukan setelah **Buka Kasir**.
 - **Simpan** order dan buka lagi dari **Daftar Order** (nomor order format `CS/01/261208/0001`).
 - **Pembayaran**: Tunai (uang pas & pecahan cepat, nominal lain, kembalian), Nontunai (EDC), Transfer, QRIS, Komplimen, split payment, catatan. Harga selalu dihitung ulang di server.
 - **Struk 58mm** (32 kolom, item ditulis `2x Nama Produk` dengan total di kanan) dicetak ke printer Bluetooth RPP02 lewat aplikasi **RawBT**. Kepala dan kaki struk, serta kategori yang dicetak di bagian sendiri (misal Minuman), diatur Owner di **Pengaturan**.

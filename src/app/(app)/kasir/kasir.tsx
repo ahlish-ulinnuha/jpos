@@ -9,8 +9,8 @@ import type { PaymentEntry } from "@/lib/payment";
 import { checkout, deleteHeldOrder, holdOrder, listHeldOrders, type HeldOrder } from "./actions";
 import { Pembayaran } from "./pembayaran";
 import { Struk } from "./struk";
-import { LEVEL_CUSTOM, ORDER_TYPES } from "@/lib/racikan";
-import { addToCart, cartCount, cartTotal, changeQty, needsRacikan, type Cart } from "@/lib/cart";
+import { LEVEL_CUSTOM, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
+import { addToCart, cartCount, cartTotal, changeQty, needsRacikan, type Cart, type CartLine } from "@/lib/cart";
 import { rp } from "@/lib/money";
 import { initials } from "@/lib/text";
 import { useToast } from "@/components/toast";
@@ -35,6 +35,7 @@ export function Kasir({
   rasaOptions,
   levelOptions,
   shiftOpen,
+  levelExtra,
 }: {
   categories: string[];
   products: KasirProduct[];
@@ -42,6 +43,8 @@ export function Kasir({
   rasaOptions: string[];
   levelOptions: string[];
   shiftOpen: boolean;
+  /** Produk Level++ untuk biaya level pedas di atas Level 3. */
+  levelExtra: Omit<CartLine, "qty"> | null;
 }) {
   const toast = useToast();
   const [cat, setCat] = useState(ALL);
@@ -97,9 +100,13 @@ export function Kasir({
   }, [products, cat, q]);
 
   const count = cartCount(cart);
-  const total = cartTotal(cart);
   const racik = needsRacikan(cart) && (kuahOptions.length > 0 || rasaOptions.length > 0 || levelOptions.length > 0);
   const levelValue = level === LEVEL_CUSTOM ? levelLain.trim() : level;
+  // Level 4 ke atas otomatis menambah Level++ (Level 5 = 2x, dst). Dihitung ulang di server saat simpan/bayar.
+  const extraQty = racik && levelExtra ? levelExtraQty(levelValue) : 0;
+  const extraLine = levelExtra && extraQty > 0 ? { ...levelExtra, qty: extraQty } : null;
+  const fullCart = extraLine ? [...cart, extraLine] : cart;
+  const total = cartTotal(fullCart);
 
   function clear() {
     setCart([]);
@@ -178,7 +185,7 @@ export function Kasir({
   if (stage === "bayar") {
     return (
       <Pembayaran
-        cart={cart}
+        cart={fullCart}
         total={total}
         busy={busy}
         header={{ number: sale?.number ?? null, customer, orderType, kuah: racik ? kuah : null, rasa: racik ? rasa : null, level: racik ? levelValue : null }}
@@ -324,6 +331,18 @@ export function Kasir({
               <div className="pr">{rp(l.price * l.qty)}</div>
             </div>
           ))}
+          {extraLine && (
+            <div className="it auto" title="Otomatis dari level pedas">
+              <div className="qty">
+                <span>{extraLine.qty}</span>
+              </div>
+              <div>
+                {extraLine.name}
+                <small>otomatis untuk {levelValue}</small>
+              </div>
+              <div className="pr">{rp(extraLine.price * extraLine.qty)}</div>
+            </div>
+          )}
           {cart.length === 0 && <div className="empty">Silakan masukkan pesanan dari pelanggan</div>}
         </div>
         <div className="acts">

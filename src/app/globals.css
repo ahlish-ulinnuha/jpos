@@ -84,6 +84,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);font-weight:800}
 .qty span{min-width:20px;text-align:center;font-weight:700}
 .it .pr{white-space:nowrap;font:600 15px var(--head)}
+.it.auto{background:var(--blush)}
+.it.auto .qty{justify-content:center;min-width:72px}
+.it.auto small{display:block;color:var(--mute);font-size:12px}
 .empty{color:var(--mute);text-align:center;padding:40px 20px}
 .acts{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line)}
 .acts button{padding:12px 6px;font-weight:700;font-size:14px}
