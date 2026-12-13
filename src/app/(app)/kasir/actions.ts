@@ -62,7 +62,7 @@ async function priceLines(lines: OrderInput["lines"], level: string | null) {
   return { items, subtotal };
 }
 
-/** Nomor invoice baru: SBJ/<outlet>/<kasir>/<yymmdd>/<unix>. `bump` menggeser detik bila bentrok. */
+/** Nomor invoice baru: SBJ<outlet><kasir>/<unix>, contoh SBJGGK1/1797079238. `bump` menggeser detik bila bentrok. */
 async function nextNumber(tx: Prisma.TransactionClient, outletId: string, userId: string, bump: number) {
   const [outlet, user] = await Promise.all([
     tx.outlet.findUniqueOrThrow({ where: { id: outletId }, select: { code: true } }),

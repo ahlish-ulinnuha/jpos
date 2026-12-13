@@ -76,7 +76,7 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
           <label className="full">
             Kode outlet (2 huruf/angka)
             <input name="outletCode" defaultValue={outlet.code} pattern="[A-Za-z0-9]{2}" maxLength={2} required style={{ textTransform: "uppercase" }} />
-            <small>Dipakai di nomor invoice: SBJ + kode outlet + kode kasir, contoh SBJ{outlet.code}K1/261212/1797079238. Kode kasir diatur di Akun Kasir.</small>
+            <small>Dipakai di nomor invoice: SBJ + kode outlet + kode kasir, contoh SBJ{outlet.code}K1/1797079238. Kode kasir diatur di Akun Kasir.</small>
           </label>
           <label className="full">
             Kunci layar otomatis
