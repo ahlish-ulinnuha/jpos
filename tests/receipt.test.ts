@@ -6,7 +6,7 @@ import { pickBy, titleCase } from "@/lib/text";
 const r = {
   brand: "Seblak Jagoan",
   outlet: "Jagoan Gogorante",
-  number: "SBJGGK1/1765197600",
+  number: "SBJGGK11765197600",
   date: "08/12/2026 19.40",
   cashier: "Kasir 1",
   orderType: "Dine In",
@@ -58,11 +58,10 @@ describe("receipt", () => {
     expect(rows[rows.length - 1].trim()).toBe("WA 0812-0000-0000");
     expect(text).not.toContain("Jagoan Gogorante");
   });
-  it("puts the order number and date on their own lines, then customer - type with cashier", () => {
+  it("puts the order number with the date on one line, then customer - type with cashier", () => {
     const rows = receiptText({ ...r, date: "11/12/26 19.39" }).split("\n");
-    const n = rows.indexOf("SBJGGK1/1765197600");
-    expect(n).toBeGreaterThan(0);
-    expect(rows[n + 1]).toBe("11/12/26 19.39");
+    expect(rows).toContain("SBJGGK11765197600 11/12/26 19.39");
+    expect(kitchenText({ ...r, date: "11/12/26 19.39" }).split("\n")).toContain("SBJGGK11765197600 11/12/26 19.39");
     expect(rows.find((l) => l.startsWith("Adi - Dine In"))?.trimEnd().endsWith("Kasir 1")).toBe(true);
   });
   it("prints a kitchen ticket without prices or footer, split by section", () => {
@@ -105,11 +104,11 @@ describe("receipt", () => {
 });
 
 describe("order number", () => {
-  it("formats SBJ<outlet><cashier>/unix timestamp", () => {
+  it("formats SBJ<outlet><cashier><unix timestamp>", () => {
     const d = new Date(2026, 11, 12, 19, 35, 34);
     const unix = Math.floor(d.getTime() / 1000);
-    expect(orderNumber("GG", "K1", d)).toBe(`SBJGGK1/${unix}`);
-    expect(orderNumber("GG", "K1", d, 1)).toBe(`SBJGGK1/${unix + 1}`);
+    expect(orderNumber("GG", "K1", d)).toBe(`SBJGGK1${unix}`);
+    expect(orderNumber("GG", "K1", d, 1)).toBe(`SBJGGK1${unix + 1}`);
     expect(orderNumber("GG", "K1", d).length).toBeLessThanOrEqual(RECEIPT_WIDTH);
   });
 });
