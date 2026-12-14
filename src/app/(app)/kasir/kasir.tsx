@@ -133,6 +133,10 @@ export function Kasir({
   function blocker() {
     if (!shiftOpen) return "Kasir belum dibuka. Buka Kasir dulu sebelum transaksi.";
     if (racik && level === LEVEL_CUSTOM && !levelLain.trim()) return "Tulis level pedas untuk pilihan Lain-lain";
+    if (!customer.trim()) {
+      setModal("pelanggan");
+      return "Isi nama pembeli dulu";
+    }
     return null;
   }
 
@@ -285,7 +289,7 @@ export function Kasir({
       <aside className="cart" aria-label="Keranjang">
         <div className="crow">
           <button onClick={() => setModal("jenis")}>{orderType} ▾</button>
-          <button onClick={() => setModal("pelanggan")}>{customer || "+ Pelanggan"}</button>
+          <button onClick={() => setModal("pelanggan")}>{customer || "+ Nama Pembeli"}</button>
         </div>
         <div className="ono">
           <span>{sale ? sale.number : "Order baru"}</span>
@@ -387,7 +391,7 @@ export function Kasir({
               <button aria-label="Tutup" style={{ fontSize: 20 }} onClick={() => setModal(null)}>
                 ✕
               </button>
-              <h3>{modal === "jenis" ? "Jenis Order" : modal === "held" ? "Daftar Order" : "Nama Pelanggan"}</h3>
+              <h3>{modal === "jenis" ? "Jenis Order" : modal === "held" ? "Daftar Order" : "Nama Pembeli"}</h3>
             </div>
             <div className="sb">
               {modal === "jenis" &&
@@ -433,7 +437,7 @@ export function Kasir({
                     setModal(null);
                   }}
                 >
-                  <input className="field" autoFocus value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="Nama untuk dipanggil saat pesanan siap" />
+                  <input className="field" autoFocus required maxLength={40} value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="Nama pembeli (wajib), untuk dipanggil saat pesanan siap" />
                   <button className="chip on" style={{ width: "100%" }}>
                     Simpan nama
                   </button>

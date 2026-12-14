@@ -88,9 +88,11 @@ function fail(e: unknown): { ok: false; error: string } {
 }
 
 function orderFields(input: OrderInput) {
+  const customerName = input.customerName?.trim().slice(0, 40);
+  if (!customerName) throw new Error("Isi nama pembeli dulu");
   return {
     orderType: input.orderType || ORDER_TYPES[0],
-    customerName: input.customerName?.trim() || null,
+    customerName,
     kuah: input.kuah || null,
     rasa: input.rasa?.trim() || null,
     level: input.level?.trim().slice(0, 40) || null,
