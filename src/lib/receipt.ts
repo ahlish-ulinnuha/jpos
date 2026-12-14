@@ -139,5 +139,9 @@ function toBase64(bytes: Uint8Array): string {
 
 /** Tautan intent Android yang membuka aplikasi RawBT dan langsung mencetak ke printer Bluetooth. */
 export function rawbtUrl(text: string): string {
-  return `intent:base64,${toBase64(escpos(text))}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
+  return rawbtBytesUrl(escpos(text));
+}
+
+export function rawbtBytesUrl(bytes: Uint8Array): string {
+  return `intent:base64,${toBase64(bytes)}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
 }

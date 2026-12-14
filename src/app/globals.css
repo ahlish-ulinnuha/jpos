@@ -219,3 +219,6 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 @media (max-width:900px){.settings{grid-template-columns:1fr}}
 .lrow.member small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .lrow.member .pts{font-weight:700;color:var(--red);white-space:nowrap}
+.printer-box{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;border:1px solid var(--line);border-radius:12px}
+.printer-box small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.note a{color:var(--red);font-weight:700}

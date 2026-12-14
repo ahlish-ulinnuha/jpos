@@ -1,0 +1,81 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { loadPrinterSettings, NeedPairing, pairPrinter, printTexts, type PrinterSettings } from "@/lib/printer";
+import { useToast } from "./toast";
+
+/**
+ * Tombol Cetak Struk / Cetak Dapur. Mencetak langsung ke printer Bluetooth (atau lewat RawBT bila dipilih
+ * di halaman Printer). `auto` mencetak sendiri sekali saat tampil, sesuai pengaturan cetak otomatis.
+ */
+export function PrintButtons({ receipt, kitchen, auto = false, receiptLabel = "Cetak Struk" }: { receipt: string; kitchen: string; auto?: boolean; receiptLabel?: string }) {
+  const toast = useToast();
+  const [settings, setSettings] = useState<PrinterSettings | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<string[] | null>(null);
+  const autoDone = useRef(false);
+
+  async function run(texts: string[], label: string) {
+    setBusy(true);
+    try {
+      await printTexts(texts);
+      setPending(null);
+      if (loadPrinterSettings().mode === "bluetooth") toast(`${label} dicetak`);
+    } catch (e) {
+      if (e instanceof NeedPairing) setPending(texts);
+      toast(e instanceof Error ? e.message : "Gagal mencetak");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function pairAndPrint() {
+    setBusy(true);
+    try {
+      const name = await pairPrinter();
+      toast(`Terhubung ke ${name}`);
+    } catch (e) {
+      setBusy(false);
+      // Jendela pilih printer ditutup tanpa memilih: diam saja.
+      if (e instanceof Error && e.name !== "NotFoundError") toast(e.message);
+      return;
+    }
+    setBusy(false);
+    if (pending) await run(pending, "Struk");
+  }
+
+  useEffect(() => {
+    const s = loadPrinterSettings();
+    setSettings(s);
+    if (!auto || autoDone.current) return;
+    autoDone.current = true;
+    const texts = [...(s.autoReceipt ? [receipt] : []), ...(s.autoKitchen ? [kitchen] : [])];
+    if (texts.length) void run(texts, "Struk");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const rawbt = settings?.mode === "rawbt";
+  return (
+    <>
+      <div className="btns">
+        {pending ? (
+          <button className="btn primary" onClick={pairAndPrint} disabled={busy}>
+            Hubungkan Printer
+          </button>
+        ) : (
+          <button className="btn primary" onClick={() => run([receipt], "Struk")} disabled={busy}>
+            {busy ? "Mencetak…" : receiptLabel}
+          </button>
+        )}
+        <button className="btn ghost" onClick={() => run([kitchen], "Cetakan dapur")} disabled={busy}>
+          Cetak Dapur
+        </button>
+      </div>
+      <div className="note">
+        {rawbt ? "Dicetak lewat aplikasi RawBT." : `Dicetak langsung ke printer Bluetooth${settings?.deviceName ? ` ${settings.deviceName}` : ""}.`}{" "}
+        <Link href="/printer">Pengaturan printer</Link>
+      </div>
+    </>
+  );
+}
