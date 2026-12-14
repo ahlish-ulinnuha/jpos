@@ -8,7 +8,8 @@ import { OutletLoginForm } from "./outlet-login-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ outlet?: string }> }) {
+  const sp = await searchParams;
   const all = await db.outlet.findMany({
     orderBy: { name: "asc" },
     select: { id: true, name: true, brand: true, tagline: true, loginPasswordHash: true, loginVersion: true },
@@ -17,7 +18,9 @@ export default async function LoginPage() {
   // Tablet yang sudah masuk outlet hanya melihat outlet itu. Tanpa login outlet, hanya outlet yang tidak mewajibkannya.
   const mine = all.find((o) => o.loginPasswordHash && deviceAllowed(o, device));
   const outlets = mine ? [mine] : all.filter((o) => !o.loginPasswordHash);
-  const needOutletLogin = !mine && outlets.length === 0 && all.length > 0;
+  const anyOutletLogin = all.some((o) => o.loginPasswordHash);
+  // Tanpa outlet terbuka di tablet ini: langsung login outlet, atau bila diminta lewat tautan.
+  const needOutletLogin = !mine && anyOutletLogin && (outlets.length === 0 || sp.outlet === "1");
   const brand = (mine ?? all[0])?.brand ?? "Seblak Jagoan";
   return (
     <div className="login">
@@ -35,7 +38,11 @@ export default async function LoginPage() {
         <InstallApp className="install" />
       </div>
       <div className="lpad">
-        {needOutletLogin ? <OutletLoginForm /> : <LoginForm outlets={outlets.map((o) => ({ id: o.id, name: o.name }))} signedIn={!!mine} />}
+        {needOutletLogin ? (
+          <OutletLoginForm canGoBack={outlets.length > 0} />
+        ) : (
+          <LoginForm outlets={outlets.map((o) => ({ id: o.id, name: o.name }))} signedIn={!!mine} outletLoginLink={!mine && anyOutletLogin} />
+        )}
       </div>
       <div className="lfoot">Copyright {new Date().getFullYear()} · {brand}</div>
     </div>

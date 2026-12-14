@@ -31,10 +31,10 @@ enum StockMovementType {
 }
 
 model Outlet {
-  id                String   @id @default(cuid())
+  id                String          @id @default(cuid())
   name              String
   /// Kode outlet 2 huruf/angka untuk nomor invoice, contoh "GG" pada SBJGGK11797079238
-  code              String   @default("01")
+  code              String          @unique @default("01")
   brand             String
   tagline           String?
   address           String?
@@ -45,18 +45,20 @@ model Outlet {
   /// Kata-kata penutup struk, satu per baris; satu dipilih acak per transaksi
   receiptMessages   String?
   /// Layar terkunci (minta PIN lagi) setelah sekian menit tidak dipakai; 0 = tidak pernah
-  autoLockMinutes   Int      @default(5)
+  autoLockMinutes   Int             @default(5)
   /// Belanja Rp sekian = 1 poin untuk pelanggan terdaftar; 0 = poin tidak bertambah otomatis
-  pointEvery        Int      @default(0)
+  pointEvery        Int             @default(0)
   /// Login outlet: tablet harus masuk dengan username + password ini dulu sebelum PIN kasir. Kosong = tidak wajib
-  loginUsername     String?  @unique
+  loginUsername     String?         @unique
   loginPasswordHash String?
   /// Naik setiap password diganti atau "keluarkan semua tablet", agar tablet lama harus masuk lagi
-  loginVersion      Int      @default(0)
-  createdAt         DateTime @default(now())
+  loginVersion      Int             @default(0)
+  createdAt         DateTime        @default(now())
   users             User[]
   sales             Sale[]
   shifts            Shift[]
+  stocks            ProductStock[]
+  stockMovements    StockMovement[]
 }
 
 model User {
@@ -110,6 +112,8 @@ model Product {
   updatedAt      DateTime        @updatedAt
   saleItems      SaleItem[]
   stockMovements StockMovement[]
+  /// Stok per outlet. Kolom `stock` di atas hanya dipakai sebagai stok awal outlet pertama (data lama).
+  stocks         ProductStock[]
   image          ProductImage?
 
   @@index([categoryId])
@@ -201,6 +205,9 @@ model StockMovement {
   id        String            @id @default(cuid())
   productId String
   product   Product           @relation(fields: [productId], references: [id])
+  /// Kosong untuk catatan lama sebelum multi outlet (milik outlet pertama)
+  outletId  String?
+  outlet    Outlet?           @relation(fields: [outletId], references: [id])
   type      StockMovementType
   qty       Int
   reason    String?
@@ -233,4 +240,15 @@ model Customer {
   sales     Sale[]
 
   @@index([name])
+}
+
+/// Stok produk di satu outlet. Baris dibuat saat stok outlet itu pertama kali berubah.
+model ProductStock {
+  outletId  String
+  outlet    Outlet  @relation(fields: [outletId], references: [id])
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  stock     Int     @default(0)
+
+  @@id([outletId, productId])
 }

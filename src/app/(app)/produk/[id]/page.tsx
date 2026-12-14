@@ -1,18 +1,21 @@
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { stockOf } from "@/lib/stock";
 import { Flash, type FlashParams } from "@/components/flash";
 import { ProductForm } from "../product-form";
 
 export default async function ProductEditPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: FlashParams }) {
-  await requireOwner();
+  const session = await requireOwner();
   const { id } = await params;
   const sp = await searchParams;
-  const [product, categories] = await Promise.all([
+  const [found, categories] = await Promise.all([
     id === "baru" ? null : db.product.findUnique({ where: { id } }),
     db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } }),
   ]);
-  if (id !== "baru" && !product) notFound();
+  if (id !== "baru" && !found) notFound();
+  // Stok yang ditampilkan adalah stok outlet yang sedang dibuka.
+  const product = found ? { ...found, stock: await stockOf(db, session.outletId, found.id) } : null;
   return (
     <div className="page">
       <div className="phead">

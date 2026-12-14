@@ -5,7 +5,16 @@ import { leaveOutlet, loginWithPin } from "./actions";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"];
 
-export function LoginForm({ outlets, signedIn = false }: { outlets: { id: string; name: string }[]; signedIn?: boolean }) {
+export function LoginForm({
+  outlets,
+  signedIn = false,
+  outletLoginLink = false,
+}: {
+  outlets: { id: string; name: string }[];
+  signedIn?: boolean;
+  /** Ada outlet lain yang memakai login outlet: tampilkan tautan untuk masuk ke sana. */
+  outletLoginLink?: boolean;
+}) {
   const [outletId, setOutletId] = useState(outlets[0]?.id ?? "");
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
@@ -65,6 +74,11 @@ export function LoginForm({ outlets, signedIn = false }: { outlets: { id: string
           </button>
         ))}
       </div>
+      {outletLoginLink && (
+        <a className="note" href="/login?outlet=1">
+          Masuk outlet lain dengan login outlet
+        </a>
+      )}
       {outlets.length === 0 && <div className="note">Belum ada outlet. Jalankan seed database terlebih dulu.</div>}
     </div>
   );

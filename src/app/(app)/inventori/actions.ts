@@ -5,24 +5,26 @@ import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { parseStockForm } from "@/lib/forms";
+import { changeStock, stockOf } from "@/lib/stock";
 
 function back(key: "ok" | "error", msg: string): never {
   redirect(`/inventori?${key}=${encodeURIComponent(msg)}`);
 }
 
 export async function adjustStock(form: FormData) {
-  await requireOwner();
+  const session = await requireOwner();
   const parsed = parseStockForm(form);
   if (!parsed.ok) back("error", parsed.error);
   const { productId, type, qty, reason } = parsed.data;
-  const product = await db.$transaction(async (tx) => {
-    const p = await tx.product.findUniqueOrThrow({ where: { id: productId } });
-    const delta = type === "STOCK_IN" ? qty : qty - p.stock;
-    await tx.stockMovement.create({ data: { productId, type, qty: delta, reason } });
-    return tx.product.update({ where: { id: productId }, data: { stock: { increment: delta }, trackStock: true } });
+  const { name, stock } = await db.$transaction(async (tx) => {
+    const now = await stockOf(tx, session.outletId, productId);
+    const delta = type === "STOCK_IN" ? qty : qty - now;
+    const stock = await changeStock(tx, session.outletId, productId, delta, type, reason);
+    const p = await tx.product.update({ where: { id: productId }, data: { trackStock: true } });
+    return { name: p.name, stock };
   });
   revalidatePath("/inventori");
-  back("ok", `Stok ${product.name} sekarang ${product.stock}`);
+  back("ok", `Stok ${name} sekarang ${stock}`);
 }
 
 export async function trackProduct(form: FormData) {

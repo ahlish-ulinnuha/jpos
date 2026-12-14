@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { loginOutlet, type LoginState } from "./actions";
 
 /** Langkah pertama di tablet baru: masuk ke outlet dengan username + password dari Owner. */
-export function OutletLoginForm() {
+export function OutletLoginForm({ canGoBack = false }: { canGoBack?: boolean }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(loginOutlet, {});
   // Dikendalikan sendiri agar username tidak ikut terhapus saat password salah.
   const [username, setUsername] = useState("");
@@ -21,6 +21,11 @@ export function OutletLoginForm() {
       <button className="btn primary" disabled={pending}>
         Masuk
       </button>
+      {canGoBack && (
+        <a className="note" href="/login">
+          Kembali ke layar PIN
+        </a>
+      )}
     </form>
   );
 }

@@ -28,7 +28,8 @@ export async function loginWithPin(outletId: string, pin: string): Promise<Login
   if (!deviceAllowed(outlet, await verifyDevice(store.get(DEVICE_COOKIE)?.value))) {
     return { error: "Tablet ini perlu masuk outlet dulu. Muat ulang halaman." };
   }
-  const users = await db.user.findMany({ where: { outletId, active: true } });
+  // Kasir hanya bisa masuk di outletnya; Owner bisa masuk di outlet mana saja.
+  const users = await db.user.findMany({ where: { active: true, OR: [{ outletId }, { role: "OWNER" }] } });
   for (const user of users) {
     if (await bcrypt.compare(pin, user.pinHash)) {
       const token = await signSession({ userId: user.id, outletId, name: user.name, role: user.role });

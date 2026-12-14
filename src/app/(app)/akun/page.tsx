@@ -8,7 +8,8 @@ export default async function AkunPage({ searchParams }: { searchParams: FlashPa
   const session = await requireOwner();
   const sp = await searchParams;
   const users = await db.user.findMany({
-    where: { outletId: session.outletId },
+    // Kasir outlet ini, dan semua Owner (Owner berlaku di semua outlet).
+    where: { OR: [{ outletId: session.outletId }, { role: "OWNER" }] },
     orderBy: [{ active: "desc" }, { code: "asc" }],
     include: { sales: { where: { status: "PAID" }, orderBy: { paidAt: "desc" }, take: 1, select: { paidAt: true } } },
   });

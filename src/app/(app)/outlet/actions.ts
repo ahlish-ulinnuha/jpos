@@ -7,7 +7,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { DEVICE_COOKIE, deviceCookieOptions, signDevice } from "@/lib/session";
+import { CODE_RE, normCode } from "@/lib/order-number";
+import { DEVICE_COOKIE, deviceCookieOptions, SESSION_COOKIE, sessionCookieOptions, signDevice, signSession } from "@/lib/session";
 
 function back(key: "ok" | "error", msg: string): never {
   redirect(`/outlet?${key}=${encodeURIComponent(msg)}`);
@@ -70,4 +71,45 @@ export async function disableOutletLogin() {
   const session = await requireOwner();
   await db.outlet.update({ where: { id: session.outletId }, data: { loginPasswordHash: null, loginVersion: { increment: 1 } } });
   back("ok", "Login outlet dimatikan. Tablet langsung ke layar PIN.");
+}
+
+/** Tambah outlet baru. Pengaturan struk, poin, dan kunci layar disalin dari outlet yang sedang dibuka. */
+export async function createOutlet(form: FormData) {
+  const session = await requireOwner();
+  const name = text(form, "name", 60);
+  const code = normCode(form.get("code"));
+  if (!name) back("error", "Isi nama outlet baru");
+  if (!CODE_RE.test(code)) back("error", "Kode outlet harus 2 huruf/angka, contoh KD");
+  const from = await db.outlet.findUniqueOrThrow({ where: { id: session.outletId } });
+  try {
+    await db.outlet.create({
+      data: {
+        name,
+        code,
+        brand: from.brand,
+        tagline: from.tagline,
+        address: text(form, "address", 200) || null,
+        receiptFooter: from.receiptFooter,
+        receiptMessages: from.receiptMessages,
+        autoLockMinutes: from.autoLockMinutes,
+        pointEvery: from.pointEvery,
+      },
+    });
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") back("error", `Kode outlet ${code} sudah dipakai outlet lain`);
+    throw e;
+  }
+  back("ok", `Outlet "${name}" ditambahkan. Tekan Buka untuk pindah ke outlet itu, lalu buat akun kasirnya.`);
+}
+
+/** Owner pindah ke outlet lain di tablet ini. Tablet ikut masuk ke outlet itu bila outlet memakai login outlet. */
+export async function switchOutlet(outletId: string) {
+  const session = await requireOwner();
+  const target = await db.outlet.findUnique({ where: { id: outletId } });
+  if (!target) back("error", "Outlet tidak ditemukan");
+  const store = await cookies();
+  store.set(SESSION_COOKIE, await signSession({ ...session, outletId: target.id }), sessionCookieOptions);
+  if (target.loginPasswordHash) await keepThisDevice(target.id, target.loginVersion);
+  revalidatePath("/", "layout");
+  redirect(`/outlet?ok=${encodeURIComponent(`Sekarang membuka outlet ${target.name}`)}`);
 }
