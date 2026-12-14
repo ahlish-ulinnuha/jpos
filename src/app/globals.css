@@ -177,6 +177,11 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .photo-box img{width:100%;height:100%;object-fit:cover}
 .photo-acts{display:grid;gap:8px;justify-items:start;flex:1;min-width:200px}
 .photo-acts small{color:var(--mute);font-weight:400;font-size:12px}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.photo-grid .p{display:block;color:inherit;text-decoration:none}
+.photo-grid .p .h{color:var(--red)}
+.filters .check{display:flex;align-items:center;gap:6px;font-weight:600;background:#fff;padding:0 12px;border-radius:12px;box-shadow:0 4px 12px rgba(60,20,20,.06)}
+.filters .check input{min-width:0;flex:none;width:18px;height:18px;padding:0;box-shadow:none;accent-color:var(--red)}
 .inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .inline select,.inline input{font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .inline input[name=qty]{width:80px}
