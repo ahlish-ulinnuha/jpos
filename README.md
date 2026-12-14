@@ -12,7 +12,7 @@ Aplikasi kasir berbasis web untuk **Seblak Jagoan**, dipakai di tablet Android (
 - **Struk 58mm** (32 kolom, item ditulis `2x Nama Produk` dengan total di kanan) dicetak ke printer Bluetooth RPP02 lewat aplikasi **RawBT**. Kepala dan kaki struk, serta kategori yang dicetak di bagian sendiri (misal Minuman), diatur Owner di **Pengaturan**.
 - Data awal dari aplikasi kasir lama: 12 kategori + 392 produk + pilihan kuah & level pedas (`prisma/data/`).
 
-- **Produk** & **Kategori** (khusus Owner): cari, tambah, ubah harga jual/modal, tampil di menu, favorit.
+- **Produk** & **Kategori** (khusus Owner): cari, tambah, ubah harga jual/modal, tampil di menu, favorit, dan **foto produk** (diperkecil otomatis di tablet, disimpan di database, tampil di layar Kasir).
 - **Inventori** (khusus Owner): pilih produk yang dipantau, stok masuk, penyesuaian hasil hitung dengan alasan, riwayat stok, tanda stok menipis.
 
 - **Buka/Tutup Kasir**: modal awal, uang seharusnya di laci (modal + tunai setelah kembalian), hasil hitung, selisih, riwayat. Tutup kasir dicegah bila masih ada order di Daftar Order (kecuali dicentang).
