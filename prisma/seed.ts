@@ -10,7 +10,7 @@ import bcrypt from "bcryptjs";
 import fs from "fs";
 import path from "path";
 import { parseCsv } from "../src/lib/csv";
-import { KUAH_OPTIONS, LEVEL_OPTIONS, RASA_OPTIONS } from "../src/lib/racikan";
+import { KUAH_OPTIONS, LEVEL_EXTRA_NAME, LEVEL_EXTRA_SKU, LEVEL_OPTIONS, RASA_OPTIONS } from "../src/lib/racikan";
 
 const db = new PrismaClient();
 const dataDir = path.join(__dirname, "data");
@@ -32,15 +32,15 @@ async function main() {
   }
   const outlet =
     (await db.outlet.findFirst({ where: { name: "Jagoan Gogorante" } })) ??
-    (await db.outlet.create({ data: { name: "Jagoan Gogorante", brand: "Seblak Jagoan", tagline: "Jagonya Seblak Prasmanan" } }));
+    (await db.outlet.create({ data: { name: "Jagoan Gogorante", code: "GG", brand: "Seblak Jagoan", tagline: "Jagonya Seblak Prasmanan" } }));
 
-  const users: [string, Role, string][] = [
-    ["Owner", Role.OWNER, process.env.SEED_OWNER_PIN || "123456"],
-    ["Kasir 1", Role.KASIR, process.env.SEED_KASIR_PIN || "111111"],
+  const users: [string, Role, string, string][] = [
+    ["Owner", Role.OWNER, process.env.SEED_OWNER_PIN || "123456", "OW"],
+    ["Kasir 1", Role.KASIR, process.env.SEED_KASIR_PIN || "111111", "K1"],
   ];
-  for (const [name, role, pin] of users) {
+  for (const [name, role, pin, code] of users) {
     const exists = await db.user.findFirst({ where: { outletId: outlet.id, name } });
-    if (!exists) await db.user.create({ data: { name, role, outletId: outlet.id, pinHash: await bcrypt.hash(pin, 10) } });
+    if (!exists) await db.user.create({ data: { name, role, code, outletId: outlet.id, pinHash: await bcrypt.hash(pin, 10) } });
   }
 
   const categories = read("kategori.csv");
@@ -95,6 +95,19 @@ async function main() {
     });
     products++;
   }
+  // Level++ dipakai Kasir untuk biaya level pedas di atas Level 3; tidak tampil di menu.
+  await db.product.upsert({
+    where: { sku: LEVEL_EXTRA_SKU },
+    update: {},
+    create: {
+      name: LEVEL_EXTRA_NAME,
+      sku: LEVEL_EXTRA_SKU,
+      categoryId: catId.get("Charge") ?? catId.get(FALLBACK_CATEGORY)!,
+      price: 1000,
+      description: "Otomatis untuk level pedas di atas Level 3: Level 4 = 1x, Level 5 = 2x, dst.",
+      visible: false,
+    },
+  });
   let options = 0;
   const racikan: [OptionType, string[]][] = [
     [OptionType.KUAH, KUAH_OPTIONS],

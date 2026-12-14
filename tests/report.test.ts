@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isDateString, jakartaRange, todayJakarta } from "@/lib/dates";
-import { buildReport, cashIn, netPayments, shiftCash, toCsv } from "@/lib/report";
+import { buildReport, byCashier, cashIn, netPayments, shiftCash, toCsv } from "@/lib/report";
 
 const at = (h: number) => new Date(`2026-12-08T${String(h).padStart(2, "0")}:15:00+07:00`);
 const s1 = {
@@ -61,5 +61,19 @@ describe("dates & csv", () => {
   });
   it("escapes csv cells", () => {
     expect(toCsv([["a", 'b "c"', "d,e", null]])).toBe('a,"b ""c""","d,e",\n');
+  });
+});
+
+describe("rekap per kasir", () => {
+  it("groups sales by cashier with cash after change", () => {
+    const rows = byCashier([
+      { total: 10000, payments: [{ method: "Tunai", amount: 20000 }], user: { name: "Kasir 1" } },
+      { total: 5000, payments: [{ method: "QRIS", amount: 5000 }], user: { name: "Kasir 2" } },
+      { total: 3000, payments: [{ method: "Tunai", amount: 3000 }], user: { name: "Kasir 1" } },
+    ]);
+    expect(rows).toEqual([
+      { name: "Kasir 1", count: 2, total: 13000, cash: 13000 },
+      { name: "Kasir 2", count: 1, total: 5000, cash: 0 },
+    ]);
   });
 });

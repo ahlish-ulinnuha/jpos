@@ -1,11 +1,14 @@
-/** Nomor order: CS/<kode outlet>/<yymmdd>/<urutan 4 digit>, contoh CS/01/261208/0084 */
-export function orderNumber(outletCode: string, date: Date, seq: number): string {
-  const yy = String(date.getFullYear()).slice(2);
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
-  const dd = String(date.getDate()).padStart(2, "0");
-  return `CS/${outletCode}/${yy}${mm}${dd}/${String(seq).padStart(4, "0")}`;
-}
+export const INVOICE_PREFIX = "SBJ";
 
-export function orderPrefix(outletCode: string, date: Date): string {
-  return orderNumber(outletCode, date, 0).replace(/0000$/, "");
+/** Kode outlet/kasir: 2 huruf besar atau angka, contoh "GG" atau "K1". */
+export const CODE_RE = /^[A-Z0-9]{2}$/;
+export const normCode = (v: unknown) => String(v ?? "").trim().toUpperCase();
+
+/**
+ * Nomor invoice: SBJ<kode outlet><kode kasir><unix timestamp detik>, contoh SBJGGK11797079238
+ * (17 karakter, muat satu baris dengan tanggal di struk 32 kolom). `bump` menggeser detik bila nomor bentrok.
+ */
+export function orderNumber(outletCode: string, cashierCode: string, date: Date, bump = 0): string {
+  const unix = Math.floor(date.getTime() / 1000) + bump;
+  return `${INVOICE_PREFIX}${outletCode}${cashierCode}${unix}`;
 }

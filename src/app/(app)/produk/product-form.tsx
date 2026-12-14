@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { saveProduct } from "./actions";
+import { PhotoField } from "./photo-field";
 
 type P = {
   id: string;
@@ -15,6 +16,7 @@ type P = {
   trackStock: boolean;
   minStock: number | null;
   stock: number;
+  imageUrl: string | null;
 };
 
 export function ProductForm({ product, categories }: { product: P | null; categories: { id: string; name: string }[] }) {
@@ -58,6 +60,7 @@ export function ProductForm({ product, categories }: { product: P | null; catego
         Stok minimum
         <input name="minStock" inputMode="numeric" defaultValue={p?.minStock ?? ""} placeholder="Peringatan stok menipis" />
       </label>
+      <PhotoField current={p?.imageUrl ?? null} />
       <label className="full">
         Deskripsi
         <textarea name="description" rows={2} defaultValue={p?.description ?? ""} />

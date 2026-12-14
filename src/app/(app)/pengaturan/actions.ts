@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { CODE_RE, normCode } from "@/lib/order-number";
 
 const MAX_LINES = 8;
+const LOCK_CHOICES = [0, 1, 2, 3, 5, 10, 15, 30];
 
 /** Rapikan isian teks struk: buang spasi di ujung baris, batasi jumlah baris. Kosong = pakai bawaan. */
 function cleanText(v: FormDataEntryValue | null, maxLines = MAX_LINES, keepBlank = true): string | null {
@@ -22,18 +24,22 @@ function cleanText(v: FormDataEntryValue | null, maxLines = MAX_LINES, keepBlank
 export async function saveReceiptSettings(form: FormData) {
   const session = await requireOwner();
   const sectionIds = form.getAll("section").map(String);
+  const code = normCode(form.get("outletCode"));
+  if (!CODE_RE.test(code)) redirect(`/pengaturan?error=${encodeURIComponent("Kode outlet harus 2 huruf/angka, contoh GG")}`);
   await db.$transaction([
     db.outlet.update({
       where: { id: session.outletId },
       data: {
+        code,
         receiptHeader: cleanText(form.get("receiptHeader")),
         receiptFooter: cleanText(form.get("receiptFooter")),
         receiptMessages: cleanText(form.get("receiptMessages"), 50, false),
+        autoLockMinutes: LOCK_CHOICES.includes(Number(form.get("autoLockMinutes"))) ? Number(form.get("autoLockMinutes")) : 5,
       },
     }),
     db.category.updateMany({ where: { id: { in: sectionIds } }, data: { receiptSection: true } }),
     db.category.updateMany({ where: { id: { notIn: sectionIds } }, data: { receiptSection: false } }),
   ]);
   revalidatePath("/pengaturan");
-  redirect(`/pengaturan?ok=${encodeURIComponent("Pengaturan struk disimpan")}`);
+  redirect(`/pengaturan?ok=${encodeURIComponent("Pengaturan disimpan")}`);
 }
