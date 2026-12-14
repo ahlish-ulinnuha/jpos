@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "./db";
-import { SESSION_COOKIE, verifySession, type Session } from "./session";
+import { DEVICE_COOKIE, deviceAllowed, SESSION_COOKIE, verifyDevice, verifySession, type Session } from "./session";
 
 export async function getSession(): Promise<Session | null> {
   const store = await cookies();
@@ -12,9 +12,15 @@ export async function getSession(): Promise<Session | null> {
 export async function requireSession(): Promise<Session> {
   const session = await getSession();
   if (!session) redirect("/login");
-  // Akun yang dinonaktifkan Owner langsung keluar, walau sesinya belum habis.
-  const user = await db.user.findUnique({ where: { id: session.userId }, select: { active: true } });
-  if (!user?.active) redirect("/logout");
+  // Akun yang dinonaktifkan Owner langsung keluar, walau sesinya belum habis. Begitu juga tablet yang
+  // login outletnya sudah tidak berlaku (password outlet diganti atau semua tablet dikeluarkan).
+  const user = await db.user.findUnique({
+    where: { id: session.userId },
+    select: { active: true, outletId: true, outlet: { select: { id: true, loginPasswordHash: true, loginVersion: true } } },
+  });
+  if (!user?.active || user.outletId !== session.outletId) redirect("/logout");
+  const device = await verifyDevice((await cookies()).get(DEVICE_COOKIE)?.value);
+  if (!deviceAllowed(user.outlet, device)) redirect("/logout");
   return session;
 }
 
