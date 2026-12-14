@@ -2,6 +2,7 @@ import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDateTime } from "@/lib/dates";
 import { rp } from "@/lib/money";
+import Link from "next/link";
 import { byCashier, shiftCash } from "@/lib/report";
 import { Flash, type FlashParams } from "@/components/flash";
 import { closeShift, openShift } from "./actions";
@@ -92,6 +93,9 @@ export default async function ShiftPage({ searchParams }: { searchParams: FlashP
             <input type="checkbox" name="ignoreHeld" /> Tetap tutup walau masih ada order di Daftar Order
           </label>
           <div className="actions">
+            <Link className="btn ghost" href={`/shift/${open.id}`}>
+              Laporan sementara
+            </Link>
             <button className="btn primary" type="submit">
               Tutup Kasir
             </button>
@@ -117,7 +121,9 @@ export default async function ShiftPage({ searchParams }: { searchParams: FlashP
               const c = shiftCash(s.openingCash, s.sales, s.countedCash);
               return (
                 <tr key={s.id}>
-                  <td>{fmtDateTime(s.openedAt)}</td>
+                  <td>
+                    <Link href={`/shift/${s.id}`}>{fmtDateTime(s.openedAt)}</Link>
+                  </td>
                   <td>{s.closedAt ? fmtDateTime(s.closedAt) : <span className="tag">Sedang buka</span>}</td>
                   <td>{s.user.name}</td>
                   <td className="r">{rp(s.openingCash)}</td>

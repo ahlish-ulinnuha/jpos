@@ -31,5 +31,5 @@ export async function closeShift(form: FormData) {
   if (held && form.get("ignoreHeld") !== "on") back("error", `Masih ada ${held} order di Daftar Order. Selesaikan dulu atau centang "tetap tutup".`);
   await db.shift.update({ where: { id: open.id }, data: { closedAt: new Date(), countedCash: counted, note: String(form.get("note") ?? "").trim() || null } });
   revalidatePath("/kasir");
-  back("ok", "Kasir ditutup");
+  redirect(`/shift/${open.id}?ok=${encodeURIComponent("Kasir ditutup. Cetak laporannya di bawah.")}`);
 }

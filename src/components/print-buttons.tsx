@@ -9,7 +9,7 @@ import { useToast } from "./toast";
  * Tombol Cetak Struk / Cetak Dapur. Mencetak langsung ke printer Bluetooth (atau lewat RawBT bila dipilih
  * di halaman Printer). `auto` mencetak sendiri sekali saat tampil, sesuai pengaturan cetak otomatis.
  */
-export function PrintButtons({ receipt, kitchen, auto = false, receiptLabel = "Cetak Struk" }: { receipt: string; kitchen: string; auto?: boolean; receiptLabel?: string }) {
+export function PrintButtons({ receipt, kitchen, auto = false, receiptLabel = "Cetak Struk" }: { receipt: string; kitchen?: string; auto?: boolean; receiptLabel?: string }) {
   const toast = useToast();
   const [settings, setSettings] = useState<PrinterSettings | null>(null);
   const [busy, setBusy] = useState(false);
@@ -50,7 +50,7 @@ export function PrintButtons({ receipt, kitchen, auto = false, receiptLabel = "C
     setSettings(s);
     if (!auto || autoDone.current) return;
     autoDone.current = true;
-    const texts = [...(s.autoReceipt ? [receipt] : []), ...(s.autoKitchen ? [kitchen] : [])];
+    const texts = [...(s.autoReceipt ? [receipt] : []), ...(s.autoKitchen && kitchen ? [kitchen] : [])];
     if (texts.length) void run(texts, "Struk");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -68,9 +68,11 @@ export function PrintButtons({ receipt, kitchen, auto = false, receiptLabel = "C
             {busy ? "Mencetak…" : receiptLabel}
           </button>
         )}
-        <button className="btn ghost" onClick={() => run([kitchen], "Cetakan dapur")} disabled={busy}>
-          Cetak Dapur
-        </button>
+        {kitchen && (
+          <button className="btn ghost" onClick={() => run([kitchen], "Cetakan dapur")} disabled={busy}>
+            Cetak Dapur
+          </button>
+        )}
       </div>
       <div className="note">
         {rawbt ? "Dicetak lewat aplikasi RawBT." : `Dicetak langsung ke printer Bluetooth${settings?.deviceName ? ` ${settings.deviceName}` : ""}.`}{" "}
