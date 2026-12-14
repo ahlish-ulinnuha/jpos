@@ -16,3 +16,17 @@ describe("session", () => {
     expect(await verifySession(undefined)).toBeNull();
   });
 });
+
+describe("outlet login (device)", () => {
+  it("round-trips a device token and checks the outlet password version", async () => {
+    const { signDevice, verifyDevice, deviceAllowed } = await import("@/lib/session");
+    const device = await verifyDevice(await signDevice({ outletId: "o1", v: 2 }));
+    expect(device).toEqual({ outletId: "o1", v: 2 });
+    expect(deviceAllowed({ id: "o1", loginPasswordHash: null, loginVersion: 0 }, null)).toBe(true);
+    expect(deviceAllowed({ id: "o1", loginPasswordHash: "h", loginVersion: 2 }, device)).toBe(true);
+    expect(deviceAllowed({ id: "o1", loginPasswordHash: "h", loginVersion: 3 }, device)).toBe(false);
+    expect(deviceAllowed({ id: "o2", loginPasswordHash: "h", loginVersion: 2 }, device)).toBe(false);
+    expect(deviceAllowed({ id: "o1", loginPasswordHash: "h", loginVersion: 2 }, null)).toBe(false);
+    expect(await verifyDevice("rusak")).toBeNull();
+  });
+});

@@ -33,3 +33,10 @@ export function fmtDate(v: string): string {
 export function fmtShort(d: Date): string {
   return d.toLocaleString("id-ID", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "");
 }
+
+/** Tanggal & jam panjang untuk laporan: "13 Des 2026, 10:08". */
+export function fmtLong(d: Date): string {
+  const date = d.toLocaleDateString("id-ID", { timeZone: TZ, day: "2-digit", month: "short", year: "numeric" }).replace(/\./g, "");
+  const time = d.toLocaleTimeString("id-ID", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).replace(".", ":");
+  return `${date}, ${time}`;
+}

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { changeStock } from "@/lib/stock";
 
 export async function voidSale(id: string, form: FormData) {
   const session = await requireOwner();
@@ -20,8 +21,7 @@ export async function voidSale(id: string, form: FormData) {
       await tx.customer.updateMany({ where: { id: sale.customerId, points: { lt: 0 } }, data: { points: 0 } });
     }
     for (const i of sale.items.filter((x) => x.product.trackStock)) {
-      await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.qty } } });
-      await tx.stockMovement.create({ data: { productId: i.productId, type: "ADJUSTMENT", qty: i.qty, reason: `Batal ${sale.number}` } });
+      await changeStock(tx, session.outletId, i.productId, i.qty, "ADJUSTMENT", `Batal ${sale.number}`);
     }
   });
   revalidatePath("/penjualan");

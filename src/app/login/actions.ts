@@ -4,23 +4,63 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { SESSION_COOKIE, sessionCookieOptions, signSession } from "@/lib/session";
+import {
+  DEVICE_COOKIE,
+  deviceAllowed,
+  deviceCookieOptions,
+  SESSION_COOKIE,
+  sessionCookieOptions,
+  signDevice,
+  signSession,
+  verifyDevice,
+} from "@/lib/session";
 
 export type LoginState = { error?: string };
 
+// Jeda singkat agar tebakan PIN/password beruntun lebih lambat.
+const slow = () => new Promise((r) => setTimeout(r, 400));
+
 export async function loginWithPin(outletId: string, pin: string): Promise<LoginState> {
   if (!/^\d{6}$/.test(pin)) return { error: "PIN harus 6 angka" };
-  const users = await db.user.findMany({ where: { outletId, active: true } });
+  const store = await cookies();
+  const outlet = await db.outlet.findUnique({ where: { id: outletId }, select: { id: true, loginPasswordHash: true, loginVersion: true } });
+  if (!outlet) return { error: "Outlet tidak ditemukan" };
+  if (!deviceAllowed(outlet, await verifyDevice(store.get(DEVICE_COOKIE)?.value))) {
+    return { error: "Tablet ini perlu masuk outlet dulu. Muat ulang halaman." };
+  }
+  // Kasir hanya bisa masuk di outletnya; Owner bisa masuk di outlet mana saja.
+  const users = await db.user.findMany({ where: { active: true, OR: [{ outletId }, { role: "OWNER" }] } });
   for (const user of users) {
     if (await bcrypt.compare(pin, user.pinHash)) {
       const token = await signSession({ userId: user.id, outletId, name: user.name, role: user.role });
-      (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions);
+      store.set(SESSION_COOKIE, token, sessionCookieOptions);
       redirect("/kasir");
     }
   }
-  // Jeda singkat agar tebakan PIN beruntun lebih lambat.
-  await new Promise((r) => setTimeout(r, 400));
+  await slow();
   return { error: "PIN salah, coba lagi" };
+}
+
+/** Login outlet: tablet masuk dengan username + password outlet, lalu kasir masuk dengan PIN. */
+export async function loginOutlet(_: LoginState, form: FormData): Promise<LoginState> {
+  const username = String(form.get("username") ?? "").trim().toLowerCase();
+  const password = String(form.get("password") ?? "");
+  if (!username || !password) return { error: "Isi username dan password outlet" };
+  const outlet = await db.outlet.findUnique({ where: { loginUsername: username } });
+  if (!outlet?.loginPasswordHash || !(await bcrypt.compare(password, outlet.loginPasswordHash))) {
+    await slow();
+    return { error: "Username atau password outlet salah" };
+  }
+  (await cookies()).set(DEVICE_COOKIE, await signDevice({ outletId: outlet.id, v: outlet.loginVersion }), deviceCookieOptions);
+  redirect("/login");
+}
+
+/** Keluarkan tablet ini dari outlet (dan dari sesi kasir). */
+export async function leaveOutlet() {
+  const store = await cookies();
+  store.delete(SESSION_COOKIE);
+  store.delete(DEVICE_COOKIE);
+  redirect("/login");
 }
 
 export async function logout() {

@@ -9,7 +9,7 @@ export default async function AkunEditPage({ params, searchParams }: { params: P
   const session = await requireOwner();
   const { id } = await params;
   const sp = await searchParams;
-  const u = id === "baru" ? null : await db.user.findFirst({ where: { id, outletId: session.outletId } });
+  const u = id === "baru" ? null : await db.user.findFirst({ where: { id, OR: [{ outletId: session.outletId }, { role: "OWNER" }] } });
   if (id !== "baru" && !u) notFound();
   // Usulan kode untuk kasir baru: K1, K2, ... yang belum dipakai.
   const used = new Set(u ? [] : (await db.user.findMany({ where: { outletId: session.outletId }, select: { code: true } })).map((x) => x.code));
@@ -37,7 +37,7 @@ export default async function AkunEditPage({ params, searchParams }: { params: P
           Peran
           <select name="role" defaultValue={u?.role ?? "KASIR"}>
             <option value="KASIR">Kasir</option>
-            <option value="OWNER">Owner (bisa buka Laporan, Produk, Pengaturan)</option>
+            <option value="OWNER">Owner (semua outlet, bisa buka Laporan, Produk, Pengaturan)</option>
           </select>
         </label>
         {u && (

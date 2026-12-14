@@ -1,11 +1,20 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { loginWithPin } from "./actions";
+import { leaveOutlet, loginWithPin } from "./actions";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"];
 
-export function LoginForm({ outlets }: { outlets: { id: string; name: string }[] }) {
+export function LoginForm({
+  outlets,
+  signedIn = false,
+  outletLoginLink = false,
+}: {
+  outlets: { id: string; name: string }[];
+  signedIn?: boolean;
+  /** Ada outlet lain yang memakai login outlet: tampilkan tautan untuk masuk ke sana. */
+  outletLoginLink?: boolean;
+}) {
   const [outletId, setOutletId] = useState(outlets[0]?.id ?? "");
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
@@ -33,13 +42,22 @@ export function LoginForm({ outlets }: { outlets: { id: string; name: string }[]
     <div className="pcard">
       <div className="eb">POINT OF SALE</div>
       <h2>Masuk ke Kasir</h2>
-      <select aria-label="Outlet" value={outletId} onChange={(e) => setOutletId(e.target.value)}>
-        {outlets.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.name}
-          </option>
-        ))}
-      </select>
+      {signedIn ? (
+        <div className="outlet-in">
+          <b>{outlets[0]?.name}</b>
+          <button type="button" onClick={() => void leaveOutlet()}>
+            Keluar outlet
+          </button>
+        </div>
+      ) : (
+        <select aria-label="Outlet" value={outletId} onChange={(e) => setOutletId(e.target.value)}>
+          {outlets.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.name}
+            </option>
+          ))}
+        </select>
+      )}
       <div className="lbl">PIN kasir</div>
       <div className="dots" aria-label={`${pin.length} dari 6 angka`}>
         {Array.from({ length: 6 }, (_, k) => (
@@ -56,6 +74,11 @@ export function LoginForm({ outlets }: { outlets: { id: string; name: string }[]
           </button>
         ))}
       </div>
+      {outletLoginLink && (
+        <a className="note" href="/login?outlet=1">
+          Masuk outlet lain dengan login outlet
+        </a>
+      )}
       {outlets.length === 0 && <div className="note">Belum ada outlet. Jalankan seed database terlebih dulu.</div>}
     </div>
   );

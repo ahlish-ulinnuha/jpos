@@ -28,17 +28,17 @@ export type ReceiptData = {
 
 export const RECEIPT_WIDTH = 32; // karakter per baris untuk kertas 58mm
 
-function row(left: string, right = "", width = RECEIPT_WIDTH): string {
+export function row(left: string, right = "", width = RECEIPT_WIDTH): string {
   const l = left.slice(0, Math.max(0, width - right.length - 1));
   return l + " ".repeat(Math.max(1, width - l.length - right.length)) + right;
 }
 
-function center(s: string, width = RECEIPT_WIDTH): string {
+export function center(s: string, width = RECEIPT_WIDTH): string {
   const t = s.slice(0, width);
   return " ".repeat(Math.floor((width - t.length) / 2)) + t;
 }
 
-function wrap(s: string, width = RECEIPT_WIDTH): string[] {
+export function wrap(s: string, width = RECEIPT_WIDTH): string[] {
   const out: string[] = [];
   let line = "";
   for (const w of s.split(/\s+/)) {

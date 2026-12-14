@@ -32,6 +32,8 @@ export async function saveReceiptSettings(form: FormData) {
   const sectionIds = form.getAll("section").map(String);
   const code = normCode(form.get("outletCode"));
   if (!CODE_RE.test(code)) redirect(`/pengaturan?error=${encodeURIComponent("Kode outlet harus 2 huruf/angka, contoh GG")}`);
+  const taken = await db.outlet.findFirst({ where: { code, NOT: { id: session.outletId } }, select: { name: true } });
+  if (taken) redirect(`/pengaturan?error=${encodeURIComponent(`Kode outlet ${code} sudah dipakai ${taken.name}`)}`);
   await db.$transaction([
     db.outlet.update({
       where: { id: session.outletId },

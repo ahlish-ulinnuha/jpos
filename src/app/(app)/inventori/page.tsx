@@ -1,18 +1,26 @@
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { stockMap } from "@/lib/stock";
 import { Flash, type FlashParams } from "@/components/flash";
 import { adjustStock, trackProduct } from "./actions";
 
 const TYPE_LABEL = { SALE: "Terjual", STOCK_IN: "Stok masuk", ADJUSTMENT: "Penyesuaian" } as const;
 
 export default async function InventoriPage({ searchParams }: { searchParams: FlashParams }) {
-  await requireOwner();
+  const session = await requireOwner();
   const sp = await searchParams;
-  const [tracked, untracked, moves] = await Promise.all([
+  const home = await db.outlet.findFirst({ orderBy: { createdAt: "asc" }, select: { id: true } });
+  const [rawTracked, untracked, moves] = await Promise.all([
     db.product.findMany({ where: { trackStock: true }, orderBy: { name: "asc" }, include: { category: { select: { name: true } } } }),
     db.product.findMany({ where: { trackStock: false }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    db.stockMovement.findMany({ orderBy: { createdAt: "desc" }, take: 30, include: { product: { select: { name: true } } } }),
+    db.stockMovement.findMany({
+      // Catatan lama (sebelum multi outlet) tanpa outlet milik outlet pertama.
+      where: { OR: [{ outletId: session.outletId }, ...(home?.id === session.outletId ? [{ outletId: null }] : [])] },
+      orderBy: { createdAt: "desc" },
+      take: 30, include: { product: { select: { name: true } } } }),
   ]);
+  const stocks = await stockMap(db, session.outletId, rawTracked);
+  const tracked = rawTracked.map((p) => ({ ...p, stock: stocks.get(p.id) ?? 0 }));
   const low = tracked.filter((p) => p.stock <= (p.minStock ?? 0));
   return (
     <div className="page">

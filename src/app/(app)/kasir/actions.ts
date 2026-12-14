@@ -8,6 +8,7 @@ import { isPaymentMethod, validatePayments, type PaymentEntry } from "@/lib/paym
 import type { ReceiptData } from "@/lib/receipt";
 import { saleToReceipt } from "@/lib/receipt-data";
 import { pointsFor } from "@/lib/customer";
+import { changeStock } from "@/lib/stock";
 import { LEVEL_EXTRA_SKU, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
 
 export type OrderInput = {
@@ -275,8 +276,7 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
           }
         }
         for (const i of items.filter((x) => x.trackStock)) {
-          await tx.product.update({ where: { id: i.productId }, data: { stock: { decrement: i.qty } } });
-          await tx.stockMovement.create({ data: { productId: i.productId, type: "SALE", qty: -i.qty, reason: saved.number } });
+          await changeStock(tx, session.outletId, i.productId, -i.qty, "SALE", saved.number);
         }
         return saved;
       }),
