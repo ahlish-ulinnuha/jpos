@@ -7,6 +7,7 @@ import { orderNumber } from "@/lib/order-number";
 import { isPaymentMethod, validatePayments, type PaymentEntry } from "@/lib/payment";
 import type { ReceiptData } from "@/lib/receipt";
 import { saleToReceipt } from "@/lib/receipt-data";
+import { pointsFor } from "@/lib/customer";
 import { LEVEL_EXTRA_SKU, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
 
 export type OrderInput = {
@@ -14,6 +15,8 @@ export type OrderInput = {
   lines: { productId: string; qty: number }[];
   orderType: string;
   customerName?: string;
+  /** Pelanggan terdaftar yang dipilih di kasir, untuk mencatat poin. */
+  customerId?: string | null;
   kuah?: string | null;
   rasa?: string | null;
   level?: string | null;
@@ -25,6 +28,7 @@ export type HeldOrder = {
   number: string;
   orderType: string;
   customerName: string | null;
+  customer: { id: string; name: string; phone: string | null; points: number } | null;
   kuah: string | null;
   rasa: string | null;
   level: string | null;
@@ -93,6 +97,7 @@ function orderFields(input: OrderInput) {
   return {
     orderType: input.orderType || ORDER_TYPES[0],
     customerName,
+    customerId: input.customerId || null,
     kuah: input.kuah || null,
     rasa: input.rasa?.trim() || null,
     level: input.level?.trim().slice(0, 40) || null,
@@ -194,13 +199,17 @@ export async function listHeldOrders(): Promise<HeldOrder[]> {
   const sales = await db.sale.findMany({
     where: { outletId: session.outletId, status: "HELD" },
     orderBy: { createdAt: "asc" },
-    include: { items: { include: { product: { select: { sku: true, category: { select: { name: true } } } } } } },
+    include: {
+      items: { include: { product: { select: { sku: true, category: { select: { name: true } } } } } },
+      customer: { select: { id: true, name: true, phone: true, points: true } },
+    },
   });
   return sales.map((s) => ({
     id: s.id,
     number: s.number,
     orderType: s.orderType,
     customerName: s.customerName,
+    customer: s.customer,
     kuah: s.kuah,
     rasa: s.rasa,
     level: s.level,
@@ -256,6 +265,15 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
         } else {
           saved = await tx.sale.create({ data: { ...data, number: await nextNumber(tx, session.outletId, session.userId, attempt), outletId: session.outletId } });
         }
+        // Poin pelanggan terdaftar: setiap kelipatan Rp sesuai Pengaturan dapat 1 poin.
+        if (saved.customerId) {
+          const { pointEvery } = await tx.outlet.findUniqueOrThrow({ where: { id: session.outletId }, select: { pointEvery: true } });
+          const earned = pointsFor(subtotal, pointEvery);
+          if (earned > 0) {
+            await tx.customer.update({ where: { id: saved.customerId }, data: { points: { increment: earned } } });
+            saved = await tx.sale.update({ where: { id: saved.id }, data: { pointsEarned: earned } });
+          }
+        }
         for (const i of items.filter((x) => x.trackStock)) {
           await tx.product.update({ where: { id: i.productId }, data: { stock: { decrement: i.qty } } });
           await tx.stockMovement.create({ data: { productId: i.productId, type: "SALE", qty: -i.qty, reason: saved.number } });
@@ -265,7 +283,7 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
     );
 
     const outlet = await db.outlet.findUniqueOrThrow({ where: { id: session.outletId } });
-    const full = await db.sale.findUniqueOrThrow({ where: { id: sale.id }, include: { items: { include: { product: { select: { category: { select: { name: true, sortOrder: true, receiptSection: true } } } } } }, payments: true, user: { select: { name: true } } } });
+    const full = await db.sale.findUniqueOrThrow({ where: { id: sale.id }, include: { items: { include: { product: { select: { category: { select: { name: true, sortOrder: true, receiptSection: true } } } } } }, payments: true, user: { select: { name: true } }, customer: { select: { points: true } } } });
     return { ok: true, data: saleToReceipt(full, outlet) };
   } catch (e) {
     return fail(e);

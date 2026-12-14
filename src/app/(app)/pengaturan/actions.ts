@@ -21,6 +21,12 @@ function cleanText(v: FormDataEntryValue | null, maxLines = MAX_LINES, keepBlank
   return lines.length ? lines.slice(0, maxLines).join("\n") : null;
 }
 
+/** Rp belanja per 1 poin; kosong atau 0 = poin mati. */
+function pointEvery(v: FormDataEntryValue | null): number {
+  const n = Number(String(v ?? "").replace(/\D/g, ""));
+  return Number.isInteger(n) && n > 0 ? Math.min(n, 100_000_000) : 0;
+}
+
 export async function saveReceiptSettings(form: FormData) {
   const session = await requireOwner();
   const sectionIds = form.getAll("section").map(String);
@@ -34,6 +40,7 @@ export async function saveReceiptSettings(form: FormData) {
         receiptHeader: cleanText(form.get("receiptHeader")),
         receiptFooter: cleanText(form.get("receiptFooter")),
         receiptMessages: cleanText(form.get("receiptMessages"), 50, false),
+        pointEvery: pointEvery(form.get("pointEvery")),
         autoLockMinutes: LOCK_CHOICES.includes(Number(form.get("autoLockMinutes"))) ? Number(form.get("autoLockMinutes")) : 5,
       },
     }),

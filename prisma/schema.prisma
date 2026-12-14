@@ -46,6 +46,8 @@ model Outlet {
   receiptMessages String?
   /// Layar terkunci (minta PIN lagi) setelah sekian menit tidak dipakai; 0 = tidak pernah
   autoLockMinutes Int      @default(5)
+  /// Belanja Rp sekian = 1 poin untuk pelanggan terdaftar; 0 = poin tidak bertambah otomatis
+  pointEvery      Int      @default(0)
   createdAt       DateTime @default(now())
   users           User[]
   sales           Sale[]
@@ -145,6 +147,10 @@ model Sale {
   status       SaleStatus @default(HELD)
   orderType    String
   customerName String?
+  customerId   String?
+  customer     Customer?  @relation(fields: [customerId], references: [id])
+  /// Poin yang didapat pelanggan dari transaksi ini (dikurangi lagi bila transaksi dibatalkan)
+  pointsEarned Int        @default(0)
   kuah         String?
   rasa         String?
   level        String?
@@ -203,4 +209,23 @@ model ProductImage {
   mime      String
   data      Bytes
   updatedAt DateTime @updatedAt
+}
+
+/// Pelanggan terdaftar (dari impor majoo atau didaftarkan di kasir) beserta saldo poinnya
+model Customer {
+  id        String   @id @default(cuid())
+  /// Kode pelanggan, contoh SE250208J5PG dari majoo atau JP... untuk pelanggan baru
+  code      String   @unique
+  name      String
+  /// Nomor HP dalam format 08..., dipakai untuk mencari pelanggan
+  phone     String?  @unique
+  gender    String?
+  email     String?
+  address   String?
+  points    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sales     Sale[]
+
+  @@index([name])
 }

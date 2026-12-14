@@ -19,7 +19,9 @@ Aplikasi kasir berbasis web untuk **Seblak Jagoan**, dipakai di tablet Android (
 - **Penjualan**: daftar transaksi per tanggal, cari nomor/pelanggan, detail, cetak ulang struk, batalkan transaksi dengan alasan (khusus Owner, stok yang dipantau dikembalikan).
 - **Laporan** (khusus Owner): penjualan, transaksi, rata-rata, item terjual, laba kotor (dari produk yang punya harga modal), per metode bayar, per jenis order, per jam, produk terlaris, unduh CSV.
 
-Berikutnya (v2): pelanggan, poin, promo, kupon, deposit, absensi, pengaturan outlet.
+- **Pelanggan**: daftar pelanggan dan saldo poin, cari nama/nomor HP, tambah/ubah (poin hanya Owner), impor dari file ekspor Data Pelanggan majoo (.xlsx). Di kasir, pelanggan terdaftar bisa dipilih atau didaftarkan; poin bertambah sesuai Pengaturan (Rp sekian = 1 poin), tercetak di struk, dan ditarik lagi bila transaksi dibatalkan. Data pelanggan tidak disimpan di repo.
+
+Berikutnya (v2): tukar poin, promo, kupon, deposit, absensi, pengaturan outlet.
 
 ## Printer struk (RPP02 + RawBT)
 

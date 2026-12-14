@@ -12,6 +12,7 @@ const MENU: { href: string; label: string; ready: boolean; owner?: boolean }[] =
   { href: "/kasir", label: "Kasir", ready: true },
   { href: "/shift", label: "Buka/Tutup Kasir", ready: true },
   { href: "/penjualan", label: "Penjualan", ready: true },
+  { href: "/pelanggan", label: "Pelanggan", ready: true },
   { href: "/foto-produk", label: "Foto Produk", ready: true },
   { href: "/laporan", label: "Laporan", ready: true, owner: true },
   { href: "/produk", label: "Produk", ready: true, owner: true },
