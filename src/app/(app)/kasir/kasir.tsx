@@ -7,11 +7,12 @@ import { OPEN_HELD_EVENT } from "@/components/app-shell";
 import type { ReceiptData } from "@/lib/receipt";
 import type { PaymentEntry } from "@/lib/payment";
 import { checkout, claimHeldOrder, deleteHeldOrder, holdOrder, listHeldOrders, releaseHeldOrder, type HeldOrder } from "./actions";
+import { quickAddCustomer, searchCustomers, type CustomerHit } from "../pelanggan/actions";
 import { Pembayaran } from "./pembayaran";
 import { Struk } from "./struk";
 import { LEVEL_CUSTOM, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
 import { addToCart, cartCount, cartTotal, changeQty, needsRacikan, type Cart, type CartLine } from "@/lib/cart";
-import { rp } from "@/lib/money";
+import { num, rp } from "@/lib/money";
 import { initials } from "@/lib/text";
 import { useToast } from "@/components/toast";
 
@@ -52,6 +53,10 @@ export function Kasir({
   const [cart, setCart] = useState<Cart>([]);
   const [orderType, setOrderType] = useState(ORDER_TYPES[0]);
   const [customer, setCustomer] = useState("");
+  /** Pelanggan terdaftar yang dipilih (untuk poin); null = nama saja. */
+  const [member, setMember] = useState<CustomerHit | null>(null);
+  const [hits, setHits] = useState<CustomerHit[]>([]);
+  const [newPhone, setNewPhone] = useState<string | null>(null);
   const [kuah, setKuah] = useState(kuahOptions[0] ?? "");
   const [rasa, setRasa] = useState(rasaOptions[0] ?? "");
   const [level, setLevel] = useState(levelOptions.find((l) => l === "Level 1") ?? levelOptions[0] ?? "");
@@ -87,6 +92,37 @@ export function Kasir({
     }
   }, [params, openHeld, router, toast]);
 
+  // Cari pelanggan terdaftar saat mengetik nama/nomor HP di jendela Nama Pembeli.
+  useEffect(() => {
+    if (modal !== "pelanggan" || member || customer.trim().length < 2) return setHits([]);
+    let live = true;
+    const t = setTimeout(() => {
+      searchCustomers(customer)
+        .then((h) => live && setHits(h))
+        .catch(() => {});
+    }, 250);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [modal, customer, member]);
+
+  function pickMember(c: CustomerHit) {
+    setMember(c);
+    setCustomer(c.name);
+    setNewPhone(null);
+    setModal(null);
+  }
+
+  function registerMember() {
+    startBusy(async () => {
+      const res = await quickAddCustomer(customer, newPhone ?? "");
+      if (!res.ok) return toast(res.error);
+      toast(`${res.data.name} terdaftar sebagai pelanggan`);
+      pickMember(res.data);
+    });
+  }
+
   const hasFav = products.some((p) => p.favorite);
   const tabs = [ALL, ...(hasFav ? [FAV] : []), ...categories];
 
@@ -113,6 +149,8 @@ export function Kasir({
     if (sale) void releaseHeldOrder(sale.id).catch(() => {});
     setCart([]);
     setCustomer("");
+    setMember(null);
+    setNewPhone(null);
     setSale(null);
     setOrderType(ORDER_TYPES[0]);
   }
@@ -123,6 +161,7 @@ export function Kasir({
       lines: cart.map((l) => ({ productId: l.productId, qty: l.qty })),
       orderType,
       customerName: customer,
+      customerId: member?.id ?? null,
       kuah: racik ? kuah : null,
       rasa: racik ? rasa : null,
       level: racik ? levelValue : null,
@@ -133,6 +172,10 @@ export function Kasir({
   function blocker() {
     if (!shiftOpen) return "Kasir belum dibuka. Buka Kasir dulu sebelum transaksi.";
     if (racik && level === LEVEL_CUSTOM && !levelLain.trim()) return "Tulis level pedas untuk pilihan Lain-lain";
+    if (!customer.trim()) {
+      setModal("pelanggan");
+      return "Isi nama pembeli dulu";
+    }
     return null;
   }
 
@@ -169,6 +212,7 @@ export function Kasir({
     setCart(o.lines);
     setOrderType(o.orderType);
     setCustomer(o.customerName ?? "");
+    setMember(o.customer);
     if (o.kuah) setKuah(o.kuah);
     if (o.rasa) setRasa(o.rasa);
     if (o.level) {
@@ -285,7 +329,7 @@ export function Kasir({
       <aside className="cart" aria-label="Keranjang">
         <div className="crow">
           <button onClick={() => setModal("jenis")}>{orderType} ▾</button>
-          <button onClick={() => setModal("pelanggan")}>{customer || "+ Pelanggan"}</button>
+          <button onClick={() => setModal("pelanggan")}>{customer ? (member ? `${customer} · ${num(member.points)} poin` : customer) : "+ Nama Pembeli"}</button>
         </div>
         <div className="ono">
           <span>{sale ? sale.number : "Order baru"}</span>
@@ -387,7 +431,7 @@ export function Kasir({
               <button aria-label="Tutup" style={{ fontSize: 20 }} onClick={() => setModal(null)}>
                 ✕
               </button>
-              <h3>{modal === "jenis" ? "Jenis Order" : modal === "held" ? "Daftar Order" : "Nama Pelanggan"}</h3>
+              <h3>{modal === "jenis" ? "Jenis Order" : modal === "held" ? "Daftar Order" : "Nama Pembeli"}</h3>
             </div>
             <div className="sb">
               {modal === "jenis" &&
@@ -430,14 +474,57 @@ export function Kasir({
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
+                    if (newPhone !== null) return registerMember();
                     setModal(null);
                   }}
                 >
-                  <input className="field" autoFocus value={customer} onChange={(e) => setCustomer(e.target.value)} placeholder="Nama untuk dipanggil saat pesanan siap" />
-                  <button className="chip on" style={{ width: "100%" }}>
-                    Simpan nama
+                  <input
+                    className="field"
+                    autoFocus
+                    required
+                    maxLength={40}
+                    value={customer}
+                    onChange={(e) => {
+                      setCustomer(e.target.value);
+                      if (member && e.target.value !== member.name) setMember(null);
+                    }}
+                    placeholder="Nama pembeli (wajib) atau nomor HP pelanggan"
+                  />
+                  {member ? (
+                    <div className="lrow member">
+                      <span>
+                        <b>Pelanggan terdaftar</b>
+                        <small>
+                          {member.phone ?? "tanpa nomor HP"} · {num(member.points)} poin
+                        </small>
+                      </span>
+                      <button type="button" className="chip" onClick={() => setMember(null)}>
+                        Lepas
+                      </button>
+                    </div>
+                  ) : (
+                    hits.map((c) => (
+                      <button type="button" key={c.id} className="lrow member" onClick={() => pickMember(c)}>
+                        <span>
+                          <b>{c.name}</b>
+                          <small>{c.phone ?? "tanpa nomor HP"}</small>
+                        </span>
+                        <span className="pts">{num(c.points)} poin</span>
+                      </button>
+                    ))
+                  )}
+                  {!member && newPhone !== null && (
+                    <input className="field" inputMode="tel" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="Nomor HP pelanggan baru, contoh 0812..." autoFocus />
+                  )}
+                  <button className="chip on" style={{ width: "100%" }} disabled={busy}>
+                    {newPhone !== null && !member ? "Daftarkan & pilih" : "Simpan nama"}
                   </button>
-                  <div className="note">Data pelanggan & poin hadir di versi 2.</div>
+                  {!member && newPhone === null && (
+                    <button type="button" className="chip" style={{ width: "100%", marginTop: 8 }} onClick={() => setNewPhone("")}>
+                      + Daftarkan sebagai pelanggan (dapat poin)
+                    </button>
+                  )}
+                  <div className="note">Ketik nama atau nomor HP untuk mencari pelanggan terdaftar. Bila tidak dipilih, nama hanya untuk memanggil pembeli.</div>
                 </form>
               )}
             </div>

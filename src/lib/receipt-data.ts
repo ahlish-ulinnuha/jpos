@@ -16,6 +16,9 @@ type SaleForReceipt = {
   items: { name: string; qty: number; price: number; product?: { category: { name: string; sortOrder: number; receiptSection: boolean } } }[];
   payments: { method: string; amount: number }[];
   user: { name: string };
+  pointsEarned?: number;
+  /** Saldo poin pelanggan terdaftar saat ini, bila transaksi memakai pelanggan terdaftar. */
+  customer?: { points: number } | null;
 };
 
 export type OutletForReceipt = { brand: string; name: string; tagline: string | null; receiptHeader?: string | null; receiptFooter?: string | null; receiptMessages?: string | null };
@@ -62,5 +65,6 @@ export function saleToReceipt(sale: SaleForReceipt, outlet: OutletForReceipt): R
     total: sale.total,
     payments: sale.payments.map(({ method, amount }) => ({ method, amount })),
     change: Math.max(0, paid - sale.total),
+    points: sale.customer ? { earned: sale.pointsEarned ?? 0, balance: sale.customer.points } : null,
   };
 }

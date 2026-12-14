@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDateTime } from "@/lib/dates";
-import { kitchenText, rawbtUrl, receiptText } from "@/lib/receipt";
+import { kitchenText, receiptText } from "@/lib/receipt";
+import { PrintButtons } from "@/components/print-buttons";
 import { saleToReceipt } from "@/lib/receipt-data";
 import { Flash, type FlashParams } from "@/components/flash";
 import { voidSale } from "../actions";
@@ -14,7 +15,7 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
   const sp = await searchParams;
   const sale = await db.sale.findFirst({
     where: { id, outletId: session.outletId, status: { in: ["PAID", "VOID"] } },
-    include: { items: { include: { product: { select: { category: { select: { name: true, sortOrder: true, receiptSection: true } } } } } }, payments: true, user: { select: { name: true } }, outlet: true },
+    include: { items: { include: { product: { select: { category: { select: { name: true, sortOrder: true, receiptSection: true } } } } } }, payments: true, user: { select: { name: true } }, customer: { select: { points: true } }, outlet: true },
   });
   if (!sale) notFound();
   const receipt = saleToReceipt(sale, sale.outlet);
@@ -37,14 +38,7 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
         <div style={{ display: "grid", gap: 12, justifyItems: "center" }}>
           <div className="rcpt">{text}</div>
           {sale.status === "PAID" && (
-            <div className="btns">
-              <a className="btn primary" href={rawbtUrl(text)}>
-                Cetak Ulang Struk
-              </a>
-              <a className="btn ghost" href={rawbtUrl(kitchenText(receipt))}>
-                Cetak Dapur
-              </a>
-            </div>
+            <PrintButtons receipt={text} kitchen={kitchenText(receipt)} receiptLabel="Cetak Ulang Struk" />
           )}
         </div>
         {sale.status === "PAID" && session.role === "OWNER" && (

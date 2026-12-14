@@ -5,11 +5,11 @@ Aplikasi kasir berbasis web untuk **Seblak Jagoan**, dipakai di tablet Android (
 ## Fitur yang sudah ada
 
 - Login dengan PIN 6 angka per staf, pilih outlet.
-- Layar **Kasir**: kategori, grid produk, cari (minimal 3 huruf), scan barcode (scanner mengetik SKU lalu Enter), keranjang, Jenis Order (Dine In, Take Away, Grab Food, Shopee Food, GoFood, DO, Pickup), nama pelanggan, pilihan **Kuah**, **Rasa**, dan **Level pedas** (termasuk level tulis sendiri). Level 1–3 gratis; Level 4 ke atas otomatis menambah item **Level++** (Rp 1.000, Level 5 = 2x, dst; harga diubah di Produk). Transaksi hanya bisa dilakukan setelah **Buka Kasir**.
+- Layar **Kasir**: kategori, grid produk, cari (minimal 3 huruf), scan barcode (scanner mengetik SKU lalu Enter), keranjang, Jenis Order (Dine In, Take Away, Grab Food, Shopee Food, GoFood, DO, Pickup), nama pembeli (wajib diisi sebelum Simpan atau Bayar), pilihan **Kuah**, **Rasa**, dan **Level pedas** (termasuk level tulis sendiri). Level 1–3 gratis; Level 4 ke atas otomatis menambah item **Level++** (Rp 1.000, Level 5 = 2x, dst; harga diubah di Produk). Transaksi hanya bisa dilakukan setelah **Buka Kasir**.
 - **Simpan** order dan buka lagi dari **Daftar Order** (nomor invoice `SBJ<kode outlet><kode kasir><unix timestamp>`, contoh `SBJGGK11797079238`). Order tersimpan yang sedang dibuka di satu tablet dikunci 10 menit agar tidak diubah dari tablet lain.
 - **Multi kasir**: Owner mengelola akun kasir (nama, kode 2 huruf/angka seperti K1, PIN unik) di **Akun Kasir**. Semua kasir memakai satu shift (Buka Kasir sekali); tablet terkunci kembali ke layar PIN setelah tidak dipakai (default 5 menit, diatur di Pengaturan). Tutup Kasir menampilkan rekap per kasir.
 - **Pembayaran**: Tunai (uang pas & pecahan cepat, nominal lain, kembalian), Nontunai (EDC), Transfer, QRIS, Komplimen, split payment, catatan. Harga selalu dihitung ulang di server.
-- **Struk 58mm** (32 kolom, item ditulis `2x Nama Produk` dengan total di kanan) dicetak ke printer Bluetooth RPP02 lewat aplikasi **RawBT**. Kepala dan kaki struk, serta kategori yang dicetak di bagian sendiri (misal Minuman), diatur Owner di **Pengaturan**.
+- **Struk 58mm** (32 kolom, item ditulis `2x Nama Produk` dengan total di kanan) dicetak langsung ke printer Bluetooth RPP02 (Web Bluetooth), atau lewat aplikasi **RawBT** sebagai cadangan. Bisa cetak otomatis setelah bayar. Kepala dan kaki struk, serta kategori yang dicetak di bagian sendiri (misal Minuman), diatur Owner di **Pengaturan**.
 - Data awal dari aplikasi kasir lama: 12 kategori + 392 produk + pilihan kuah & level pedas (`prisma/data/`).
 
 - **Produk** & **Kategori** (khusus Owner): cari, tambah, ubah harga jual/modal, tampil di menu, favorit, dan **foto produk** (diperkecil otomatis di tablet, disimpan di database, tampil di layar Kasir). Kasir juga bisa mengatur foto lewat menu **Foto Produk** (hanya foto, tanpa akses harga).
@@ -19,13 +19,17 @@ Aplikasi kasir berbasis web untuk **Seblak Jagoan**, dipakai di tablet Android (
 - **Penjualan**: daftar transaksi per tanggal, cari nomor/pelanggan, detail, cetak ulang struk, batalkan transaksi dengan alasan (khusus Owner, stok yang dipantau dikembalikan).
 - **Laporan** (khusus Owner): penjualan, transaksi, rata-rata, item terjual, laba kotor (dari produk yang punya harga modal), per metode bayar, per jenis order, per jam, produk terlaris, unduh CSV.
 
-Berikutnya (v2): pelanggan, poin, promo, kupon, deposit, absensi, pengaturan outlet.
+- **Pelanggan**: daftar pelanggan dan saldo poin, cari nama/nomor HP, tambah/ubah (poin hanya Owner), impor dari file ekspor Data Pelanggan majoo (.xlsx). Di kasir, pelanggan terdaftar bisa dipilih atau didaftarkan; poin bertambah sesuai Pengaturan (Rp sekian = 1 poin), tercetak di struk, dan ditarik lagi bila transaksi dibatalkan. Data pelanggan tidak disimpan di repo.
 
-## Printer struk (RPP02 + RawBT)
+Berikutnya (v2): tukar poin, promo, kupon, deposit, absensi, pengaturan outlet.
 
-1. Pasang aplikasi **RawBT** dari Play Store di tablet.
-2. Sambungkan printer RPP02 lewat Bluetooth di pengaturan Android, lalu pilih printer itu di RawBT (kertas 58mm).
-3. Di JPOS, setelah bayar tekan **Cetak Struk**: Chrome membuka RawBT dan struk langsung tercetak.
+## Printer struk (RPP02)
+
+Pengaturan ada di menu **Printer** dan disimpan per tablet.
+
+- **Langsung (Bluetooth)**: di Chrome Android, nyalakan Bluetooth dan Lokasi, buka menu Printer, tekan **Hubungkan Printer** dan pilih RPP02, lalu **Tes Cetak**. Cara ini memakai Bluetooth Low Energy, jadi printer harus mendukung BLE. Bila Chrome lupa izinnya setelah dimuat ulang, tekan **Hubungkan Printer** di layar struk.
+- **Lewat RawBT** (cadangan untuk printer Bluetooth klasik): pasang RawBT dari Play Store, pilih printer di RawBT, lalu pilih mode RawBT di menu Printer.
+- **Cetak otomatis**: struk dan/atau cetakan dapur langsung tercetak setelah bayar, bisa dinyalakan/dimatikan di menu Printer.
 
 ## Pasang online (Vercel + Neon)
 

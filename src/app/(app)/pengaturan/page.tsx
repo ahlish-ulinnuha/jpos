@@ -79,6 +79,11 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
             <small>Dipakai di nomor invoice: SBJ + kode outlet + kode kasir, contoh SBJ{outlet.code}K11797079238. Kode kasir diatur di Akun Kasir.</small>
           </label>
           <label className="full">
+            Poin pelanggan: belanja Rp berapa = 1 poin
+            <input name="pointEvery" inputMode="numeric" pattern="[0-9.]*" defaultValue={outlet.pointEvery || ""} placeholder="Contoh 10000. Kosongkan bila poin tidak bertambah otomatis" />
+            <small>Berlaku untuk pelanggan terdaftar yang dipilih di kasir. Contoh 10000: belanja Rp 25.000 dapat 2 poin. Poin ditarik lagi bila transaksinya dibatalkan.</small>
+          </label>
+          <label className="full">
             Kunci layar otomatis
             <select name="autoLockMinutes" defaultValue={outlet.autoLockMinutes}>
               {[1, 2, 3, 5, 10, 15, 30].map((m) => (

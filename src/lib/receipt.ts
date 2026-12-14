@@ -22,6 +22,8 @@ export type ReceiptData = {
   total: number;
   payments: { method: string; amount: number }[];
   change: number;
+  /** Poin pelanggan terdaftar: didapat dari transaksi ini dan saldo sekarang. */
+  points?: { earned: number; balance: number } | null;
 };
 
 export const RECEIPT_WIDTH = 32; // karakter per baris untuk kertas 58mm
@@ -114,6 +116,7 @@ export function receiptText(r: ReceiptData): string {
   lines.push(dash, row("TOTAL", rp(r.total)));
   for (const p of r.payments) lines.push(row(p.method, rp(p.amount)));
   lines.push(row("KEMBALIAN", rp(r.change)));
+  if (r.points) lines.push(row(r.points.earned ? `POIN +${num(r.points.earned)}` : "POIN", `Total ${num(r.points.balance)}`));
   if (r.note) lines.push(dash, ...wrap(`Catatan: ${r.note}`));
   lines.push(dash, ...footer.flatMap((f) => (f.trim() ? wrap(f).map((w) => center(w)) : [""])));
   return lines.join("\n");
@@ -136,5 +139,9 @@ function toBase64(bytes: Uint8Array): string {
 
 /** Tautan intent Android yang membuka aplikasi RawBT dan langsung mencetak ke printer Bluetooth. */
 export function rawbtUrl(text: string): string {
-  return `intent:base64,${toBase64(escpos(text))}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
+  return rawbtBytesUrl(escpos(text));
+}
+
+export function rawbtBytesUrl(bytes: Uint8Array): string {
+  return `intent:base64,${toBase64(bytes)}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
 }
