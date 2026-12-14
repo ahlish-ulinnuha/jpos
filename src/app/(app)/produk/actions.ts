@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { parseProductForm } from "@/lib/forms";
-import { parsePhoto, photoUrl, type Photo } from "@/lib/photo";
+import { parsePhoto, type Photo } from "@/lib/photo";
+import { storeProductPhoto } from "@/lib/photo-store";
 
 function back(path: string, key: "ok" | "error", msg: string): never {
   redirect(`${path}?${key}=${encodeURIComponent(msg)}`);
@@ -27,17 +28,7 @@ export async function saveProduct(id: string | null, form: FormData) {
   const removePhoto = form.get("photoRemove") === "1";
   try {
     const saved = id ? await db.product.update({ where: { id }, data }) : await db.product.create({ data });
-    if (photo) {
-      const img = await db.productImage.upsert({
-        where: { productId: saved.id },
-        update: { mime: photo.mime, data: photo.data },
-        create: { productId: saved.id, mime: photo.mime, data: photo.data },
-      });
-      await db.product.update({ where: { id: saved.id }, data: { imageUrl: photoUrl(saved.id, img.updatedAt) } });
-    } else if (removePhoto) {
-      await db.productImage.deleteMany({ where: { productId: saved.id } });
-      await db.product.update({ where: { id: saved.id }, data: { imageUrl: null } });
-    }
+    await storeProductPhoto(saved.id, photo, removePhoto);
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") back(self, "error", `SKU "${data.sku}" sudah dipakai produk lain`);
     throw e;
