@@ -8,12 +8,13 @@ import { logout } from "@/app/login/actions";
 import { InstallApp } from "./install-app";
 import { ToastProvider } from "./toast";
 
-const MENU: { href: string; label: string; ready: boolean; owner?: boolean }[] = [
+const MENU: { href: string; label: string; ready: boolean; owner?: boolean; hide?: boolean }[] = [
   { href: "/kasir", label: "Kasir", ready: true },
   { href: "/shift", label: "Buka/Tutup Kasir", ready: true },
   { href: "/penjualan", label: "Penjualan", ready: true },
   { href: "/pelanggan", label: "Pelanggan", ready: true },
   { href: "/printer", label: "Printer", ready: true },
+  { href: "/tampil-produk", label: "Tampil Produk", ready: true, hide: true },
   { href: "/foto-produk", label: "Foto Produk", ready: true },
   { href: "/laporan", label: "Laporan", ready: true, owner: true },
   { href: "/produk", label: "Produk", ready: true, owner: true },
@@ -28,12 +29,15 @@ export function AppShell({
   user,
   outlet,
   lockMinutes,
+  canHideProducts = false,
   children,
 }: {
   user: { name: string; role: string };
   outlet: { name: string; brand: string };
   /** Kunci layar setelah sekian menit tidak disentuh; 0 = tidak pernah. */
   lockMinutes: number;
+  /** Boleh membuka Tampil Produk (Owner, atau Kasir bila diizinkan). */
+  canHideProducts?: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -84,7 +88,7 @@ export function AppShell({
                 {outlet.name} · {user.name} ({user.role === "OWNER" ? "Owner" : "Kasir"})
               </div>
             </div>
-            {MENU.filter((m) => !m.owner || user.role === "OWNER").map((m) =>
+            {MENU.filter((m) => (!m.owner || user.role === "OWNER") && (!m.hide || canHideProducts)).map((m) =>
               m.ready ? (
                 <Link key={m.href} href={m.href} className={path.startsWith(m.href) ? "on" : ""} onClick={() => setOpen(false)}>
                   {m.label}

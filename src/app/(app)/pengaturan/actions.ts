@@ -43,6 +43,7 @@ export async function saveReceiptSettings(form: FormData) {
         receiptFooter: cleanText(form.get("receiptFooter")),
         receiptMessages: cleanText(form.get("receiptMessages"), 50, false),
         pointEvery: pointEvery(form.get("pointEvery")),
+        kasirCanHideProducts: form.get("kasirCanHideProducts") === "on",
         autoLockMinutes: LOCK_CHOICES.includes(Number(form.get("autoLockMinutes"))) ? Number(form.get("autoLockMinutes")) : 5,
       },
     }),

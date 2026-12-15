@@ -10,7 +10,8 @@ export default async function KasirPage() {
   const [categories, products, options, shift, levelExtra] = await Promise.all([
     db.category.findMany({ where: { visible: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } }),
     db.product.findMany({
-      where: { visible: true, category: { visible: true } },
+      // Produk yang disembunyikan di outlet ini (misal habis) tidak tampil di Kasir.
+      where: { visible: true, category: { visible: true }, hiddenIn: { none: { outletId: session.outletId } } },
       orderBy: { name: "asc" },
       select: { id: true, name: true, sku: true, price: true, imageUrl: true, favorite: true, category: { select: { name: true } } },
     }),
