@@ -32,16 +32,6 @@ const SORTS = { az: "Abjad A–Z", za: "Abjad Z–A", laris: "Terlaris" } as con
 type SortKey = keyof typeof SORTS;
 const SORT_KEY = "jpos.kasir.sort";
 
-/** "12 Des 2026" dari tanggal ISO. */
-const tgl = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric" });
-
-/** Ringkasan riwayat belanja pelanggan terdaftar untuk daftar pencarian. */
-function visitInfo(c: CustomerHit): string {
-  if (c.visits === undefined) return "Pelanggan terdaftar";
-  if (!c.visits) return "Pelanggan lama (terdaftar), belum pernah belanja di JPOS";
-  return `Pelanggan lama · ${c.visits}x belanja${c.lastVisit ? ` · terakhir ${tgl(c.lastVisit)}` : ""}`;
-}
-
 const ALL = "Semua Kategori";
 const FAV = "Favorit";
 
@@ -578,7 +568,6 @@ export function Kasir({
                         <small>
                           {member.phone ?? "tanpa nomor HP"} · {num(member.points)} poin
                         </small>
-                        <small className="visit">{visitInfo(member)}</small>
                       </span>
                       <button type="button" className="chip" onClick={() => setMember(null)}>
                         Lepas
@@ -590,34 +579,16 @@ export function Kasir({
                         <span>
                           <b>{c.name}</b>
                           <small>{c.phone ?? "tanpa nomor HP"}</small>
-                          <small className="visit">{visitInfo(c)}</small>
                         </span>
                         <span className="pts">{num(c.points)} poin</span>
                       </button>
                     ))
                   )}
-                  {!member && byName !== undefined && !hits.length && (
-                    <div className={`cstatus ${byName ? "old" : "new"}`}>
-                      {byName ? (
-                        <>
-                          <b>Pelanggan lama (belum terdaftar)</b>
-                          <small>
-                            Nama ini sudah {byName.visits}x belanja{byName.lastVisit ? `, terakhir ${tgl(byName.lastVisit)}` : ""}. Daftarkan agar dapat poin.
-                          </small>
-                        </>
-                      ) : (
-                        <>
-                          <b>Pelanggan baru</b>
-                          <small>Belum ada di data pelanggan dan belum pernah belanja dengan nama ini.</small>
-                        </>
-                      )}
-                    </div>
-                  )}
-                  {!member && hits.length > 0 && byName && (
-                    <div className="cstatus old">
-                      <small>
-                        Ada juga {byName.visits}x belanja atas nama &quot;{customer.trim()}&quot; tanpa terdaftar.
-                      </small>
+                  {/* Hanya pelanggan baru yang diberi tanda: tidak ada di data pelanggan dan belum pernah belanja. */}
+                  {!member && byName === null && !hits.length && (
+                    <div className="cstatus new">
+                      <b>Pelanggan baru</b>
+                      <small>Belum ada di data pelanggan dan belum pernah belanja dengan nama ini.</small>
                     </div>
                   )}
                   {!member && newPhone !== null && (

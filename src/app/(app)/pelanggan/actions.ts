@@ -12,9 +12,6 @@ export type CustomerHit = {
   name: string;
   phone: string | null;
   points: number;
-  /** Jumlah transaksi lunas di JPOS dan tanggal terakhirnya (ISO), bila diketahui. */
-  visits?: number;
-  lastVisit?: string | null;
 };
 
 /** Riwayat belanja atas nama yang sama tapi tanpa pelanggan terdaftar. */
@@ -58,27 +55,15 @@ export async function searchCustomers(q: string): Promise<CustomerSearch> {
       take: 8,
       select: { id: true, name: true, phone: true, points: true },
     }),
-    // Pembeli yang hanya ditulis namanya (tidak terdaftar) tetap terlihat sebagai pelanggan lama.
+    // Nama yang pernah dipakai belanja (walau tidak terdaftar) tidak ditandai sebagai pelanggan baru.
     db.sale.aggregate({
       where: { status: "PAID", customerId: null, customerName: { equals: term, mode: "insensitive" } },
       _count: { _all: true },
       _max: { paidAt: true },
     }),
   ]);
-  const visits = found.length
-    ? await db.sale.groupBy({
-        by: ["customerId"],
-        where: { status: "PAID", customerId: { in: found.map((c) => c.id) } },
-        _count: { _all: true },
-        _max: { paidAt: true },
-      })
-    : [];
-  const byId = new Map(visits.map((v) => [v.customerId, v]));
   return {
-    hits: found.map((c) => {
-      const v = byId.get(c.id);
-      return { ...c, visits: v?._count._all ?? 0, lastVisit: v?._max.paidAt?.toISOString() ?? null };
-    }),
+    hits: found,
     byName: byName._count._all ? { visits: byName._count._all, lastVisit: byName._max.paidAt?.toISOString() ?? null } : null,
   };
 }
@@ -95,7 +80,7 @@ export async function quickAddCustomer(name: string, phoneInput: string): Promis
     if (existing) throw new Error(`Nomor ${phone} sudah terdaftar atas nama ${existing.name}. Cari namanya di daftar.`);
     const c = await createCustomer({ name: clean, phone });
     revalidatePath("/pelanggan");
-    return { ok: true, data: { id: c.id, name: c.name, phone: c.phone, points: c.points, visits: 0, lastVisit: null } };
+    return { ok: true, data: { id: c.id, name: c.name, phone: c.phone, points: c.points } };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Terjadi kesalahan" };
   }
