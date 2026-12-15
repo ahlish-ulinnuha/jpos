@@ -7,7 +7,7 @@ import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 /** Jenis racikan yang bisa diatur Owner dari halaman ini. */
-const EDITABLE: OptionType[] = [OptionType.KUAH, OptionType.RASA];
+const EDITABLE: OptionType[] = [OptionType.KUAH, OptionType.RASA, OptionType.LEVEL];
 
 function back(key: "ok" | "error", msg: string): never {
   redirect(`/racikan?${key}=${encodeURIComponent(msg)}`);
@@ -48,7 +48,7 @@ export async function updateOption(id: string, form: FormData) {
   back("ok", `"${name}" disimpan`);
 }
 
-/** Order lama menyimpan nama kuah/rasa sebagai teks, jadi menghapus pilihan tidak mengubah riwayat. */
+/** Order lama menyimpan nama kuah/rasa/level sebagai teks, jadi menghapus pilihan tidak mengubah riwayat. */
 export async function deleteOption(id: string) {
   await requireOwner();
   const o = await db.orderOption.delete({ where: { id, type: { in: EDITABLE } } });
