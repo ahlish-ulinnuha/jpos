@@ -127,8 +127,6 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .paid{padding:14px 14px 0;display:flex;flex-wrap:wrap;gap:8px}
 .qc{padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content}
 .qc .chip{font-family:var(--head);font-size:16px;text-align:left}
-.notebox{padding:0 14px 14px}
-.notebox textarea{width:100%;font:inherit;font-size:15px;border:0;border-radius:12px;padding:10px 12px;min-height:60px;resize:vertical;box-shadow:0 4px 12px rgba(60,20,20,.06)}
 .pay.done{background:var(--grn)}
 .done-wrap{flex:1;overflow:auto;padding:20px 16px;display:grid;gap:14px;justify-items:center;align-content:start;background:var(--blush)}
 .done-wrap h2{margin:0;font:700 24px var(--head);color:var(--grn)}
@@ -233,3 +231,17 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .add-outlet{margin:12px 0 0;max-width:820px}
 .add-outlet summary{cursor:pointer;font-weight:700;color:var(--red);padding:8px 0}
 .list tr.muted td b{color:var(--mute);text-decoration:line-through}
+
+/* Pilihan Racikan */
+.opts{padding:14px 16px;margin-bottom:14px}
+.opts h2{margin:0;font:700 18px var(--head);color:var(--red)}
+.opts .muted{color:var(--mute);font-size:13px;margin:2px 0 10px}
+.opts td input:not([type=checkbox]){font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%;min-width:120px}
+.opts td input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+.opts input.num,.opts td input.num{width:80px;min-width:0}
+.opts .inline.end{justify-content:flex-end;flex-wrap:nowrap}
+.opts .inline button.ghost{background:#f1eded;color:var(--ink)}
+.opts .add{margin-top:12px}
+.opts .add input[name=name]{flex:1;min-width:200px}
+.cnote{padding:8px 14px;border-top:1px solid var(--line)}
+.cnote textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;max-height:120px;resize:vertical;background:#fff;color:var(--ink)}

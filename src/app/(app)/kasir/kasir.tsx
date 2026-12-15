@@ -81,6 +81,7 @@ export function Kasir({
   const [rasa, setRasa] = useState(rasaOptions[0] ?? "");
   const [level, setLevel] = useState(levelOptions.find((l) => l === "Level 1") ?? levelOptions[0] ?? "");
   const [levelLain, setLevelLain] = useState("");
+  const [note, setNote] = useState("");
   const [modal, setModal] = useState<null | "jenis" | "pelanggan" | "held">(null);
   const [stage, setStage] = useState<"order" | "bayar" | "struk">("order");
   const [sale, setSale] = useState<{ id: string; number: string } | null>(null);
@@ -175,6 +176,7 @@ export function Kasir({
     setCustomer("");
     setMember(null);
     setNewPhone(null);
+    setNote("");
     setSale(null);
     setOrderType(ORDER_TYPES[0]);
   }
@@ -189,6 +191,7 @@ export function Kasir({
       kuah: racik ? kuah : null,
       rasa: racik ? rasa : null,
       level: racik ? levelValue : null,
+      note,
     };
   }
 
@@ -214,9 +217,9 @@ export function Kasir({
     });
   }
 
-  function bayar(payments: PaymentEntry[], note: string) {
+  function bayar(payments: PaymentEntry[]) {
     startBusy(async () => {
-      const res = await checkout({ ...orderInput(), note, payments });
+      const res = await checkout({ ...orderInput(), payments });
       if (!res.ok) return toast(res.error);
       setReceipt(res.data);
       setStage("struk");
@@ -237,6 +240,7 @@ export function Kasir({
     setOrderType(o.orderType);
     setCustomer(o.customerName ?? "");
     setMember(o.customer);
+    setNote(o.note ?? "");
     if (o.kuah) setKuah(o.kuah);
     if (o.rasa) setRasa(o.rasa);
     if (o.level) {
@@ -430,6 +434,11 @@ export function Kasir({
           )}
           {cart.length === 0 && <div className="empty">Silakan masukkan pesanan dari pelanggan</div>}
         </div>
+        {cart.length > 0 && (
+          <div className="cnote">
+            <textarea placeholder="Catatan untuk dapur (opsional), misal: tanpa sayur" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} aria-label="Catatan pesanan" rows={1} />
+          </div>
+        )}
         <div className="acts">
           <button style={{ color: "var(--red)" }} onClick={clear} disabled={!cart.length}>
             Hapus
