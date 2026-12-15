@@ -229,3 +229,4 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .outlet-login .btn{width:100%}
 .add-outlet{margin:12px 0 0;max-width:820px}
 .add-outlet summary{cursor:pointer;font-weight:700;color:var(--red);padding:8px 0}
+.list tr.muted td b{color:var(--mute);text-decoration:line-through}

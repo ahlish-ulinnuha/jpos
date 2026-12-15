@@ -83,6 +83,9 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
             <input name="pointEvery" inputMode="numeric" pattern="[0-9.]*" defaultValue={outlet.pointEvery || ""} placeholder="Contoh 10000. Kosongkan bila poin tidak bertambah otomatis" />
             <small>Berlaku untuk pelanggan terdaftar yang dipilih di kasir. Contoh 10000: belanja Rp 25.000 dapat 2 poin. Poin ditarik lagi bila transaksinya dibatalkan.</small>
           </label>
+          <label className="check full">
+            <input type="checkbox" name="kasirCanHideProducts" defaultChecked={outlet.kasirCanHideProducts} /> Kasir boleh menyembunyikan/menampilkan produk di layar Kasir (menu Tampil Produk)
+          </label>
           <label className="full">
             Kunci layar otomatis
             <select name="autoLockMinutes" defaultValue={outlet.autoLockMinutes}>

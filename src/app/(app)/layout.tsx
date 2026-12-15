@@ -12,6 +12,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       user={{ name: session.name, role: session.role }}
       outlet={{ name: outlet?.name ?? "", brand: outlet?.brand ?? "" }}
       lockMinutes={outlet?.autoLockMinutes ?? 5}
+      canHideProducts={session.role === "OWNER" || !!outlet?.kasirCanHideProducts}
     >
       {children}
     </AppShell>
