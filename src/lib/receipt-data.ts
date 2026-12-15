@@ -9,6 +9,7 @@ type SaleForReceipt = {
   kuah: string | null;
   rasa: string | null;
   level: string | null;
+  extraKencur?: boolean;
   note: string | null;
   total: number;
   createdAt: Date;
@@ -61,6 +62,7 @@ export function saleToReceipt(sale: SaleForReceipt, outlet: OutletForReceipt): R
     rasa: sale.rasa,
     level: sale.level,
     note: sale.note,
+    extras: sale.extraKencur ? ["Ekstra Kencur"] : [],
     lines: receiptLines(sale.items),
     total: sale.total,
     payments: sale.payments.map(({ method, amount }) => ({ method, amount })),

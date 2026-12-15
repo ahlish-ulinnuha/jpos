@@ -17,6 +17,8 @@ export type ReceiptData = {
   rasa?: string | null;
   level?: string | null;
   note?: string | null;
+  /** Tambahan racikan yang dicentang kasir, misal "Ekstra Kencur"; dicetak di catatan. */
+  extras?: string[];
   /** `section` diisi untuk kategori yang dicetak di bagian sendiri (misal Minuman). */
   lines: { name: string; qty: number; price: number; section?: string | null; note?: string | null }[];
   total: number;
@@ -27,6 +29,9 @@ export type ReceiptData = {
 };
 
 export const RECEIPT_WIDTH = 32; // karakter per baris untuk kertas 58mm
+
+/** Penanda di awal baris agar baris itu dicetak tebal (ESC E). Tidak dihitung sebagai kolom. */
+export const BOLD = "\u0002";
 
 export function row(left: string, right = "", width = RECEIPT_WIDTH): string {
   const l = left.slice(0, Math.max(0, width - right.length - 1));
@@ -72,7 +77,14 @@ function racikLines(r: ReceiptData): string[] {
   if (!parts.length) return [];
   const spaced = parts.join(" - ");
   const line = spaced.length <= RECEIPT_WIDTH ? spaced : parts.join("-");
-  return [...wrap(line), ""];
+  return wrap(line);
+}
+
+/** Racikan lalu catatan (tambahan + catatan order) tebal tepat di bawahnya, diakhiri baris kosong. */
+function topLines(r: ReceiptData): string[] {
+  const note = [...(r.extras ?? []), r.note?.trim()].filter(Boolean).join(", ");
+  const lines = [...racikLines(r), ...(note ? wrap(`Catatan: ${note}`).map((l) => BOLD + l) : [])];
+  return lines.length ? [...lines, ""] : [];
 }
 
 /** Item campur lebih dulu, lalu tiap bagian sendiri dengan judul rata kiri huruf besar. */
@@ -89,12 +101,11 @@ function eachSection(r: ReceiptData, out: string[], item: (l: ReceiptData["lines
 export function kitchenText(r: ReceiptData): string {
   const dash = "-".repeat(RECEIPT_WIDTH);
   const lines = [center("DAPUR"), dash, row(r.number, r.date), ...wrap(orderLabel(r)), dash];
-  lines.push(...racikLines(r));
+  lines.push(...topLines(r));
   eachSection(r, lines, (l) => {
     const [first, ...rest] = wrap(l.name, RECEIPT_WIDTH - 5);
     lines.push(`${`${l.qty}x`.padEnd(4)} ${first ?? ""}`, ...rest.map((x) => `     ${x}`), ...noteLines(l.note, 5));
   });
-  if (r.note) lines.push(dash, ...wrap(`Catatan: ${r.note}`));
   return lines.join("\n");
 }
 
@@ -110,7 +121,7 @@ export function receiptText(r: ReceiptData): string {
     row(orderLabel(r), r.cashier),
     dash,
   ];
-  lines.push(...racikLines(r));
+  lines.push(...topLines(r));
   eachSection(r, lines, (l) => {
     // "2x Nama Produk" dengan total harga di kanan; nama panjang lanjut di baris berikut.
     const total = num(l.qty * l.price);
@@ -125,16 +136,21 @@ export function receiptText(r: ReceiptData): string {
   for (const p of r.payments) lines.push(row(p.method, rp(p.amount)));
   lines.push(row("KEMBALIAN", rp(r.change)));
   if (r.points) lines.push(row(r.points.earned ? `POIN +${num(r.points.earned)}` : "POIN", `Total ${num(r.points.balance)}`));
-  if (r.note) lines.push(dash, ...wrap(`Catatan: ${r.note}`));
   lines.push(dash, ...footer.flatMap((f) => (f.trim() ? wrap(f).map((w) => center(w)) : [""])));
   return lines.join("\n");
 }
 
 /** Ubah teks struk menjadi perintah ESC/POS (init, teks, feed, potong). Karakter non-ASCII diganti "?". */
 export function escpos(text: string): Uint8Array {
-  const body = Array.from(text.replace(/\r/g, "") + "\n\n\n", (c) => {
-    const code = c.charCodeAt(0);
-    return code === 10 || (code >= 32 && code < 127) ? code : 63;
+  const ascii = (s: string) =>
+    Array.from(s, (c) => {
+      const code = c.charCodeAt(0);
+      return code >= 32 && code < 127 ? code : 63;
+    });
+  const body = (text.replace(/\r/g, "") + "\n\n\n").split("\n").flatMap((line, i) => {
+    const nl = i ? [10] : [];
+    // Baris bertanda BOLD: ESC E 1 ... ESC E 0.
+    return line.startsWith(BOLD) ? [...nl, 0x1b, 0x45, 1, ...ascii(line.slice(1)), 0x1b, 0x45, 0] : [...nl, ...ascii(line)];
   });
   return Uint8Array.from([0x1b, 0x40, ...body, 0x1d, 0x56, 0x42, 0x00]);
 }

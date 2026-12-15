@@ -21,6 +21,7 @@ export type OrderInput = {
   kuah?: string | null;
   rasa?: string | null;
   level?: string | null;
+  extraKencur?: boolean;
   note?: string;
 };
 
@@ -33,6 +34,7 @@ export type HeldOrder = {
   kuah: string | null;
   rasa: string | null;
   level: string | null;
+  extraKencur: boolean;
   note: string | null;
   total: number;
   createdAt: string;
@@ -102,6 +104,7 @@ function orderFields(input: OrderInput) {
     kuah: input.kuah || null,
     rasa: input.rasa?.trim() || null,
     level: input.level?.trim().slice(0, 40) || null,
+    extraKencur: !!input.extraKencur,
     note: input.note?.trim() || null,
   };
 }
@@ -214,6 +217,7 @@ export async function listHeldOrders(): Promise<HeldOrder[]> {
     kuah: s.kuah,
     rasa: s.rasa,
     level: s.level,
+    extraKencur: s.extraKencur,
     note: s.note,
     total: s.total,
     createdAt: s.createdAt.toISOString(),

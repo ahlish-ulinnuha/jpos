@@ -83,6 +83,7 @@ export function Kasir({
   const [rasa, setRasa] = useState(rasaOptions[0] ?? "");
   const [level, setLevel] = useState(levelOptions.find((l) => l === "Level 1") ?? levelOptions[0] ?? "");
   const [levelLain, setLevelLain] = useState("");
+  const [extraKencur, setExtraKencur] = useState(false);
   const [note, setNote] = useState("");
   /** Produk di keranjang yang catatannya sedang diketik. */
   const [noteFor, setNoteFor] = useState<string | null>(null);
@@ -189,6 +190,7 @@ export function Kasir({
     setMember(null);
     setNewPhone(null);
     setNote("");
+    setExtraKencur(false);
     setSale(null);
     setOrderType(ORDER_TYPES[0]);
   }
@@ -203,6 +205,7 @@ export function Kasir({
       kuah: racik ? kuah : null,
       rasa: racik ? rasa : null,
       level: racik ? levelValue : null,
+      extraKencur: racik && extraKencur,
       note,
     };
   }
@@ -253,6 +256,7 @@ export function Kasir({
     setCustomer(o.customerName ?? "");
     setMember(o.customer);
     setNote(o.note ?? "");
+    setExtraKencur(o.extraKencur);
     if (o.kuah) setKuah(o.kuah);
     if (o.rasa) setRasa(o.rasa);
     if (o.level) {
@@ -282,7 +286,7 @@ export function Kasir({
         cart={fullCart}
         total={total}
         busy={busy}
-        header={{ number: sale?.number ?? null, customer, orderType, kuah: racik ? kuah : null, rasa: racik ? rasa : null, level: racik ? levelValue : null }}
+        header={{ number: sale?.number ?? null, customer, orderType, kuah: racik ? kuah : null, rasa: racik ? rasa : null, level: racik ? levelValue : null, extraKencur: racik && extraKencur }}
         onBack={() => setStage("order")}
         onPay={bayar}
       />
@@ -407,6 +411,10 @@ export function Kasir({
                   <option key={k}>{k}</option>
                 ))}
               </select>
+            </label>
+            <label className="chk">
+              <input type="checkbox" checked={extraKencur} onChange={(e) => setExtraKencur(e.target.checked)} />
+              Ekstra Kencur
             </label>
             {level === LEVEL_CUSTOM && (
               <label>

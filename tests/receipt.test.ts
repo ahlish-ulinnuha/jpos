@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { orderNumber } from "@/lib/order-number";
-import { escpos, kitchenText, rawbtUrl, receiptText, RECEIPT_WIDTH } from "@/lib/receipt";
+import { BOLD, escpos, kitchenText, rawbtUrl, receiptText, RECEIPT_WIDTH } from "@/lib/receipt";
 import { pickBy, titleCase } from "@/lib/text";
 
 const r = {
@@ -23,6 +23,21 @@ const r = {
 };
 
 describe("receipt", () => {
+  it("prints extras and the order note in bold right under Rasa - Kuah - Level", () => {
+    const withNote = { ...r, rasa: "Original", extras: ["Ekstra Kencur"], note: "pedas dipisah" };
+    for (const text of [receiptText(withNote), kitchenText(withNote)]) {
+      const lines = text.split("\n");
+      for (const line of lines) expect(line.replace(BOLD, "").length).toBeLessThanOrEqual(RECEIPT_WIDTH);
+      const i = lines.findIndex((l) => l.includes("Original - Kuah Nyemek - Level 2"));
+      expect(lines[i + 1]).toBe(`${BOLD}Catatan: Ekstra Kencur, pedas`);
+      expect(lines[i + 2]).toBe(`${BOLD}dipisah`);
+      expect(lines[i + 3]).toBe("");
+      expect(lines.filter((l) => l.includes("Catatan"))).toHaveLength(1);
+    }
+    const bytes = Array.from(escpos(`a\n${BOLD}Catatan`));
+    expect(bytes.slice(2, 8)).toEqual([97, 10, 0x1b, 0x45, 1, 67]);
+    expect(bytes.includes(2)).toBe(false);
+  });
   it("prints a product note under its line on receipt and kitchen ticket", () => {
     const withNote = { ...r, lines: [{ name: "Bakso Jumbo", qty: 2, price: 5000, note: "tanpa saus, dipisah dari kuah ya kak" }, r.lines[1]] };
     for (const text of [receiptText(withNote), kitchenText(withNote)]) {

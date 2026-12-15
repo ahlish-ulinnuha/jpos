@@ -167,6 +167,8 @@ model Sale {
   kuah         String?
   rasa         String?
   level        String?
+  /** Centang Ekstra Kencur di kasir; tercetak di catatan struk dan tiket dapur. */
+  extraKencur  Boolean    @default(false)
   note         String?
   subtotal     Int
   discount     Int        @default(0)

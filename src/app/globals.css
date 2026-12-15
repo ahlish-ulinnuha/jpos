@@ -252,3 +252,5 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .cstatus b{display:block}
 .cstatus small{display:block;margin-top:2px;color:var(--mute)}
 .cstatus.new{background:#eef4fd;color:#1d4f91}
+.racik label.chk{display:flex;align-items:center;gap:8px;align-self:end;padding:8px 4px;font-size:14px;font-weight:700;color:var(--ink)}
+.racik label.chk input{width:20px;height:20px;accent-color:var(--red)}
