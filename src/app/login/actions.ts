@@ -3,6 +3,7 @@
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { markSignedOut } from "@/lib/auth";
 import { db } from "@/lib/db";
 import {
   DEVICE_COOKIE,
@@ -57,6 +58,7 @@ export async function loginOutlet(_: LoginState, form: FormData): Promise<LoginS
 
 /** Keluarkan tablet ini dari outlet (dan dari sesi kasir). */
 export async function leaveOutlet() {
+  await markSignedOut();
   const store = await cookies();
   store.delete(SESSION_COOKIE);
   store.delete(DEVICE_COOKIE);
@@ -64,6 +66,7 @@ export async function leaveOutlet() {
 }
 
 export async function logout() {
+  await markSignedOut();
   (await cookies()).delete(SESSION_COOKIE);
   redirect("/login");
 }

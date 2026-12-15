@@ -40,3 +40,19 @@ export function fmtLong(d: Date): string {
   const time = d.toLocaleTimeString("id-ID", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).replace(".", ":");
   return `${date}, ${time}`;
 }
+
+/** Lama waktu singkat: "45 menit", "5 jam 12 menit", "2 hari 3 jam". */
+export function fmtDuration(ms: number): string {
+  const min = Math.max(0, Math.floor(ms / 60_000));
+  const d = Math.floor(min / 1440);
+  const h = Math.floor((min % 1440) / 60);
+  const m = min % 60;
+  if (d) return `${d} hari${h ? ` ${h} jam` : ""}`;
+  if (h) return `${h} jam${m ? ` ${m} menit` : ""}`;
+  return `${m} menit`;
+}
+
+/** "baru saja" atau "12 menit lalu". */
+export function fmtAgo(ms: number): string {
+  return ms < 60_000 ? "baru saja" : `${fmtDuration(ms)} lalu`;
+}

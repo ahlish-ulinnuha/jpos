@@ -257,3 +257,13 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .search .refresh{width:44px;flex:none;display:grid;place-items:center;border-radius:12px;background:#fff;color:var(--red);box-shadow:0 4px 14px rgba(60,20,20,.06)}
 .search .refresh.spin{animation:spin 1s linear infinite;opacity:.6}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* Info Buka/Tutup Kasir */
+.shiftinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px}
+.shiftinfo .panel{padding:14px 16px;overflow:visible}
+.shiftinfo small{display:block;color:var(--mute);font-size:13px;margin-bottom:4px}
+.shiftinfo b{font:700 20px var(--head);color:var(--red)}
+.shiftinfo .panel > span{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.shiftinfo ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.shiftinfo li{display:flex;align-items:center;gap:8px}
+.shiftinfo li b{font:700 16px var(--head);color:var(--ink)}
+.shiftinfo li > span:last-child{margin-left:auto;color:var(--grn);font-size:13px;font-weight:600}
