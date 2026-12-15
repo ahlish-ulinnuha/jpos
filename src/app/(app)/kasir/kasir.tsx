@@ -7,7 +7,7 @@ import { OPEN_HELD_EVENT } from "@/components/app-shell";
 import type { ReceiptData } from "@/lib/receipt";
 import type { PaymentEntry } from "@/lib/payment";
 import { checkout, claimHeldOrder, deleteHeldOrder, holdOrder, listHeldOrders, releaseHeldOrder, type HeldOrder } from "./actions";
-import { quickAddCustomer, searchCustomers, type CustomerHit } from "../pelanggan/actions";
+import { quickAddCustomer, searchCustomers, type CustomerHit, type NameHistory } from "../pelanggan/actions";
 import { Pembayaran } from "./pembayaran";
 import { Struk } from "./struk";
 import { LEVEL_CUSTOM, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
@@ -31,6 +31,16 @@ export type KasirProduct = {
 const SORTS = { az: "Abjad A–Z", za: "Abjad Z–A", laris: "Terlaris" } as const;
 type SortKey = keyof typeof SORTS;
 const SORT_KEY = "jpos.kasir.sort";
+
+/** "12 Des 2026" dari tanggal ISO. */
+const tgl = (iso: string) => new Date(iso).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric" });
+
+/** Ringkasan riwayat belanja pelanggan terdaftar untuk daftar pencarian. */
+function visitInfo(c: CustomerHit): string {
+  if (c.visits === undefined) return "Pelanggan terdaftar";
+  if (!c.visits) return "Pelanggan lama (terdaftar), belum pernah belanja di JPOS";
+  return `Pelanggan lama · ${c.visits}x belanja${c.lastVisit ? ` · terakhir ${tgl(c.lastVisit)}` : ""}`;
+}
 
 const ALL = "Semua Kategori";
 const FAV = "Favorit";
@@ -76,6 +86,8 @@ export function Kasir({
   /** Pelanggan terdaftar yang dipilih (untuk poin); null = nama saja. */
   const [member, setMember] = useState<CustomerHit | null>(null);
   const [hits, setHits] = useState<CustomerHit[]>([]);
+  /** Riwayat atas nama yang sama tanpa pelanggan terdaftar; null = belum dicari. */
+  const [byName, setByName] = useState<NameHistory | null | undefined>(undefined);
   const [newPhone, setNewPhone] = useState<string | null>(null);
   const [kuah, setKuah] = useState(kuahOptions[0] ?? "");
   const [rasa, setRasa] = useState(rasaOptions[0] ?? "");
@@ -117,11 +129,19 @@ export function Kasir({
 
   // Cari pelanggan terdaftar saat mengetik nama/nomor HP di jendela Nama Pembeli.
   useEffect(() => {
-    if (modal !== "pelanggan" || member || customer.trim().length < 2) return setHits([]);
+    if (modal !== "pelanggan" || member || customer.trim().length < 2) {
+      setHits([]);
+      setByName(undefined);
+      return;
+    }
     let live = true;
     const t = setTimeout(() => {
       searchCustomers(customer)
-        .then((h) => live && setHits(h))
+        .then((r) => {
+          if (!live) return;
+          setHits(r.hits);
+          setByName(r.byName);
+        })
         .catch(() => {});
     }, 250);
     return () => {
@@ -558,6 +578,7 @@ export function Kasir({
                         <small>
                           {member.phone ?? "tanpa nomor HP"} · {num(member.points)} poin
                         </small>
+                        <small className="visit">{visitInfo(member)}</small>
                       </span>
                       <button type="button" className="chip" onClick={() => setMember(null)}>
                         Lepas
@@ -569,10 +590,35 @@ export function Kasir({
                         <span>
                           <b>{c.name}</b>
                           <small>{c.phone ?? "tanpa nomor HP"}</small>
+                          <small className="visit">{visitInfo(c)}</small>
                         </span>
                         <span className="pts">{num(c.points)} poin</span>
                       </button>
                     ))
+                  )}
+                  {!member && byName !== undefined && !hits.length && (
+                    <div className={`cstatus ${byName ? "old" : "new"}`}>
+                      {byName ? (
+                        <>
+                          <b>Pelanggan lama (belum terdaftar)</b>
+                          <small>
+                            Nama ini sudah {byName.visits}x belanja{byName.lastVisit ? `, terakhir ${tgl(byName.lastVisit)}` : ""}. Daftarkan agar dapat poin.
+                          </small>
+                        </>
+                      ) : (
+                        <>
+                          <b>Pelanggan baru</b>
+                          <small>Belum ada di data pelanggan dan belum pernah belanja dengan nama ini.</small>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {!member && hits.length > 0 && byName && (
+                    <div className="cstatus old">
+                      <small>
+                        Ada juga {byName.visits}x belanja atas nama &quot;{customer.trim()}&quot; tanpa terdaftar.
+                      </small>
+                    </div>
                   )}
                   {!member && newPhone !== null && (
                     <input className="field" inputMode="tel" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="Nomor HP pelanggan baru, contoh 0812..." autoFocus />
