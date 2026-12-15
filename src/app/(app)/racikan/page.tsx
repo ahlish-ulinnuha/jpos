@@ -2,6 +2,7 @@ import { OptionType } from "@prisma/client";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { Flash, type FlashParams } from "@/components/flash";
+import { LEVEL_CUSTOM, LEVEL_EXTRA_NAME, LEVEL_FREE_UP_TO } from "@/lib/racikan";
 import { addOption, deleteOption, updateOption } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,12 @@ export const dynamic = "force-dynamic";
 const SECTIONS: { type: OptionType; title: string; hint: string; example: string }[] = [
   { type: OptionType.KUAH, title: "Jenis Kuah", hint: "Pilihan kuah di keranjang Kasir untuk menu seblak.", example: "misal: K. Kental" },
   { type: OptionType.RASA, title: "Rasa", hint: "Pilihan rasa di keranjang Kasir untuk menu seblak.", example: "misal: Pedas Gurih" },
+  {
+    type: OptionType.LEVEL,
+    title: "Level Pedas",
+    hint: `Angka di nama menentukan biaya: Level 1 sampai ${LEVEL_FREE_UP_TO} gratis, tiap level di atasnya menambah 1x ${LEVEL_EXTRA_NAME}. Pilihan "${LEVEL_CUSTOM}" membuka kolom tulis level sendiri.`,
+    example: "misal: Level 15",
+  },
 ];
 
 export default async function RacikanPage({ searchParams }: { searchParams: FlashParams }) {
@@ -23,7 +30,7 @@ export default async function RacikanPage({ searchParams }: { searchParams: Flas
       <div className="phead">
         <div>
           <h1>Pilihan Racikan</h1>
-          <p>Atur jenis kuah dan rasa yang muncul di Kasir. Pilihan teratas jadi pilihan awal.</p>
+          <p>Atur jenis kuah, rasa, dan level pedas yang muncul di Kasir. Pilihan teratas jadi pilihan awal.</p>
         </div>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
