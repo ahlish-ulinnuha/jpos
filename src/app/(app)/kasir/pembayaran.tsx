@@ -18,12 +18,11 @@ export function Pembayaran({
   header: { number: string | null; customer: string; orderType: string; kuah: string | null; rasa: string | null; level: string | null };
   busy: boolean;
   onBack: () => void;
-  onPay: (payments: PaymentEntry[], note: string) => void;
+  onPay: (payments: PaymentEntry[]) => void;
 }) {
   const [method, setMethod] = useState<PaymentMethod>("Tunai");
   const [payments, setPayments] = useState<PaymentEntry[]>([]);
   const [custom, setCustom] = useState("");
-  const [note, setNote] = useState("");
   const { remaining, change } = summarize(total, payments);
   const error = validatePayments(total, payments);
 
@@ -101,9 +100,6 @@ export function Pembayaran({
               </div>
             )}
             {remaining > 0 && payments.length > 0 && <div className="note">Sisa tagihan bisa dibayar dengan metode lain (split payment).</div>}
-            <div className="notebox">
-              <textarea placeholder="Catatan (opsional), misal: tanpa sayur" value={note} onChange={(e) => setNote(e.target.value)} aria-label="Catatan" />
-            </div>
           </div>
         </div>
       </section>
@@ -124,12 +120,12 @@ export function Pembayaran({
           {cart.map((l) => (
             <div className="it" key={l.productId}>
               <span>{l.qty}</span>
-              <div>{l.name}</div>
+              <div className="nm">{l.name}</div>
               <div className="pr">{rp(l.price * l.qty)}</div>
             </div>
           ))}
         </div>
-        <button className={`pay ${error ? "" : "done"}`} disabled={!!error || busy} onClick={() => onPay(payments, note)}>
+        <button className={`pay ${error ? "" : "done"}`} disabled={!!error || busy} onClick={() => onPay(payments)}>
           <span>{busy ? "Memproses…" : "Proses Bayar"}</span>
           <span>›</span>
         </button>
