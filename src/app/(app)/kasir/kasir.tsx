@@ -94,6 +94,21 @@ export function Kasir({
   const [held, setHeld] = useState<HeldOrder[] | null>(null);
   const [busy, startBusy] = useTransition();
   const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
+  // Setelah muat ulang, samakan harga & nama di keranjang dengan data produk terbaru (server juga menghitung ulang saat bayar).
+  useEffect(() => {
+    const byId = new Map(products.map((p) => [p.id, p]));
+    setCart((c) => {
+      let changed = false;
+      const next = c.map((l) => {
+        const p = byId.get(l.productId);
+        if (!p || (p.price === l.price && p.name === l.name)) return l;
+        changed = true;
+        return { ...l, price: p.price, name: p.name };
+      });
+      return changed ? next : c;
+    });
+  }, [products]);
   const params = useSearchParams();
 
   const openHeld = useCallback(() => {
@@ -353,6 +368,16 @@ export function Kasir({
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            className={`refresh ${refreshing ? "spin" : ""}`}
+            disabled={refreshing}
+            onClick={() => startRefresh(() => router.refresh())}
+            aria-label="Muat ulang produk"
+            title="Muat ulang produk (harga, foto, produk baru dari Owner). Keranjang tidak hilang."
+          >
+            ⟳
+          </button>
         </div>
         <div className="grid">
           {list.map((p) => {
