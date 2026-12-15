@@ -376,7 +376,13 @@ export function Kasir({
             aria-label="Muat ulang produk"
             title="Muat ulang produk (harga, foto, produk baru dari Owner). Keranjang tidak hilang."
           >
-            ⟳
+            {/* Dua panah melingkar, gaya ikon "refresh" Font Awesome 4. */}
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 11a8 8 0 0 0-14.3-4.9" />
+              <path d="M4 3v4.5h4.5" />
+              <path d="M4 13a8 8 0 0 0 14.3 4.9" />
+              <path d="M20 21v-4.5h-4.5" />
+            </svg>
           </button>
         </div>
         <div className="grid">

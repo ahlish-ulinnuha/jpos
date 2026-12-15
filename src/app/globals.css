@@ -254,6 +254,6 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .cstatus.new{background:#eef4fd;color:#1d4f91}
 .racik label.chk{display:flex;align-items:center;gap:8px;align-self:end;padding:8px 4px;font-size:14px;font-weight:700;color:var(--ink)}
 .racik label.chk input{width:20px;height:20px;accent-color:var(--red)}
-.search .refresh{width:44px;flex:none;border-radius:12px;background:#fff;color:var(--red);font-size:22px;font-weight:700;box-shadow:0 4px 14px rgba(60,20,20,.06)}
+.search .refresh{width:44px;flex:none;display:grid;place-items:center;border-radius:12px;background:#fff;color:var(--red);box-shadow:0 4px 14px rgba(60,20,20,.06)}
 .search .refresh.spin{animation:spin 1s linear infinite;opacity:.6}
 @keyframes spin{to{transform:rotate(360deg)}}
