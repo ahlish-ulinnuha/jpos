@@ -120,7 +120,10 @@ export function Pembayaran({
           {cart.map((l) => (
             <div className="it" key={l.productId}>
               <span>{l.qty}</span>
-              <div className="nm">{l.name}</div>
+              <div className="nm">
+                {l.name}
+                {l.note?.trim() && <small className="lnote has">{l.note}</small>}
+              </div>
               <div className="pr">{rp(l.price * l.qty)}</div>
             </div>
           ))}

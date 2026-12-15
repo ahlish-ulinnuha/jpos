@@ -23,6 +23,16 @@ const r = {
 };
 
 describe("receipt", () => {
+  it("prints a product note under its line on receipt and kitchen ticket", () => {
+    const withNote = { ...r, lines: [{ name: "Bakso Jumbo", qty: 2, price: 5000, note: "tanpa saus, dipisah dari kuah ya kak" }, r.lines[1]] };
+    for (const text of [receiptText(withNote), kitchenText(withNote)]) {
+      const lines = text.split("\n");
+      for (const line of lines) expect(line.length).toBeLessThanOrEqual(RECEIPT_WIDTH);
+      const i = lines.findIndex((l) => l.includes("Bakso Jumbo"));
+      expect(lines[i + 1]).toMatch(/^\s+\* tanpa saus/);
+    }
+    expect(receiptText(r)).not.toContain("*");
+  });
   it("fits every line in 32 columns", () => {
     const text = receiptText(r);
     for (const line of text.split("\n")) expect(line.length).toBeLessThanOrEqual(RECEIPT_WIDTH);

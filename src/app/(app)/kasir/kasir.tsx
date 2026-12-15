@@ -11,7 +11,7 @@ import { quickAddCustomer, searchCustomers, type CustomerHit } from "../pelangga
 import { Pembayaran } from "./pembayaran";
 import { Struk } from "./struk";
 import { LEVEL_CUSTOM, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
-import { addToCart, cartCount, cartTotal, changeQty, needsRacikan, type Cart, type CartLine } from "@/lib/cart";
+import { addToCart, cartCount, cartTotal, changeQty, needsRacikan, setNote as setLineNote, type Cart, type CartLine } from "@/lib/cart";
 import { num, rp } from "@/lib/money";
 import { initials } from "@/lib/text";
 import { useToast } from "@/components/toast";
@@ -82,6 +82,8 @@ export function Kasir({
   const [level, setLevel] = useState(levelOptions.find((l) => l === "Level 1") ?? levelOptions[0] ?? "");
   const [levelLain, setLevelLain] = useState("");
   const [note, setNote] = useState("");
+  /** Produk di keranjang yang catatannya sedang diketik. */
+  const [noteFor, setNoteFor] = useState<string | null>(null);
   const [modal, setModal] = useState<null | "jenis" | "pelanggan" | "held">(null);
   const [stage, setStage] = useState<"order" | "bayar" | "struk">("order");
   const [sale, setSale] = useState<{ id: string; number: string } | null>(null);
@@ -184,7 +186,7 @@ export function Kasir({
   function orderInput() {
     return {
       saleId: sale?.id ?? null,
-      lines: cart.map((l) => ({ productId: l.productId, qty: l.qty })),
+      lines: cart.map((l) => ({ productId: l.productId, qty: l.qty, note: l.note ?? null })),
       orderType,
       customerName: customer,
       customerId: member?.id ?? null,
@@ -416,7 +418,26 @@ export function Kasir({
                   +
                 </button>
               </div>
-              <div className="nm">{l.name}</div>
+              <div className="nm">
+                {l.name}
+                {noteFor === l.productId ? (
+                  <input
+                    className="lnote-in"
+                    autoFocus
+                    value={l.note ?? ""}
+                    onChange={(e) => setCart((c) => setLineNote(c, l.productId, e.target.value))}
+                    onBlur={() => setNoteFor(null)}
+                    onKeyDown={(e) => e.key === "Enter" && setNoteFor(null)}
+                    placeholder="Catatan produk, misal: tanpa sayur"
+                    maxLength={100}
+                    aria-label={`Catatan ${l.name}`}
+                  />
+                ) : (
+                  <button type="button" className={`lnote ${l.note?.trim() ? "has" : ""}`} onClick={() => setNoteFor(l.productId)}>
+                    {l.note?.trim() || "+ catatan"}
+                  </button>
+                )}
+              </div>
               <div className="pr">{rp(l.price * l.qty)}</div>
             </div>
           ))}

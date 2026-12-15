@@ -18,7 +18,7 @@ export type ReceiptData = {
   level?: string | null;
   note?: string | null;
   /** `section` diisi untuk kategori yang dicetak di bagian sendiri (misal Minuman). */
-  lines: { name: string; qty: number; price: number; section?: string | null }[];
+  lines: { name: string; qty: number; price: number; section?: string | null; note?: string | null }[];
   total: number;
   payments: { method: string; amount: number }[];
   change: number;
@@ -49,6 +49,13 @@ export function wrap(s: string, width = RECEIPT_WIDTH): string[] {
   }
   if (line) out.push(line);
   return out;
+}
+
+/** Catatan produk di bawah namanya, menjorok sejajar nama: "   * tanpa sayur". */
+function noteLines(note: string | null | undefined, indent: number): string[] {
+  if (!note?.trim()) return [];
+  const pad = " ".repeat(indent);
+  return wrap(`* ${note.trim()}`, RECEIPT_WIDTH - indent).map((x) => pad + x);
 }
 
 /** "Nama pelanggan - Jenis order", atau jenis order saja bila tanpa nama. */
@@ -85,7 +92,7 @@ export function kitchenText(r: ReceiptData): string {
   lines.push(...racikLines(r));
   eachSection(r, lines, (l) => {
     const [first, ...rest] = wrap(l.name, RECEIPT_WIDTH - 5);
-    lines.push(`${`${l.qty}x`.padEnd(4)} ${first ?? ""}`, ...rest.map((x) => `     ${x}`));
+    lines.push(`${`${l.qty}x`.padEnd(4)} ${first ?? ""}`, ...rest.map((x) => `     ${x}`), ...noteLines(l.note, 5));
   });
   if (r.note) lines.push(dash, ...wrap(`Catatan: ${r.note}`));
   return lines.join("\n");
@@ -112,6 +119,7 @@ export function receiptText(r: ReceiptData): string {
     lines.push(row(qty + (first ?? ""), total));
     const indent = " ".repeat(qty.length);
     for (const part of rest) lines.push(...wrap(part, RECEIPT_WIDTH - qty.length).map((x) => indent + x));
+    lines.push(...noteLines(l.note, qty.length));
   });
   lines.push(dash, row("TOTAL", rp(r.total)));
   for (const p of r.payments) lines.push(row(p.method, rp(p.amount)));

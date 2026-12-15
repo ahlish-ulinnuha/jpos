@@ -194,6 +194,8 @@ model SaleItem {
   name      String
   price     Int
   qty       Int
+  /** Catatan khusus untuk produk ini, misal "tanpa sayur". */
+  note      String?
 }
 
 model Payment {
