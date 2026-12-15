@@ -15,7 +15,7 @@ export function Pembayaran({
 }: {
   cart: Cart;
   total: number;
-  header: { number: string | null; customer: string; orderType: string; kuah: string | null; rasa: string | null; level: string | null };
+  header: { number: string | null; customer: string; orderType: string; kuah: string | null; rasa: string | null; level: string | null; extraKencur?: boolean };
   busy: boolean;
   onBack: () => void;
   onPay: (payments: PaymentEntry[]) => void;
@@ -112,7 +112,7 @@ export function Pembayaran({
         </div>
         {(header.kuah || header.rasa || header.level) && (
           <div className="ono">
-            <span>{[header.kuah, header.rasa].filter(Boolean).join(" · ")}</span>
+            <span>{[header.kuah, header.rasa, header.extraKencur && "Ekstra Kencur"].filter(Boolean).join(" · ")}</span>
             <span>{header.level}</span>
           </div>
         )}
@@ -120,7 +120,10 @@ export function Pembayaran({
           {cart.map((l) => (
             <div className="it" key={l.productId}>
               <span>{l.qty}</span>
-              <div className="nm">{l.name}</div>
+              <div className="nm">
+                {l.name}
+                {l.note?.trim() && <small className="lnote has">{l.note}</small>}
+              </div>
               <div className="pr">{rp(l.price * l.qty)}</div>
             </div>
           ))}

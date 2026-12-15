@@ -1,6 +1,6 @@
-import { requireSession } from "@/lib/auth";
+import { ACTIVE_WINDOW_MS, requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { fmtDateTime } from "@/lib/dates";
+import { fmtAgo, fmtDateTime, fmtDuration } from "@/lib/dates";
 import { rp } from "@/lib/money";
 import Link from "next/link";
 import { byCashier, shiftCash } from "@/lib/report";
@@ -16,7 +16,15 @@ export default async function ShiftPage({ searchParams }: { searchParams: FlashP
     take: 10,
     include: { user: { select: { name: true } }, sales: { where: { status: "PAID" }, select: { total: true, payments: { select: { method: true, amount: true } }, user: { select: { name: true } } } } },
   });
+  const now = Date.now();
+  // Akun yang memakai aplikasi di outlet ini dalam 15 menit terakhir (Owner ikut terlihat bila sedang di sini).
+  const activeUsers = await db.user.findMany({
+    where: { active: true, lastSeenOutletId: session.outletId, lastSeenAt: { gte: new Date(now - ACTIVE_WINDOW_MS) } },
+    orderBy: { lastSeenAt: "desc" },
+    select: { id: true, name: true, role: true, lastSeenAt: true },
+  });
   const open = shifts.find((s) => !s.closedAt);
+  const last = open ?? shifts[0];
   const cur = open ? shiftCash(open.openingCash, open.sales) : null;
   const perCashier = open ? byCashier(open.sales) : [];
   return (
@@ -28,6 +36,38 @@ export default async function ShiftPage({ searchParams }: { searchParams: FlashP
         </div>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
+      <div className="shiftinfo">
+        <div className="panel">
+          <small>{open ? "Kasir sudah buka" : "Buka kasir terakhir"}</small>
+          {last ? (
+            <>
+              <b>{fmtDuration((last.closedAt?.getTime() ?? now) - last.openedAt.getTime())}</b>
+              <span>
+                {fmtDateTime(last.openedAt)}
+                {last.closedAt ? ` s/d ${fmtDateTime(last.closedAt)}` : " s/d sekarang"} · {last.user.name}
+              </span>
+            </>
+          ) : (
+            <b>Belum pernah</b>
+          )}
+        </div>
+        <div className="panel">
+          <small>Kasir aktif (15 menit terakhir)</small>
+          {activeUsers.length ? (
+            <ul>
+              {activeUsers.map((u) => (
+                <li key={u.id}>
+                  <b>{u.name}</b>
+                  {u.role === "OWNER" && <span className="tag off">Owner</span>}
+                  <span>{fmtAgo(now - u.lastSeenAt!.getTime())}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <b>Tidak ada</b>
+          )}
+        </div>
+      </div>
       {!open && (
         <form className="form" action={openShift}>
           <label>
@@ -110,6 +150,7 @@ export default async function ShiftPage({ searchParams }: { searchParams: FlashP
               <th>Dibuka</th>
               <th>Ditutup</th>
               <th>Oleh</th>
+              <th>Lama buka</th>
               <th className="r">Modal</th>
               <th className="r">Seharusnya</th>
               <th className="r">Dihitung</th>
@@ -126,6 +167,7 @@ export default async function ShiftPage({ searchParams }: { searchParams: FlashP
                   </td>
                   <td>{s.closedAt ? fmtDateTime(s.closedAt) : <span className="tag">Sedang buka</span>}</td>
                   <td>{s.user.name}</td>
+                  <td>{fmtDuration((s.closedAt?.getTime() ?? now) - s.openedAt.getTime())}</td>
                   <td className="r">{rp(s.openingCash)}</td>
                   <td className="r">{rp(c.expected)}</td>
                   <td className="r">{s.countedCash == null ? "-" : rp(s.countedCash)}</td>
@@ -137,7 +179,7 @@ export default async function ShiftPage({ searchParams }: { searchParams: FlashP
             })}
             {shifts.length === 0 && (
               <tr>
-                <td colSpan={7} className="empty">
+                <td colSpan={8} className="empty">
                   Belum ada riwayat
                 </td>
               </tr>

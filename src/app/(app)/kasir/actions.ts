@@ -13,7 +13,7 @@ import { LEVEL_EXTRA_SKU, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
 
 export type OrderInput = {
   saleId?: string | null;
-  lines: { productId: string; qty: number }[];
+  lines: { productId: string; qty: number; note?: string | null }[];
   orderType: string;
   customerName?: string;
   /** Pelanggan terdaftar yang dipilih di kasir, untuk mencatat poin. */
@@ -21,6 +21,7 @@ export type OrderInput = {
   kuah?: string | null;
   rasa?: string | null;
   level?: string | null;
+  extraKencur?: boolean;
   note?: string;
 };
 
@@ -33,12 +34,13 @@ export type HeldOrder = {
   kuah: string | null;
   rasa: string | null;
   level: string | null;
+  extraKencur: boolean;
   note: string | null;
   total: number;
   createdAt: string;
   /** Nama kasir yang sedang membuka order ini di tablet lain, bila ada. */
   lockedBy: string | null;
-  lines: { productId: string; name: string; price: number; qty: number; category: string }[];
+  lines: { productId: string; name: string; price: number; qty: number; category: string; note?: string | null }[];
 };
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -56,12 +58,12 @@ async function priceLines(lines: OrderInput["lines"], level: string | null) {
     const p = byId.get(l.productId);
     if (!p) throw new Error("Ada produk yang sudah tidak tersedia");
     if (p.sku === LEVEL_EXTRA_SKU) return [];
-    return [{ productId: p.id, name: p.name, price: p.price, qty: l.qty, trackStock: p.trackStock }];
+    return [{ productId: p.id, name: p.name, price: p.price, qty: l.qty, trackStock: p.trackStock, note: l.note?.trim().slice(0, 100) || null }];
   });
   const extra = levelExtraQty(level);
   if (extra > 0) {
     const p = await db.product.findUnique({ where: { sku: LEVEL_EXTRA_SKU } });
-    if (p) items.push({ productId: p.id, name: p.name, price: p.price, qty: extra, trackStock: false });
+    if (p) items.push({ productId: p.id, name: p.name, price: p.price, qty: extra, trackStock: false, note: null });
   }
   const subtotal = items.reduce((a, i) => a + i.price * i.qty, 0);
   return { items, subtotal };
@@ -102,6 +104,7 @@ function orderFields(input: OrderInput) {
     kuah: input.kuah || null,
     rasa: input.rasa?.trim() || null,
     level: input.level?.trim().slice(0, 40) || null,
+    extraKencur: !!input.extraKencur,
     note: input.note?.trim() || null,
   };
 }
@@ -164,7 +167,7 @@ export async function holdOrder(input: OrderInput): Promise<Result<{ id: string;
     const session = await requireSession();
     await requireOpenShift(db, session.outletId);
     const { items, subtotal } = await priceLines(input.lines, orderFields(input).level);
-    const itemRows = items.map(({ productId, name, price, qty }) => ({ productId, name, price, qty }));
+    const itemRows = items.map(({ productId, name, price, qty, note }) => ({ productId, name, price, qty, note }));
     const sale = await withRetry((attempt) =>
       db.$transaction(async (tx) => {
         if (input.saleId) {
@@ -214,12 +217,13 @@ export async function listHeldOrders(): Promise<HeldOrder[]> {
     kuah: s.kuah,
     rasa: s.rasa,
     level: s.level,
+    extraKencur: s.extraKencur,
     note: s.note,
     total: s.total,
     createdAt: s.createdAt.toISOString(),
     lockedBy: lockedByOther(s, session.userId),
     // Level++ dihitung otomatis dari level, jadi tidak dimuat ke keranjang.
-    lines: s.items.filter((i) => i.product.sku !== LEVEL_EXTRA_SKU).map((i) => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty, category: i.product.category.name })),
+    lines: s.items.filter((i) => i.product.sku !== LEVEL_EXTRA_SKU).map((i) => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty, category: i.product.category.name, note: i.note })),
   }));
 }
 
@@ -241,7 +245,7 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
     const { items, subtotal } = await priceLines(input.lines, orderFields(input).level);
     const err = validatePayments(subtotal, payments);
     if (err) throw new Error(err);
-    const itemRows = items.map(({ productId, name, price, qty }) => ({ productId, name, price, qty }));
+    const itemRows = items.map(({ productId, name, price, qty, note }) => ({ productId, name, price, qty, note }));
 
     const sale = await withRetry((attempt) =>
       db.$transaction(async (tx) => {

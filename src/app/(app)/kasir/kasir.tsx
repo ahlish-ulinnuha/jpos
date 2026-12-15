@@ -7,11 +7,11 @@ import { OPEN_HELD_EVENT } from "@/components/app-shell";
 import type { ReceiptData } from "@/lib/receipt";
 import type { PaymentEntry } from "@/lib/payment";
 import { checkout, claimHeldOrder, deleteHeldOrder, holdOrder, listHeldOrders, releaseHeldOrder, type HeldOrder } from "./actions";
-import { quickAddCustomer, searchCustomers, type CustomerHit } from "../pelanggan/actions";
+import { quickAddCustomer, searchCustomers, type CustomerHit, type NameHistory } from "../pelanggan/actions";
 import { Pembayaran } from "./pembayaran";
 import { Struk } from "./struk";
 import { LEVEL_CUSTOM, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
-import { addToCart, cartCount, cartTotal, changeQty, needsRacikan, type Cart, type CartLine } from "@/lib/cart";
+import { addToCart, cartCount, cartTotal, changeQty, needsRacikan, setNote as setLineNote, type Cart, type CartLine } from "@/lib/cart";
 import { num, rp } from "@/lib/money";
 import { initials } from "@/lib/text";
 import { useToast } from "@/components/toast";
@@ -76,12 +76,17 @@ export function Kasir({
   /** Pelanggan terdaftar yang dipilih (untuk poin); null = nama saja. */
   const [member, setMember] = useState<CustomerHit | null>(null);
   const [hits, setHits] = useState<CustomerHit[]>([]);
+  /** Riwayat atas nama yang sama tanpa pelanggan terdaftar; null = belum dicari. */
+  const [byName, setByName] = useState<NameHistory | null | undefined>(undefined);
   const [newPhone, setNewPhone] = useState<string | null>(null);
   const [kuah, setKuah] = useState(kuahOptions[0] ?? "");
   const [rasa, setRasa] = useState(rasaOptions[0] ?? "");
   const [level, setLevel] = useState(levelOptions.find((l) => l === "Level 1") ?? levelOptions[0] ?? "");
   const [levelLain, setLevelLain] = useState("");
+  const [extraKencur, setExtraKencur] = useState(false);
   const [note, setNote] = useState("");
+  /** Produk di keranjang yang catatannya sedang diketik. */
+  const [noteFor, setNoteFor] = useState<string | null>(null);
   const [modal, setModal] = useState<null | "jenis" | "pelanggan" | "held">(null);
   const [stage, setStage] = useState<"order" | "bayar" | "struk">("order");
   const [sale, setSale] = useState<{ id: string; number: string } | null>(null);
@@ -89,6 +94,21 @@ export function Kasir({
   const [held, setHeld] = useState<HeldOrder[] | null>(null);
   const [busy, startBusy] = useTransition();
   const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
+  // Setelah muat ulang, samakan harga & nama di keranjang dengan data produk terbaru (server juga menghitung ulang saat bayar).
+  useEffect(() => {
+    const byId = new Map(products.map((p) => [p.id, p]));
+    setCart((c) => {
+      let changed = false;
+      const next = c.map((l) => {
+        const p = byId.get(l.productId);
+        if (!p || (p.price === l.price && p.name === l.name)) return l;
+        changed = true;
+        return { ...l, price: p.price, name: p.name };
+      });
+      return changed ? next : c;
+    });
+  }, [products]);
   const params = useSearchParams();
 
   const openHeld = useCallback(() => {
@@ -115,11 +135,19 @@ export function Kasir({
 
   // Cari pelanggan terdaftar saat mengetik nama/nomor HP di jendela Nama Pembeli.
   useEffect(() => {
-    if (modal !== "pelanggan" || member || customer.trim().length < 2) return setHits([]);
+    if (modal !== "pelanggan" || member || customer.trim().length < 2) {
+      setHits([]);
+      setByName(undefined);
+      return;
+    }
     let live = true;
     const t = setTimeout(() => {
       searchCustomers(customer)
-        .then((h) => live && setHits(h))
+        .then((r) => {
+          if (!live) return;
+          setHits(r.hits);
+          setByName(r.byName);
+        })
         .catch(() => {});
     }, 250);
     return () => {
@@ -177,6 +205,7 @@ export function Kasir({
     setMember(null);
     setNewPhone(null);
     setNote("");
+    setExtraKencur(false);
     setSale(null);
     setOrderType(ORDER_TYPES[0]);
   }
@@ -184,13 +213,14 @@ export function Kasir({
   function orderInput() {
     return {
       saleId: sale?.id ?? null,
-      lines: cart.map((l) => ({ productId: l.productId, qty: l.qty })),
+      lines: cart.map((l) => ({ productId: l.productId, qty: l.qty, note: l.note ?? null })),
       orderType,
       customerName: customer,
       customerId: member?.id ?? null,
       kuah: racik ? kuah : null,
       rasa: racik ? rasa : null,
       level: racik ? levelValue : null,
+      extraKencur: racik && extraKencur,
       note,
     };
   }
@@ -241,6 +271,7 @@ export function Kasir({
     setCustomer(o.customerName ?? "");
     setMember(o.customer);
     setNote(o.note ?? "");
+    setExtraKencur(o.extraKencur);
     if (o.kuah) setKuah(o.kuah);
     if (o.rasa) setRasa(o.rasa);
     if (o.level) {
@@ -270,7 +301,7 @@ export function Kasir({
         cart={fullCart}
         total={total}
         busy={busy}
-        header={{ number: sale?.number ?? null, customer, orderType, kuah: racik ? kuah : null, rasa: racik ? rasa : null, level: racik ? levelValue : null }}
+        header={{ number: sale?.number ?? null, customer, orderType, kuah: racik ? kuah : null, rasa: racik ? rasa : null, level: racik ? levelValue : null, extraKencur: racik && extraKencur }}
         onBack={() => setStage("order")}
         onPay={bayar}
       />
@@ -337,6 +368,22 @@ export function Kasir({
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            className={`refresh ${refreshing ? "spin" : ""}`}
+            disabled={refreshing}
+            onClick={() => startRefresh(() => router.refresh())}
+            aria-label="Muat ulang produk"
+            title="Muat ulang produk (harga, foto, produk baru dari Owner). Keranjang tidak hilang."
+          >
+            {/* Dua panah melingkar, gaya ikon "refresh" Font Awesome 4. */}
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 11a8 8 0 0 0-14.3-4.9" />
+              <path d="M4 3v4.5h4.5" />
+              <path d="M4 13a8 8 0 0 0 14.3 4.9" />
+              <path d="M20 21v-4.5h-4.5" />
+            </svg>
+          </button>
         </div>
         <div className="grid">
           {list.map((p) => {
@@ -396,6 +443,10 @@ export function Kasir({
                 ))}
               </select>
             </label>
+            <label className="chk">
+              <input type="checkbox" checked={extraKencur} onChange={(e) => setExtraKencur(e.target.checked)} />
+              Ekstra Kencur
+            </label>
             {level === LEVEL_CUSTOM && (
               <label>
                 Level lain
@@ -416,7 +467,26 @@ export function Kasir({
                   +
                 </button>
               </div>
-              <div className="nm">{l.name}</div>
+              <div className="nm">
+                {l.name}
+                {noteFor === l.productId ? (
+                  <input
+                    className="lnote-in"
+                    autoFocus
+                    value={l.note ?? ""}
+                    onChange={(e) => setCart((c) => setLineNote(c, l.productId, e.target.value))}
+                    onBlur={() => setNoteFor(null)}
+                    onKeyDown={(e) => e.key === "Enter" && setNoteFor(null)}
+                    placeholder="Catatan produk, misal: tanpa sayur"
+                    maxLength={100}
+                    aria-label={`Catatan ${l.name}`}
+                  />
+                ) : (
+                  <button type="button" className={`lnote ${l.note?.trim() ? "has" : ""}`} onClick={() => setNoteFor(l.productId)}>
+                    {l.note?.trim() || "+ catatan"}
+                  </button>
+                )}
+              </div>
               <div className="pr">{rp(l.price * l.qty)}</div>
             </div>
           ))}
@@ -552,6 +622,13 @@ export function Kasir({
                         <span className="pts">{num(c.points)} poin</span>
                       </button>
                     ))
+                  )}
+                  {/* Hanya pelanggan baru yang diberi tanda: tidak ada di data pelanggan dan belum pernah belanja. */}
+                  {!member && byName === null && !hits.length && (
+                    <div className="cstatus new">
+                      <b>Pelanggan baru</b>
+                      <small>Belum ada di data pelanggan dan belum pernah belanja dengan nama ini.</small>
+                    </div>
                   )}
                   {!member && newPhone !== null && (
                     <input className="field" inputMode="tel" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} placeholder="Nomor HP pelanggan baru, contoh 0812..." autoFocus />

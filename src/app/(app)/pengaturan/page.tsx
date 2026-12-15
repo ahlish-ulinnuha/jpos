@@ -1,5 +1,6 @@
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { ReceiptView } from "@/components/receipt-view";
 import { kitchenText, receiptText } from "@/lib/receipt";
 import { orderNumber } from "@/lib/order-number";
 import { saleToReceipt } from "@/lib/receipt-data";
@@ -117,9 +118,9 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
         </form>
         <div>
           <h2 className="ptitle">Contoh struk</h2>
-          <div className="rcpt">{receiptText(sample)}</div>
+          <ReceiptView text={receiptText(sample)} />
           <h2 className="ptitle" style={{ marginTop: 18 }}>Contoh cetakan dapur</h2>
-          <div className="rcpt">{kitchenText(sample)}</div>
+          <ReceiptView text={kitchenText(sample)} />
         </div>
       </div>
     </div>

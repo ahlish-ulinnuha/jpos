@@ -75,6 +75,9 @@ model User {
   outletId  String
   outlet    Outlet   @relation(fields: [outletId], references: [id])
   createdAt DateTime @default(now())
+  /// Terakhir memakai aplikasi (diperbarui paling sering tiap menit) dan di outlet mana, untuk "Kasir aktif".
+  lastSeenAt       DateTime?
+  lastSeenOutletId String?
   sales     Sale[]
   shifts    Shift[]
 
@@ -167,6 +170,8 @@ model Sale {
   kuah         String?
   rasa         String?
   level        String?
+  /** Centang Ekstra Kencur di kasir; tercetak di catatan struk dan tiket dapur. */
+  extraKencur  Boolean    @default(false)
   note         String?
   subtotal     Int
   discount     Int        @default(0)
@@ -194,6 +199,8 @@ model SaleItem {
   name      String
   price     Int
   qty       Int
+  /** Catatan khusus untuk produk ini, misal "tanpa sayur". */
+  note      String?
 }
 
 model Payment {

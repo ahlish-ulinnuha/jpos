@@ -7,7 +7,17 @@ import { requireOwner, requireSession } from "@/lib/auth";
 import { newCustomerCode, normPhone, parseCustomerRows } from "@/lib/customer";
 import { db } from "@/lib/db";
 
-export type CustomerHit = { id: string; name: string; phone: string | null; points: number };
+export type CustomerHit = {
+  id: string;
+  name: string;
+  phone: string | null;
+  points: number;
+};
+
+/** Riwayat belanja atas nama yang sama tapi tanpa pelanggan terdaftar. */
+export type NameHistory = { visits: number; lastVisit: string | null };
+
+export type CustomerSearch = { hits: CustomerHit[]; byName: NameHistory | null };
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -30,20 +40,32 @@ async function createCustomer(data: Omit<Prisma.CustomerCreateInput, "code">) {
 }
 
 /** Cari pelanggan dari nama atau nomor HP, untuk dipilih di kasir. */
-export async function searchCustomers(q: string): Promise<CustomerHit[]> {
+export async function searchCustomers(q: string): Promise<CustomerSearch> {
   await requireSession();
   const term = q.trim().slice(0, 40);
-  if (term.length < 2) return [];
+  if (term.length < 2) return { hits: [], byName: null };
   const digits = term.replace(/\D/g, "");
   const phone = digits.length >= 3 ? (normPhone(digits) ?? digits.replace(/^62/, "0")) : null;
-  return db.customer.findMany({
-    where: {
-      OR: [{ name: { contains: term, mode: "insensitive" } }, ...(phone ? [{ phone: { contains: phone.length >= 8 ? phone : digits } }] : [])],
-    },
-    orderBy: [{ points: "desc" }, { name: "asc" }],
-    take: 8,
-    select: { id: true, name: true, phone: true, points: true },
-  });
+  const [found, byName] = await Promise.all([
+    db.customer.findMany({
+      where: {
+        OR: [{ name: { contains: term, mode: "insensitive" } }, ...(phone ? [{ phone: { contains: phone.length >= 8 ? phone : digits } }] : [])],
+      },
+      orderBy: [{ points: "desc" }, { name: "asc" }],
+      take: 8,
+      select: { id: true, name: true, phone: true, points: true },
+    }),
+    // Nama yang pernah dipakai belanja (walau tidak terdaftar) tidak ditandai sebagai pelanggan baru.
+    db.sale.aggregate({
+      where: { status: "PAID", customerId: null, customerName: { equals: term, mode: "insensitive" } },
+      _count: { _all: true },
+      _max: { paidAt: true },
+    }),
+  ]);
+  return {
+    hits: found,
+    byName: byName._count._all ? { visits: byName._count._all, lastVisit: byName._max.paidAt?.toISOString() ?? null } : null,
+  };
 }
 
 /** Daftarkan pelanggan baru langsung dari kasir (nama + nomor HP). */

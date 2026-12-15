@@ -4,6 +4,8 @@ export type CartLine = {
   price: number;
   qty: number;
   category: string;
+  /** Catatan opsional untuk produk ini, ikut tercetak di struk dan tiket dapur. */
+  note?: string | null;
 };
 
 export type Cart = CartLine[];
@@ -18,6 +20,10 @@ export function changeQty(cart: Cart, productId: string, delta: number): Cart {
   return cart
     .map((l) => (l.productId === productId ? { ...l, qty: l.qty + delta } : l))
     .filter((l) => l.qty > 0);
+}
+
+export function setNote(cart: Cart, productId: string, note: string): Cart {
+  return cart.map((l) => (l.productId === productId ? { ...l, note } : l));
 }
 
 export function cartCount(cart: Cart): number {

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDateTime } from "@/lib/dates";
+import { ReceiptView } from "@/components/receipt-view";
 import { kitchenText, receiptText } from "@/lib/receipt";
 import { PrintButtons } from "@/components/print-buttons";
 import { saleToReceipt } from "@/lib/receipt-data";
@@ -36,7 +37,7 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
       <Flash ok={sp.ok} error={sp.error} />
       <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
         <div style={{ display: "grid", gap: 12, justifyItems: "center" }}>
-          <div className="rcpt">{text}</div>
+          <ReceiptView text={text} />
           {sale.status === "PAID" && (
             <PrintButtons receipt={text} kitchen={kitchenText(receipt)} receiptLabel="Cetak Ulang Struk" />
           )}

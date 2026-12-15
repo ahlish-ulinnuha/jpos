@@ -9,11 +9,12 @@ type SaleForReceipt = {
   kuah: string | null;
   rasa: string | null;
   level: string | null;
+  extraKencur?: boolean;
   note: string | null;
   total: number;
   createdAt: Date;
   paidAt: Date | null;
-  items: { name: string; qty: number; price: number; product?: { category: { name: string; sortOrder: number; receiptSection: boolean } } }[];
+  items: { name: string; qty: number; price: number; note?: string | null; product?: { category: { name: string; sortOrder: number; receiptSection: boolean } } }[];
   payments: { method: string; amount: number }[];
   user: { name: string };
   pointsEarned?: number;
@@ -32,8 +33,8 @@ function receiptLines(items: SaleForReceipt["items"]): ReceiptData["lines"] {
     .filter((i) => i.product?.category.receiptSection)
     .sort((a, b) => a.product!.category.sortOrder - b.product!.category.sortOrder);
   return [
-    ...main.map(({ name, qty, price }) => ({ name: titleCase(name), qty, price })),
-    ...sectioned.map(({ name, qty, price, product }) => ({ name: titleCase(name), qty, price, section: product!.category.name })),
+    ...main.map(({ name, qty, price, note }) => ({ name: titleCase(name), qty, price, note })),
+    ...sectioned.map(({ name, qty, price, note, product }) => ({ name: titleCase(name), qty, price, note, section: product!.category.name })),
   ];
 }
 
@@ -61,6 +62,7 @@ export function saleToReceipt(sale: SaleForReceipt, outlet: OutletForReceipt): R
     rasa: sale.rasa,
     level: sale.level,
     note: sale.note,
+    extras: sale.extraKencur ? ["Ekstra Kencur"] : [],
     lines: receiptLines(sale.items),
     total: sale.total,
     payments: sale.payments.map(({ method, amount }) => ({ method, amount })),
