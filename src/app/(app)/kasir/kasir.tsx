@@ -24,7 +24,13 @@ export type KasirProduct = {
   imageUrl: string | null;
   favorite: boolean;
   category: string;
+  /** Jumlah terjual di outlet ini (30 hari terakhir). */
+  sold: number;
 };
+
+const SORTS = { az: "Abjad A–Z", za: "Abjad Z–A", laris: "Terlaris" } as const;
+type SortKey = keyof typeof SORTS;
+const SORT_KEY = "jpos.kasir.sort";
 
 const ALL = "Semua Kategori";
 const FAV = "Favorit";
@@ -50,6 +56,20 @@ export function Kasir({
   const toast = useToast();
   const [cat, setCat] = useState(ALL);
   const [q, setQ] = useState("");
+  const [sort, setSort] = useState<SortKey>("az");
+  // Pilihan urutan diingat per tablet.
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem(SORT_KEY);
+      if (v && v in SORTS) setSort(v as SortKey);
+    } catch {}
+  }, []);
+  function chooseSort(v: SortKey) {
+    setSort(v);
+    try {
+      localStorage.setItem(SORT_KEY, v);
+    } catch {}
+  }
   const [cart, setCart] = useState<Cart>([]);
   const [orderType, setOrderType] = useState(ORDER_TYPES[0]);
   const [customer, setCustomer] = useState("");
@@ -128,12 +148,16 @@ export function Kasir({
 
   const list = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return products.filter(
+    const hits = products.filter(
       (p) =>
         (cat === ALL || (cat === FAV ? p.favorite : p.category === cat)) &&
         (term.length < 3 || p.name.toLowerCase().includes(term) || p.sku.toLowerCase().includes(term)),
     );
-  }, [products, cat, q]);
+    const byName = (a: KasirProduct, b: KasirProduct) => a.name.localeCompare(b.name, "id", { sensitivity: "base", numeric: true });
+    if (sort === "za") return hits.sort((a, b) => byName(b, a));
+    if (sort === "laris") return hits.sort((a, b) => b.sold - a.sold || byName(a, b));
+    return hits.sort(byName);
+  }, [products, cat, q, sort]);
 
   const count = cartCount(cart);
   const racik = needsRacikan(cart) && (kuahOptions.length > 0 || rasaOptions.length > 0 || levelOptions.length > 0);
@@ -302,6 +326,13 @@ export function Kasir({
               }
             }}
           />
+          <select className="sort" value={sort} onChange={(e) => chooseSort(e.target.value as SortKey)} aria-label="Urutkan produk">
+            {(Object.keys(SORTS) as SortKey[]).map((k) => (
+              <option key={k} value={k}>
+                {SORTS[k]}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="grid">
           {list.map((p) => {
@@ -381,7 +412,7 @@ export function Kasir({
                   +
                 </button>
               </div>
-              <div>{l.name}</div>
+              <div className="nm">{l.name}</div>
               <div className="pr">{rp(l.price * l.qty)}</div>
             </div>
           ))}
@@ -390,7 +421,7 @@ export function Kasir({
               <div className="qty">
                 <span>{extraLine.qty}</span>
               </div>
-              <div>
+              <div className="nm">
                 {extraLine.name}
                 <small>otomatis untuk {levelValue}</small>
               </div>
