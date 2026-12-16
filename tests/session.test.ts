@@ -10,6 +10,12 @@ describe("session", () => {
     const token = await signSession({ userId: "u1", outletId: "o1", name: "Kasir 1", role: "KASIR" });
     expect(await verifySession(token)).toEqual({ userId: "u1", outletId: "o1", name: "Kasir 1", role: "KASIR" });
   });
+  it("keeps the email-login flag only for owners", async () => {
+    const owner = await signSession({ userId: "u1", outletId: "o1", name: "Owner", role: "OWNER", via: "email" });
+    expect((await verifySession(owner))?.via).toBe("email");
+    const kasir = await signSession({ userId: "u2", outletId: "o1", name: "K", role: "KASIR", via: "email" });
+    expect((await verifySession(kasir))?.via).toBeUndefined();
+  });
   it("rejects tampered or missing tokens", async () => {
     const token = await signSession({ userId: "u1", outletId: "o1", name: "Kasir 1", role: "KASIR" });
     expect(await verifySession(token.slice(0, -2) + "xx")).toBeNull();

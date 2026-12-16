@@ -8,6 +8,8 @@ export type Session = {
   outletId: string;
   name: string;
   role: "OWNER" | "KASIR";
+  /** "email": Owner masuk dengan email + kata sandi, jadi tidak terikat login outlet tablet. */
+  via?: "email";
 };
 
 function key(): Uint8Array {
@@ -30,9 +32,9 @@ export async function verifySession(token: string | undefined): Promise<Session 
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key());
-    const { userId, outletId, name, role } = payload as Partial<Session>;
+    const { userId, outletId, name, role, via } = payload as Partial<Session>;
     if (!userId || !outletId || !name || (role !== "OWNER" && role !== "KASIR")) return null;
-    return { userId, outletId, name, role };
+    return { userId, outletId, name, role, ...(via === "email" && role === "OWNER" ? { via } : {}) };
   } catch {
     return null;
   }

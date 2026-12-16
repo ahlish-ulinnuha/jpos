@@ -54,14 +54,24 @@ describe("akun kasir", () => {
     return d;
   };
   it("requires a name, 2-digit code and a 6-digit PIN for new accounts", () => {
-    expect(parseUserForm(f({ name: "Rina", code: "k2", pin: "482915" }), true)).toEqual({ ok: true, data: { name: "Rina", code: "K2", role: "KASIR", active: true, pin: "482915" } });
+    expect(parseUserForm(f({ name: "Rina", code: "k2", pin: "482915" }), true)).toEqual({ ok: true, data: { name: "Rina", code: "K2", role: "KASIR", active: true, pin: "482915", email: null, password: null } });
     expect(parseUserForm(f({ name: "Rina", code: "K", pin: "482915" }), true).ok).toBe(false);
     expect(parseUserForm(f({ name: "Rina", code: "02" }), true).ok).toBe(false);
     expect(parseUserForm(f({ name: "Rina", code: "02", pin: "12345" }), true).ok).toBe(false);
   });
   it("keeps the old PIN when editing with an empty PIN", () => {
     const r = parseUserForm(f({ name: "Rina", code: "02", role: "OWNER", active: "on" }), false);
-    expect(r).toEqual({ ok: true, data: { name: "Rina", code: "02", role: "OWNER", active: true, pin: null } });
+    expect(r).toEqual({ ok: true, data: { name: "Rina", code: "02", role: "OWNER", active: true, pin: null, email: null, password: null } });
     expect(WEAK_PINS.has("000000")).toBe(true);
+  });
+  it("accepts an owner email + password, and ignores them for kasir", () => {
+    const owner = parseUserForm(f({ name: "Nuha", code: "OW", role: "OWNER", active: "on", email: " Owner@Contoh.ID ", password: "rahasia123" }), false);
+    expect(owner.ok && owner.data.email).toBe("owner@contoh.id");
+    expect(owner.ok && owner.data.password).toBe("rahasia123");
+    const kasir = parseUserForm(f({ name: "Rina", code: "K2", role: "KASIR", active: "on", email: "a@b.id", password: "rahasia123" }), false);
+    expect(kasir.ok && kasir.data.email).toBe(null);
+    expect(parseUserForm(f({ name: "N", code: "OW", role: "OWNER", email: "bukan-email" }), false).ok).toBe(false);
+    expect(parseUserForm(f({ name: "N", code: "OW", role: "OWNER", email: "a@b.id", password: "pendek" }), false).ok).toBe(false);
+    expect(parseUserForm(f({ name: "N", code: "OW", role: "OWNER", password: "rahasia123" }), false).ok).toBe(false);
   });
 });

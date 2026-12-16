@@ -42,6 +42,25 @@ export async function loginWithPin(outletId: string, pin: string): Promise<Login
   return { error: "PIN salah, coba lagi" };
 }
 
+/** Login Owner dengan email + kata sandi (halaman /login/owner). Bisa dari perangkat mana saja. */
+export async function loginOwnerEmail(_: LoginState, form: FormData): Promise<LoginState> {
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const password = String(form.get("password") ?? "");
+  if (!email || !password) return { error: "Isi email dan kata sandi" };
+  const user = await db.user.findUnique({ where: { email }, include: { outlet: { select: { id: true } } } });
+  if (!user?.passwordHash || !user.active || user.role !== "OWNER" || !(await bcrypt.compare(password, user.passwordHash))) {
+    await slow();
+    return { error: "Email atau kata sandi salah" };
+  }
+  // Buka outlet tablet ini bila tablet sudah masuk outlet, selain itu outlet akun Owner.
+  const store = await cookies();
+  const device = await verifyDevice(store.get(DEVICE_COOKIE)?.value);
+  const here = device ? await db.outlet.findUnique({ where: { id: device.outletId }, select: { id: true } }) : null;
+  const outletId = here?.id ?? user.outlet.id;
+  store.set(SESSION_COOKIE, await signSession({ userId: user.id, outletId, name: user.name, role: "OWNER", via: "email" }), sessionCookieOptions);
+  redirect("/kasir");
+}
+
 /** Login outlet: tablet masuk dengan username + password outlet, lalu kasir masuk dengan PIN. */
 export async function loginOutlet(_: LoginState, form: FormData): Promise<LoginState> {
   const username = String(form.get("username") ?? "").trim().toLowerCase();

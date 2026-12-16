@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { Flash, type FlashParams } from "@/components/flash";
+import { MIN_PASSWORD } from "@/lib/user-form";
 import { saveUser } from "../actions";
 
 export default async function AkunEditPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: FlashParams }) {
@@ -40,6 +41,20 @@ export default async function AkunEditPage({ params, searchParams }: { params: P
             <option value="OWNER">Owner (semua outlet, bisa buka Laporan, Produk, Pengaturan)</option>
           </select>
         </label>
+        <fieldset className="full owner-only">
+          <legend className="ptitle">Login Owner dengan email (opsional)</legend>
+          <label>
+            Email
+            <input name="email" type="email" defaultValue={u?.email ?? ""} placeholder="nama@email.com" maxLength={120} autoComplete="off" />
+          </label>
+          <label>
+            {u?.passwordHash ? "Kata sandi baru (kosongkan bila tidak diganti)" : `Kata sandi (minimal ${MIN_PASSWORD} karakter)`}
+            <input name="password" type="password" minLength={MIN_PASSWORD} maxLength={72} autoComplete="new-password" />
+          </label>
+          <div className="note full" style={{ textAlign: "left" }}>
+            Hanya untuk peran Owner. Owner bisa masuk di halaman <b>/login/owner</b> dari HP atau laptop, tanpa login outlet. Kosongkan email untuk mematikan login email.
+          </div>
+        </fieldset>
         {u && (
           <label className="check full">
             <input type="checkbox" name="active" defaultChecked={u.active} /> Aktif (bisa login)

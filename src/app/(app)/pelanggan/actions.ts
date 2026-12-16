@@ -14,10 +14,8 @@ export type CustomerHit = {
   points: number;
 };
 
-/** Riwayat belanja atas nama yang sama tapi tanpa pelanggan terdaftar. */
-export type NameHistory = { visits: number; lastVisit: string | null };
-
-export type CustomerSearch = { hits: CustomerHit[]; byName: NameHistory | null };
+/** registered: ada pelanggan terdaftar dengan nama atau nomor HP persis seperti yang diketik. */
+export type CustomerSearch = { hits: CustomerHit[]; registered: boolean };
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -43,29 +41,23 @@ async function createCustomer(data: Omit<Prisma.CustomerCreateInput, "code">) {
 export async function searchCustomers(q: string): Promise<CustomerSearch> {
   await requireSession();
   const term = q.trim().slice(0, 40);
-  if (term.length < 2) return { hits: [], byName: null };
+  if (term.length < 2) return { hits: [], registered: false };
   const digits = term.replace(/\D/g, "");
   const phone = digits.length >= 3 ? (normPhone(digits) ?? digits.replace(/^62/, "0")) : null;
-  const [found, byName] = await Promise.all([
-    db.customer.findMany({
+  const found = await db.customer.findMany({
       where: {
         OR: [{ name: { contains: term, mode: "insensitive" } }, ...(phone ? [{ phone: { contains: phone.length >= 8 ? phone : digits } }] : [])],
       },
       orderBy: [{ points: "desc" }, { name: "asc" }],
       take: 8,
       select: { id: true, name: true, phone: true, points: true },
-    }),
-    // Nama yang pernah dipakai belanja (walau tidak terdaftar) tidak ditandai sebagai pelanggan baru.
-    db.sale.aggregate({
-      where: { status: "PAID", customerId: null, customerName: { equals: term, mode: "insensitive" } },
-      _count: { _all: true },
-      _max: { paidAt: true },
-    }),
-  ]);
-  return {
-    hits: found,
-    byName: byName._count._all ? { visits: byName._count._all, lastVisit: byName._max.paidAt?.toISOString() ?? null } : null,
-  };
+  });
+  // Pembeli yang tidak terdaftar selalu dianggap pelanggan baru (data non member tidak disimpan).
+  const lower = term.toLowerCase();
+  const registered =
+    found.some((c) => c.name.trim().toLowerCase() === lower) ||
+    (!!phone && phone.length >= 8 ? !!(await db.customer.findFirst({ where: { phone }, select: { id: true } })) : false);
+  return { hits: found, registered };
 }
 
 /** Daftarkan pelanggan baru langsung dari kasir (nama + nomor HP). */
