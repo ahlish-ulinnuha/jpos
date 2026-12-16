@@ -80,7 +80,7 @@ export function LoginForm({
         </a>
       )}
       <a className="note" href="/auth/login">
-        Masuk sebagai Owner dengan email
+        Login as Administrator
       </a>
       {outlets.length === 0 && <div className="note">Belum ada outlet. Jalankan seed database terlebih dulu.</div>}
     </div>

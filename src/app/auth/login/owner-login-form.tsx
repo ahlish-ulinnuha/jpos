@@ -11,7 +11,7 @@ export function OwnerLoginForm() {
   const [forgot, setForgot] = useState(false);
   return (
     <form className="pcard outlet-login owner-login" action={action}>
-      <div className="eb">LOGIN OWNER</div>
+      <div className="eb">LOGIN ADMINISTRATOR</div>
       <h2>Masuk</h2>
       <label className="lbl" htmlFor="email">
         Email
