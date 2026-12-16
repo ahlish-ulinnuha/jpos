@@ -11,6 +11,9 @@ type SaleForReceipt = {
   level: string | null;
   extraKencur?: boolean;
   note: string | null;
+  subtotal?: number;
+  discount?: number;
+  promoName?: string | null;
   total: number;
   createdAt: Date;
   paidAt: Date | null;
@@ -64,6 +67,7 @@ export function saleToReceipt(sale: SaleForReceipt, outlet: OutletForReceipt): R
     note: sale.note,
     extras: sale.extraKencur ? ["Ekstra Kencur"] : [],
     lines: receiptLines(sale.items),
+    ...(sale.discount ? { subtotal: sale.subtotal, discount: sale.discount, promo: sale.promoName ?? null } : {}),
     total: sale.total,
     payments: sale.payments.map(({ method, amount }) => ({ method, amount })),
     change: Math.max(0, paid - sale.total),

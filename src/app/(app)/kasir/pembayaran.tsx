@@ -8,6 +8,7 @@ import type { Cart } from "@/lib/cart";
 export function Pembayaran({
   cart,
   total,
+  discount,
   header,
   busy,
   onBack,
@@ -15,6 +16,8 @@ export function Pembayaran({
 }: {
   cart: Cart;
   total: number;
+  /** Potongan promo, ditampilkan di ringkasan; `total` sudah dikurangi potongan. */
+  discount?: { amount: number; name: string } | null;
   header: { number: string | null; customer: string; orderType: string; kuah: string | null; rasa: string | null; level: string | null; extraKencur?: boolean };
   busy: boolean;
   onBack: () => void;
@@ -39,6 +42,11 @@ export function Pembayaran({
           <div>
             <small>Total Tagihan</small>
             <b>{rp(total)}</b>
+            {discount && (
+              <em className="disc">
+                Promo {discount.name} -{rp(discount.amount)}
+              </em>
+            )}
           </div>
           <div>
             <small>Sisa Tagihan</small>

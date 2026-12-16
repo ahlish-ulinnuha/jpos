@@ -21,6 +21,10 @@ export type ReceiptData = {
   extras?: string[];
   /** `section` diisi untuk kategori yang dicetak di bagian sendiri (misal Minuman). */
   lines: { name: string; qty: number; price: number; section?: string | null; note?: string | null }[];
+  /** Diisi bila ada promo: total sebelum potongan, potongan, dan nama promo. */
+  subtotal?: number;
+  discount?: number;
+  promo?: string | null;
   total: number;
   payments: { method: string; amount: number }[];
   change: number;
@@ -132,7 +136,12 @@ export function receiptText(r: ReceiptData): string {
     for (const part of rest) lines.push(...wrap(part, RECEIPT_WIDTH - qty.length).map((x) => indent + x));
     lines.push(...noteLines(l.note, qty.length));
   });
-  lines.push(dash, row("TOTAL", rp(r.total)));
+  lines.push(dash);
+  if (r.discount) {
+    lines.push(row("SUBTOTAL", rp(r.subtotal ?? r.total + r.discount)), row("DISKON", `-${rp(r.discount)}`));
+    if (r.promo) lines.push(...wrap(`Promo: ${r.promo}`));
+  }
+  lines.push(row("TOTAL", rp(r.total)));
   for (const p of r.payments) lines.push(row(p.method, rp(p.amount)));
   lines.push(row("KEMBALIAN", rp(r.change)));
   if (r.points) lines.push(row(r.points.earned ? `POIN +${num(r.points.earned)}` : "POIN", `Total ${num(r.points.balance)}`));

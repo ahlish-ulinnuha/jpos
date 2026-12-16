@@ -20,6 +20,7 @@ const MENU: { href: string; label: string; ready: boolean; owner?: boolean; hide
   { href: "/laporan", label: "Laporan", ready: true, owner: true },
   { href: "/produk", label: "Produk", ready: true, owner: true },
   { href: "/kategori", label: "Kategori", ready: true, owner: true },
+  { href: "/promo", label: "Promo", ready: true, owner: true },
   { href: "/racikan", label: "Pilihan Racikan", ready: true, owner: true },
   { href: "/inventori", label: "Inventori", ready: true, owner: true },
   { href: "/outlet", label: "Outlet", ready: true, owner: true },
