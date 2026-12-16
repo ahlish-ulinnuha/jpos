@@ -1,6 +1,7 @@
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { LEVEL_EXTRA_SKU } from "@/lib/racikan";
+import { jakartaNow, toPromoRule } from "@/lib/promo";
 import { Kasir } from "./kasir";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,18 @@ export default async function KasirPage() {
       _sum: { qty: true },
     }),
   ]);
+  // Promo aktif untuk outlet ini yang belum berakhir; jam/hari dicek lagi di tablet saat menghitung.
+  const today = jakartaNow().date;
+  const promos = (
+    await db.promo.findMany({
+      where: { active: true, scope: "PRODUCT", OR: [{ endDate: null }, { endDate: { gte: today } }] },
+      orderBy: { createdAt: "desc" },
+    })
+  )
+    .filter((p) => !p.outletIds.length || p.outletIds.includes(session.outletId))
+    .map(toPromoRule);
+  const bonusIds = [...new Set(promos.map((p) => p.bonusProductId).filter((x): x is string => !!x))];
+  const bonusProducts = await db.product.findMany({ where: { id: { in: bonusIds } }, select: { id: true, name: true, price: true, category: { select: { name: true } } } });
   const soldMap = new Map(sold.map((s) => [s.productId, s._sum.qty ?? 0]));
   return (
     <Kasir
@@ -38,6 +51,9 @@ export default async function KasirPage() {
       rasaOptions={options.filter((o) => o.type === "RASA").map((o) => o.name)}
       levelOptions={options.filter((o) => o.type === "LEVEL").map((o) => o.name)}
       shiftOpen={!!shift}
+      outletId={session.outletId}
+      promos={promos}
+      bonusProducts={bonusProducts.map((p) => ({ productId: p.id, name: p.name, price: p.price, category: p.category.name }))}
       levelExtra={levelExtra ? { productId: levelExtra.id, name: levelExtra.name, price: levelExtra.price, category: levelExtra.category.name } : null}
     />
   );

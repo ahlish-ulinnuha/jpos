@@ -10,6 +10,7 @@ import { saleToReceipt } from "@/lib/receipt-data";
 import { pointsFor } from "@/lib/customer";
 import { changeStock } from "@/lib/stock";
 import { LEVEL_EXTRA_SKU, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
+import { BONUS_NOTE, evaluatePromo, toPromoRule } from "@/lib/promo";
 
 export type OrderInput = {
   saleId?: string | null;
@@ -23,6 +24,8 @@ export type OrderInput = {
   level?: string | null;
   extraKencur?: boolean;
   note?: string;
+  /** Promo yang terpakai di kasir (otomatis atau dipilih kasir). */
+  promoId?: string | null;
 };
 
 export type HeldOrder = {
@@ -36,6 +39,7 @@ export type HeldOrder = {
   level: string | null;
   extraKencur: boolean;
   note: string | null;
+  promoId: string | null;
   total: number;
   createdAt: string;
   /** Nama kasir yang sedang membuka order ini di tablet lain, bila ada. */
@@ -67,6 +71,34 @@ async function priceLines(lines: OrderInput["lines"], level: string | null) {
   }
   const subtotal = items.reduce((a, i) => a + i.price * i.qty, 0);
   return { items, subtotal };
+}
+
+type PricedItem = Awaited<ReturnType<typeof priceLines>>["items"][number];
+
+/**
+ * Hitung ulang promo di server. Saat bayar promo yang tidak berlaku lagi ditolak; saat simpan order
+ * promo itu dilewati saja. Bonus produk ditambahkan sebagai item seharga Rp 0.
+ */
+async function applyPromo(outletId: string, items: PricedItem[], subtotal: number, promoId: string | null | undefined, strict: boolean) {
+  const none = { items, discount: 0, total: subtotal, promoId: null as string | null, promoName: null as string | null };
+  if (!promoId) return none;
+  const row = await db.promo.findFirst({ where: { id: promoId, active: true } });
+  if (!row) {
+    if (strict) throw new Error("Promo sudah tidak aktif. Pilih ulang promo di keranjang.");
+    return none;
+  }
+  const res = evaluatePromo(toPromoRule(row), items, outletId);
+  if (!res.ok) {
+    if (strict) throw new Error(`Promo ${row.name} tidak berlaku: ${res.reason}`);
+    return none;
+  }
+  let all = items;
+  if (res.bonusQty > 0 && row.bonusProductId) {
+    const p = await db.product.findUnique({ where: { id: row.bonusProductId } });
+    if (p) all = [...items, { productId: p.id, name: p.name, price: 0, qty: res.bonusQty, trackStock: p.trackStock, note: BONUS_NOTE }];
+  }
+  const discount = Math.min(res.discount, subtotal);
+  return { items: all, discount, total: subtotal - discount, promoId: row.id, promoName: row.name };
 }
 
 /** Nomor invoice baru: SBJ<outlet><kasir><unix>, contoh SBJGGK11797079238. `bump` menggeser detik bila bentrok. */
@@ -166,8 +198,11 @@ export async function holdOrder(input: OrderInput): Promise<Result<{ id: string;
   try {
     const session = await requireSession();
     await requireOpenShift(db, session.outletId);
-    const { items, subtotal } = await priceLines(input.lines, orderFields(input).level);
-    const itemRows = items.map(({ productId, name, price, qty, note }) => ({ productId, name, price, qty, note }));
+    const priced = await priceLines(input.lines, orderFields(input).level);
+    const { subtotal } = priced;
+    const promo = await applyPromo(session.outletId, priced.items, subtotal, input.promoId, false);
+    const itemRows = promo.items.map(({ productId, name, price, qty, note }) => ({ productId, name, price, qty, note }));
+    const money = { subtotal, discount: promo.discount, total: promo.total, promoId: promo.promoId, promoName: promo.promoName };
     const sale = await withRetry((attempt) =>
       db.$transaction(async (tx) => {
         if (input.saleId) {
@@ -175,7 +210,7 @@ export async function holdOrder(input: OrderInput): Promise<Result<{ id: string;
           await tx.saleItem.deleteMany({ where: { saleId: input.saleId } });
           return tx.sale.update({
             where: { id: input.saleId },
-            data: { ...orderFields(input), ...noLock, subtotal, total: subtotal, items: { create: itemRows } },
+            data: { ...orderFields(input), ...noLock, ...money, items: { create: itemRows } },
           });
         }
         return tx.sale.create({
@@ -185,8 +220,7 @@ export async function holdOrder(input: OrderInput): Promise<Result<{ id: string;
             userId: session.userId,
             status: "HELD",
             ...orderFields(input),
-            subtotal,
-            total: subtotal,
+            ...money,
             items: { create: itemRows },
           },
         });
@@ -219,11 +253,13 @@ export async function listHeldOrders(): Promise<HeldOrder[]> {
     level: s.level,
     extraKencur: s.extraKencur,
     note: s.note,
+    promoId: s.promoId,
     total: s.total,
     createdAt: s.createdAt.toISOString(),
     lockedBy: lockedByOther(s, session.userId),
     // Level++ dihitung otomatis dari level, jadi tidak dimuat ke keranjang.
-    lines: s.items.filter((i) => i.product.sku !== LEVEL_EXTRA_SKU).map((i) => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty, category: i.product.category.name, note: i.note })),
+    // Bonus promo juga dihitung ulang dari promo, jadi tidak dimuat ke keranjang.
+    lines: s.items.filter((i) => i.product.sku !== LEVEL_EXTRA_SKU && !(i.price === 0 && i.note === BONUS_NOTE)).map((i) => ({ productId: i.productId, name: i.name, price: i.price, qty: i.qty, category: i.product.category.name, note: i.note })),
   }));
 }
 
@@ -242,8 +278,11 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
   try {
     const session = await requireSession();
     const payments = input.payments.filter((p) => isPaymentMethod(p.method));
-    const { items, subtotal } = await priceLines(input.lines, orderFields(input).level);
-    const err = validatePayments(subtotal, payments);
+    const priced = await priceLines(input.lines, orderFields(input).level);
+    const { subtotal } = priced;
+    const promo = await applyPromo(session.outletId, priced.items, subtotal, input.promoId, true);
+    const items = promo.items;
+    const err = validatePayments(promo.total, payments);
     if (err) throw new Error(err);
     const itemRows = items.map(({ productId, name, price, qty, note }) => ({ productId, name, price, qty, note }));
 
@@ -257,7 +296,10 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
           userId: session.userId,
           shiftId: shift.id,
           subtotal,
-          total: subtotal,
+          discount: promo.discount,
+          total: promo.total,
+          promoId: promo.promoId,
+          promoName: promo.promoName,
           paidAt: new Date(),
           items: { create: itemRows },
           payments: { create: payments.map((p) => ({ method: p.method, amount: p.amount })) },
@@ -273,7 +315,7 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
         // Poin pelanggan terdaftar: setiap kelipatan Rp sesuai Pengaturan dapat 1 poin.
         if (saved.customerId) {
           const { pointEvery } = await tx.outlet.findUniqueOrThrow({ where: { id: session.outletId }, select: { pointEvery: true } });
-          const earned = pointsFor(subtotal, pointEvery);
+          const earned = pointsFor(promo.total, pointEvery);
           if (earned > 0) {
             await tx.customer.update({ where: { id: saved.customerId }, data: { points: { increment: earned } } });
             saved = await tx.sale.update({ where: { id: saved.id }, data: { pointsEarned: earned } });

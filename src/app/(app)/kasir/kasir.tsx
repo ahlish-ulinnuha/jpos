@@ -15,6 +15,7 @@ import { addToCart, cartCount, cartTotal, changeQty, needsRacikan, setNote as se
 import { num, rp } from "@/lib/money";
 import { initials } from "@/lib/text";
 import { useToast } from "@/components/toast";
+import { BONUS_NOTE, bestAutoPromo, describePromo, evaluatePromo, type PromoRule } from "@/lib/promo";
 
 export type KasirProduct = {
   id: string;
@@ -43,6 +44,9 @@ export function Kasir({
   levelOptions,
   shiftOpen,
   levelExtra,
+  outletId,
+  promos,
+  bonusProducts,
 }: {
   categories: string[];
   products: KasirProduct[];
@@ -52,6 +56,10 @@ export function Kasir({
   shiftOpen: boolean;
   /** Produk Level++ untuk biaya level pedas di atas Level 3. */
   levelExtra: Omit<CartLine, "qty"> | null;
+  outletId: string;
+  /** Promo per produk yang aktif di outlet ini. */
+  promos: PromoRule[];
+  bonusProducts: Omit<CartLine, "qty">[];
 }) {
   const toast = useToast();
   const [cat, setCat] = useState(ALL);
@@ -88,7 +96,9 @@ export function Kasir({
   const [note, setNote] = useState("");
   /** Produk di keranjang yang catatannya sedang diketik. */
   const [noteFor, setNoteFor] = useState<string | null>(null);
-  const [modal, setModal] = useState<null | "jenis" | "pelanggan" | "held">(null);
+  const [modal, setModal] = useState<null | "jenis" | "pelanggan" | "held" | "promo">(null);
+  // null = promo otomatis terbaik; "none" = tanpa promo; selain itu id promo yang dipilih kasir.
+  const [promoPick, setPromoPick] = useState<string | null>(null);
   const [stage, setStage] = useState<"order" | "bayar" | "struk">("order");
   const [sale, setSale] = useState<{ id: string; number: string } | null>(null);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
@@ -196,7 +206,24 @@ export function Kasir({
   const extraQty = racik && levelExtra ? levelExtraQty(levelValue) : 0;
   const extraLine = levelExtra && extraQty > 0 ? { ...levelExtra, qty: extraQty } : null;
   const fullCart = extraLine ? [...cart, extraLine] : cart;
-  const total = cartTotal(fullCart);
+  const subtotal = cartTotal(fullCart);
+
+  // Promo dihitung ulang tiap keranjang berubah, dan dicek lagi di server saat simpan/bayar.
+  const bonusById = useMemo(() => new Map(bonusProducts.map((b) => [b.productId, b])), [bonusProducts]);
+  const promoLines = fullCart.map((l) => ({ productId: l.productId, price: l.price, qty: l.qty }));
+  const applied = (() => {
+    if (!fullCart.length || promoPick === "none") return null;
+    if (promoPick) {
+      const promo = promos.find((p) => p.id === promoPick);
+      const result = promo && evaluatePromo(promo, promoLines, outletId);
+      return promo && result?.ok ? { promo, result } : null;
+    }
+    return bestAutoPromo(promos, promoLines, outletId, (id) => bonusById.get(id)?.price ?? 0);
+  })();
+  const discount = applied ? Math.min(applied.result.discount, subtotal) : 0;
+  const bonusInfo = applied?.promo.bonusProductId ? bonusById.get(applied.promo.bonusProductId) : undefined;
+  const bonusLine = bonusInfo && applied && applied.result.bonusQty > 0 ? { ...bonusInfo, price: 0, qty: applied.result.bonusQty, note: BONUS_NOTE } : null;
+  const total = subtotal - discount;
 
   function clear() {
     // Order tersimpan yang dibuka lalu dikosongkan: lepas kuncinya agar bisa dibuka tablet lain.
@@ -209,6 +236,7 @@ export function Kasir({
     setExtraKencur(false);
     setSale(null);
     setOrderType(ORDER_TYPES[0]);
+    setPromoPick(null);
   }
 
   function orderInput() {
@@ -223,6 +251,7 @@ export function Kasir({
       level: racik ? levelValue : null,
       extraKencur: racik && extraKencur,
       note,
+      promoId: applied?.promo.id ?? null,
     };
   }
 
@@ -273,6 +302,8 @@ export function Kasir({
     setMember(o.customer);
     setNote(o.note ?? "");
     setExtraKencur(o.extraKencur);
+    // Promo manual yang dipilih sebelumnya ikut dibuka lagi; promo otomatis dihitung ulang.
+    setPromoPick(o.promoId && promos.some((p) => p.id === o.promoId && p.activation === "MANUAL") ? o.promoId : null);
     if (o.kuah) setKuah(o.kuah);
     if (o.rasa) setRasa(o.rasa);
     if (o.level) {
@@ -299,8 +330,9 @@ export function Kasir({
   if (stage === "bayar") {
     return (
       <Pembayaran
-        cart={fullCart}
+        cart={bonusLine ? [...fullCart, bonusLine] : fullCart}
         total={total}
+        discount={discount ? { amount: discount, name: applied?.promo.name ?? "" } : null}
         busy={busy}
         header={{ number: sale?.number ?? null, customer, orderType, kuah: racik ? kuah : null, rasa: racik ? rasa : null, level: racik ? levelValue : null, extraKencur: racik && extraKencur }}
         onBack={() => setStage("order")}
@@ -503,6 +535,18 @@ export function Kasir({
               <div className="pr">{rp(extraLine.price * extraLine.qty)}</div>
             </div>
           )}
+          {bonusLine && (
+            <div className="it auto" title="Bonus dari promo">
+              <div className="qty">
+                <span>{bonusLine.qty}</span>
+              </div>
+              <div className="nm">
+                {bonusLine.name}
+                <small>bonus {applied?.promo.name}</small>
+              </div>
+              <div className="pr">Gratis</div>
+            </div>
+          )}
           {cart.length === 0 && <div className="empty">Silakan masukkan pesanan dari pelanggan</div>}
         </div>
         {cart.length > 0 && (
@@ -517,8 +561,19 @@ export function Kasir({
           <button onClick={simpan} disabled={!cart.length || busy}>
             Simpan
           </button>
-          <button onClick={() => toast("Promo masuk versi 2")}>Promo</button>
+          <button onClick={() => setModal("promo")} disabled={!cart.length} className={applied ? "on" : ""}>
+            Promo{applied ? " ✓" : ""}
+          </button>
         </div>
+        {applied && (
+          <div className="promo-row">
+            <span>
+              <b>{applied.promo.name}</b>
+              <small>{promoPick ? "dipilih kasir" : "promo otomatis"}</small>
+            </span>
+            <span>{discount ? `-${rp(discount)}` : "Bonus"}</span>
+          </div>
+        )}
         <button
           className="pay"
           disabled={!count}
@@ -542,9 +597,63 @@ export function Kasir({
               <button aria-label="Tutup" style={{ fontSize: 20 }} onClick={() => setModal(null)}>
                 ✕
               </button>
-              <h3>{modal === "jenis" ? "Jenis Order" : modal === "held" ? "Daftar Order" : "Nama Pembeli"}</h3>
+              <h3>{modal === "jenis" ? "Jenis Order" : modal === "held" ? "Daftar Order" : modal === "promo" ? "Promo" : "Nama Pembeli"}</h3>
             </div>
             <div className="sb">
+              {modal === "promo" && (
+                <>
+                  <button
+                    className="lrow"
+                    onClick={() => {
+                      setPromoPick(null);
+                      setModal(null);
+                    }}
+                  >
+                    <span>
+                      <b>Otomatis</b>
+                      <small className="psub">Pakai promo otomatis terbaik yang berlaku</small>
+                    </span>
+                    <span>{promoPick === null ? "✓" : ""}</span>
+                  </button>
+                  {promos.map((p) => {
+                    const r = evaluatePromo(p, promoLines, outletId);
+                    return (
+                      <button
+                        key={p.id}
+                        className={`lrow ${r.ok ? "" : "off"}`}
+                        disabled={!r.ok}
+                        onClick={() => {
+                          setPromoPick(p.id);
+                          setModal(null);
+                        }}
+                      >
+                        <span>
+                          <b>{p.name}</b>
+                          <small className="psub">
+                            {describePromo(p, p.bonusProductId ? bonusById.get(p.bonusProductId)?.name : null)}
+                            {p.activation === "AUTO" ? " · otomatis" : ""}
+                          </small>
+                          {!r.ok && <small className="psub why">{r.reason}</small>}
+                        </span>
+                        <span>{r.ok ? (r.discount ? `-${rp(r.discount)}` : `+${r.bonusQty} bonus`) : ""}{promoPick === p.id ? " ✓" : ""}</span>
+                      </button>
+                    );
+                  })}
+                  <button
+                    className="lrow"
+                    onClick={() => {
+                      setPromoPick("none");
+                      setModal(null);
+                    }}
+                  >
+                    <span>
+                      <b>Tanpa promo</b>
+                    </span>
+                    <span>{promoPick === "none" ? "✓" : ""}</span>
+                  </button>
+                  {!promos.length && <div className="note">Belum ada promo aktif. Owner bisa membuatnya di menu Promo.</div>}
+                </>
+              )}
               {modal === "jenis" &&
                 ORDER_TYPES.map((t) => (
                   <button

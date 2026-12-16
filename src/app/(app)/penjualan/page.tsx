@@ -57,7 +57,7 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
                 <td>
                   <Link href={`/penjualan/${s.id}`}>{s.number}</Link> {s.status === "VOID" && <span className="tag warn">Batal</span>}
                 </td>
-                <td>{s.customerName ? (s.customerId ? s.customerName : `Guest (${s.customerName})`) : "-"}</td>
+                <td>{s.customerName ? (s.customerId ? s.customerName : `Guest - ${s.customerName}`) : "-"}</td>
                 <td>{s.orderType}</td>
                 <td>{[...new Set(s.payments.map((p) => p.method))].join(" + ")}</td>
                 <td>{s.user.name}</td>

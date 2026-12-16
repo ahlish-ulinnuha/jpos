@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { loginOwnerEmail, type LoginState } from "../actions";
+import { loginOwnerEmail, type LoginState } from "@/app/login/actions";
 
 export function OwnerLoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(loginOwnerEmail, {});
@@ -11,7 +11,7 @@ export function OwnerLoginForm() {
   const [forgot, setForgot] = useState(false);
   return (
     <form className="pcard outlet-login owner-login" action={action}>
-      <div className="eb">LOGIN OWNER</div>
+      <div className="eb">LOGIN ADMINISTRATOR</div>
       <h2>Masuk</h2>
       <label className="lbl" htmlFor="email">
         Email

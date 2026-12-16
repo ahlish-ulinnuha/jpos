@@ -48,6 +48,10 @@ model Outlet {
   autoLockMinutes      Int             @default(5)
   /// Belanja Rp sekian = 1 poin untuk pelanggan terdaftar; 0 = poin tidak bertambah otomatis
   pointEvery           Int             @default(0)
+  /// Tidak dipakai (fitur poin tingkat dibatalkan); dibiarkan agar tidak menghapus kolom di database.
+  pointMode            String          @default("EVERY")
+  /// Tidak dipakai.
+  pointTiers           Json?
   /// Kasir boleh membuka halaman Tampil Produk untuk menyembunyikan/menampilkan produk di layar Kasir outlet ini
   kasirCanHideProducts Boolean         @default(false)
   /// Login outlet: tablet harus masuk dengan username + password ini dulu sebelum PIN kasir. Kosong = tidak wajib
@@ -178,6 +182,9 @@ model Sale {
   note         String?
   subtotal     Int
   discount     Int        @default(0)
+  /// Promo yang dipakai (nama disimpan agar tetap tampil walau promo diubah/dihapus).
+  promoId      String?
+  promoName    String?
   total        Int
   createdAt    DateTime   @default(now())
   paidAt       DateTime?
@@ -277,4 +284,43 @@ model HiddenProduct {
   hiddenAt  DateTime @default(now())
 
   @@id([outletId, productId])
+}
+
+/// Promo penjualan (halaman Promo). Satu transaksi memakai paling banyak satu promo.
+model Promo {
+  id             String   @id @default(cuid())
+  /// Jenis promo: PRODUCT (promo per produk). Nanti: BASIC, TOTAL (per total pembelian).
+  scope          String   @default("PRODUCT")
+  name           String
+  description    String?
+  active         Boolean  @default(true)
+  /// AUTO: langsung terpakai saat syarat terpenuhi. MANUAL: kasir memilih lewat tombol Promo.
+  activation     String   @default("AUTO")
+  /// Kosong = semua outlet.
+  outletIds      String[] @default([])
+  startDate      String
+  endDate        String?
+  startTime      String   @default("00:00")
+  endTime        String   @default("23:59")
+  /// Hari berlaku, 1 = Senin ... 7 = Minggu.
+  days           Int[]    @default([1, 2, 3, 4, 5, 6, 7])
+  /// PERCENT, AMOUNT, BONUS (bonus produk) atau PRICE (harga coret).
+  kind           String
+  /// Persen, nominal potongan, atau harga coret per produk.
+  value          Int      @default(0)
+  /// Batas potongan untuk Potongan (%); null = tanpa batas.
+  maxDiscount    Int?
+  /// Berlaku kelipatan: potongan/bonus dikalikan berapa kali syarat terpenuhi.
+  multiple       Boolean  @default(false)
+  /// MIN_PURCHASE (Rp) atau MIN_QTY (jumlah).
+  basis          String   @default("MIN_QTY")
+  minValue       Int      @default(1)
+  /// Produk promo; kosong = semua produk.
+  productIds     String[] @default([])
+  /// ANY (Promo Satuan: salah satu produk) atau ALL (Promo Bundling: semua produk wajib dibeli).
+  mode           String   @default("ANY")
+  bonusProductId String?
+  bonusQty       Int      @default(1)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }

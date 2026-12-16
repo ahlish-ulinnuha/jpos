@@ -80,9 +80,9 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
             <small>Dipakai di nomor invoice: SBJ + kode outlet + kode kasir, contoh SBJ{outlet.code}K11797079238. Kode kasir diatur di Akun Kasir.</small>
           </label>
           <label className="full">
-            Poin pelanggan: belanja Rp berapa = 1 poin
-            <input name="pointEvery" inputMode="numeric" pattern="[0-9.]*" defaultValue={outlet.pointEvery || ""} placeholder="Contoh 10000. Kosongkan bila poin tidak bertambah otomatis" />
-            <small>Berlaku untuk pelanggan terdaftar yang dipilih di kasir. Contoh 10000: belanja Rp 25.000 dapat 2 poin. Poin ditarik lagi bila transaksinya dibatalkan.</small>
+            Poin pelanggan: pembagi poin (Rp)
+            <input name="pointEvery" inputMode="numeric" pattern="[0-9.]*" defaultValue={outlet.pointEvery || ""} placeholder="Contoh 1000. Kosongkan bila poin tidak bertambah otomatis" />
+            <small>Poin = total belanja dibagi angka ini (dibulatkan ke bawah). Contoh 1000: belanja Rp 10.000 dapat 10 poin, Rp 25.500 dapat 25 poin. Berlaku untuk pelanggan terdaftar yang dipilih di kasir, dari total setelah promo. Poin ditarik lagi bila transaksinya dibatalkan.</small>
           </label>
           <label className="check full">
             <input type="checkbox" name="kasirCanHideProducts" defaultChecked={outlet.kasirCanHideProducts} /> Kasir boleh menyembunyikan/menampilkan produk di layar Kasir (menu Tampil Produk)

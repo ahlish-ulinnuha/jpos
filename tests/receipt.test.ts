@@ -137,3 +137,13 @@ describe("order number", () => {
     expect(orderNumber("GG", "K1", d).length).toBeLessThanOrEqual(RECEIPT_WIDTH);
   });
 });
+
+describe("receipt promo", () => {
+  it("prints subtotal, discount and promo name when a promo is used", () => {
+    const t = receiptText({ ...r, subtotal: r.total + 2000, discount: 2000, promo: "Promo Akhir Tahun" });
+    expect(t).toMatch(/SUBTOTAL\s+Rp [\d.]+/);
+    expect(t).toMatch(/DISKON\s+-Rp 2\.000/);
+    expect(t).toContain("Promo: Promo Akhir Tahun");
+    expect(receiptText(r)).not.toContain("DISKON");
+  });
+});
