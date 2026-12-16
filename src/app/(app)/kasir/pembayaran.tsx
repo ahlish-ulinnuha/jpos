@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { rp } from "@/lib/money";
+import { num, rp } from "@/lib/money";
 import { PAYMENT_METHODS, quickCash, summarize, validatePayments, type PaymentEntry, type PaymentMethod } from "@/lib/payment";
 import type { Cart } from "@/lib/cart";
 
@@ -88,8 +88,9 @@ export function Pembayaran({
                       style={{ margin: 0 }}
                       inputMode="numeric"
                       placeholder="Nominal lainnya"
-                      value={custom}
-                      onChange={(e) => setCustom(e.target.value.replace(/\D/g, ""))}
+                      // Tampil dengan titik ribuan (20.000); yang disimpan tetap angka polos.
+                      value={custom ? num(Number(custom)) : ""}
+                      onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 10))}
                       aria-label="Nominal lainnya"
                     />
                     <button className="chip on" disabled={!custom}>
