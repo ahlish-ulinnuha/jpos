@@ -58,7 +58,7 @@ export async function loginOwnerEmail(_: LoginState, form: FormData): Promise<Lo
   const here = device ? await db.outlet.findUnique({ where: { id: device.outletId }, select: { id: true } }) : null;
   const outletId = here?.id ?? user.outlet.id;
   store.set(SESSION_COOKIE, await signSession({ userId: user.id, outletId, name: user.name, role: "OWNER", via: "email" }), sessionCookieOptions);
-  redirect("/kasir");
+  redirect("/dashboard");
 }
 
 /** Login outlet: tablet masuk dengan username + password outlet, lalu kasir masuk dengan PIN. */

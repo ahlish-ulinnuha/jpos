@@ -277,3 +277,60 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 @media(max-width:700px){.form .owner-only{grid-template-columns:1fr}}
 .form .owner-only legend{padding:0;margin-bottom:8px}
 .form:has(select[name=role] option[value=KASIR]:checked) .owner-only{display:none}
+/* Dashboard */
+.dash .dhead{padding:18px 20px;margin-bottom:14px}
+.dash .phead{margin-bottom:12px}
+.doutlet{display:flex;gap:8px;align-items:center}
+.doutlet select{font:inherit;font-size:15px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.dnav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg a{padding:8px 18px;font-weight:600;color:var(--ink)}
+.seg a+a{border-left:1px solid var(--line)}
+.seg a.on{background:var(--red);color:#fff}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step a,.step .off{padding:6px 14px;font-size:20px;line-height:1;color:var(--ink)}
+.step .off{color:#cfc8c7}
+.step span:not(.off){padding:8px 14px;border-left:1px solid var(--line);border-right:1px solid var(--line);font-weight:600;white-space:nowrap}
+.dkpi{display:grid;grid-template-columns:1.2fr 1fr 1.6fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+.dkpi small{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:13px}
+.dkpi b{display:block;font:700 18px var(--head);color:var(--ink);margin-top:4px}
+.dkpi em{display:block;font-style:normal;color:var(--mute);font-size:12px;margin-top:6px;line-height:1.6}
+.dkpi .k1{align-self:center}
+.dkpi .k1 b{font-size:30px;color:var(--red)}
+.dkpi .k2{display:grid;gap:14px;align-content:center}
+.dkpi .k3{display:grid;grid-template-columns:1fr 1fr;background:#faf7f6;border:1px solid var(--line);border-radius:12px}
+.dkpi .k3>div{padding:12px 14px}
+.dkpi .k3>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.delta{font-size:12px;font-weight:700}
+.delta.up{color:var(--grn)}
+.delta.down{color:#c0392b}
+.dchart{padding-top:14px}
+.dct{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dct h2{margin:0;font:700 17px var(--head);color:var(--ink)}
+.dct h2 small{font:400 13px inherit;color:var(--mute);margin-left:4px}
+.legend{display:flex;gap:16px;font-size:13px;font-weight:600}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.legend .prev::before{background:#c4bdbc}
+.legend .cur::before{background:var(--red)}
+.lchart{width:100%;height:auto;display:block;margin-top:8px}
+.lchart text{font-size:13px;fill:#6f6766}
+.lchart .grid{stroke:#ece7e6;stroke-width:1}
+.lchart path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lchart .prev{stroke:#c4bdbc}
+.lchart .cur{stroke:var(--red)}
+.lchart .dot{fill:#fff;stroke:var(--red);stroke-width:2}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.dbox{padding:16px 18px;display:flex;flex-direction:column;min-height:250px}
+.dbox h2{margin:0 0 12px;font:700 16px var(--head);color:var(--ink)}
+.dbox .more{margin-top:auto;align-self:flex-end;padding-top:10px;font-size:13px;font-weight:700;color:var(--red)}
+.dempty{flex:1;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center}
+.dbars{display:grid;gap:10px}
+.dbar{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:end}
+.dbar .lb{font-size:12px;color:var(--mute);text-align:right;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-transform:uppercase}
+.dbar .tr small{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.dbar .tr i{display:block;height:8px;border-radius:99px;background:var(--red)}
+.dnote{color:var(--mute);font-size:12px;margin:14px 2px 0}
+@media (max-width:900px){.dkpi{grid-template-columns:1fr}.dkpi .k1 b{font-size:26px}}
+.dash a{text-decoration:none}
+.step a:hover,.seg a:not(.on):hover{background:var(--red2)}
+.dbar .tr small span{font-weight:400;color:var(--mute)}

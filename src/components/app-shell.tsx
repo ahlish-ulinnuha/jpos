@@ -16,6 +16,7 @@ const MENU: { href: string; label: string; ready: boolean; owner?: boolean; hide
   { href: "/printer", label: "Printer", ready: true },
   { href: "/tampil-produk", label: "Tampil Produk", ready: true, hide: true },
   { href: "/foto-produk", label: "Foto Produk", ready: true },
+  { href: "/dashboard", label: "Dashboard", ready: true, owner: true },
   { href: "/laporan", label: "Laporan", ready: true, owner: true },
   { href: "/produk", label: "Produk", ready: true, owner: true },
   { href: "/kategori", label: "Kategori", ready: true, owner: true },
