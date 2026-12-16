@@ -7,7 +7,7 @@ import { OPEN_HELD_EVENT } from "@/components/app-shell";
 import type { ReceiptData } from "@/lib/receipt";
 import type { PaymentEntry } from "@/lib/payment";
 import { checkout, claimHeldOrder, deleteHeldOrder, holdOrder, listHeldOrders, releaseHeldOrder, type HeldOrder } from "./actions";
-import { quickAddCustomer, searchCustomers, type CustomerHit, type NameHistory } from "../pelanggan/actions";
+import { quickAddCustomer, searchCustomers, type CustomerHit } from "../pelanggan/actions";
 import { Pembayaran } from "./pembayaran";
 import { Struk } from "./struk";
 import { LEVEL_CUSTOM, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
@@ -77,7 +77,8 @@ export function Kasir({
   const [member, setMember] = useState<CustomerHit | null>(null);
   const [hits, setHits] = useState<CustomerHit[]>([]);
   /** Riwayat atas nama yang sama tanpa pelanggan terdaftar; null = belum dicari. */
-  const [byName, setByName] = useState<NameHistory | null | undefined>(undefined);
+  // undefined = belum dicari; false = nama belum terdaftar (pelanggan baru).
+  const [registered, setRegistered] = useState<boolean | undefined>(undefined);
   const [newPhone, setNewPhone] = useState<string | null>(null);
   const [kuah, setKuah] = useState(kuahOptions[0] ?? "");
   const [rasa, setRasa] = useState(rasaOptions[0] ?? "");
@@ -137,7 +138,7 @@ export function Kasir({
   useEffect(() => {
     if (modal !== "pelanggan" || member || customer.trim().length < 2) {
       setHits([]);
-      setByName(undefined);
+      setRegistered(undefined);
       return;
     }
     let live = true;
@@ -146,7 +147,7 @@ export function Kasir({
         .then((r) => {
           if (!live) return;
           setHits(r.hits);
-          setByName(r.byName);
+          setRegistered(r.registered);
         })
         .catch(() => {});
     }, 250);
@@ -623,11 +624,11 @@ export function Kasir({
                       </button>
                     ))
                   )}
-                  {/* Hanya pelanggan baru yang diberi tanda: tidak ada di data pelanggan dan belum pernah belanja. */}
-                  {!member && byName === null && !hits.length && (
+                  {/* Nama yang belum terdaftar di data pelanggan selalu dianggap pelanggan baru (Guest). */}
+                  {!member && registered === false && (
                     <div className="cstatus new">
                       <b>Pelanggan baru</b>
-                      <small>Belum ada di data pelanggan dan belum pernah belanja dengan nama ini.</small>
+                      <small>Nama ini belum terdaftar. Tanpa daftar, pembeli dicatat sebagai Guest dan datanya tidak disimpan.</small>
                     </div>
                   )}
                   {!member && newPhone !== null && (
