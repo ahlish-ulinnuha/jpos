@@ -7,7 +7,7 @@ import { orderNumber } from "@/lib/order-number";
 import { isPaymentMethod, validatePayments, type PaymentEntry } from "@/lib/payment";
 import type { ReceiptData } from "@/lib/receipt";
 import { saleToReceipt } from "@/lib/receipt-data";
-import { pointsFor } from "@/lib/customer";
+import { pointsByRule } from "@/lib/customer";
 import { changeStock } from "@/lib/stock";
 import { LEVEL_EXTRA_SKU, levelExtraQty, ORDER_TYPES } from "@/lib/racikan";
 import { BONUS_NOTE, evaluatePromo, toPromoRule } from "@/lib/promo";
@@ -314,8 +314,8 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
         }
         // Poin pelanggan terdaftar: setiap kelipatan Rp sesuai Pengaturan dapat 1 poin.
         if (saved.customerId) {
-          const { pointEvery } = await tx.outlet.findUniqueOrThrow({ where: { id: session.outletId }, select: { pointEvery: true } });
-          const earned = pointsFor(promo.total, pointEvery);
+          const rule = await tx.outlet.findUniqueOrThrow({ where: { id: session.outletId }, select: { pointEvery: true, pointMode: true, pointTiers: true } });
+          const earned = pointsByRule(promo.total, rule);
           if (earned > 0) {
             await tx.customer.update({ where: { id: saved.customerId }, data: { points: { increment: earned } } });
             saved = await tx.sale.update({ where: { id: saved.id }, data: { pointsEarned: earned } });

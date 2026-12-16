@@ -31,6 +31,26 @@ export function pointsFor(total: number, every: number): number {
   return every > 0 && total > 0 ? Math.floor(total / every) : 0;
 }
 
+export type PointTier = { min: number; points: number };
+
+/** Rapikan tabel tingkat: buang baris kosong, urutkan dari minimal belanja terkecil, satu baris per minimal. */
+export function cleanTiers(v: unknown): PointTier[] {
+  if (!Array.isArray(v)) return [];
+  const rows = v
+    .map((t) => ({ min: Math.floor(Number((t as PointTier)?.min)), points: Math.floor(Number((t as PointTier)?.points)) }))
+    .filter((t) => t.min > 0 && t.points > 0 && t.min <= 100_000_000 && t.points <= 100_000)
+    .sort((a, b) => a.min - b.min);
+  return rows.filter((t, i) => i === rows.length - 1 || rows[i + 1].min !== t.min);
+}
+
+/** Poin satu transaksi sesuai aturan outlet: kelipatan, atau tingkat tertinggi yang tercapai. */
+export function pointsByRule(total: number, rule: { pointMode: string; pointEvery: number; pointTiers: unknown }): number {
+  if (rule.pointMode !== "TIER") return pointsFor(total, rule.pointEvery);
+  let points = 0;
+  for (const t of cleanTiers(rule.pointTiers)) if (total >= t.min) points = t.points;
+  return points;
+}
+
 const clean = (v: unknown) => {
   const s = String(v ?? "").trim();
   return s && s !== "-" ? s : null;

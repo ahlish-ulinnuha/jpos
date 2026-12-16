@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { CODE_RE, normCode } from "@/lib/order-number";
+import { cleanTiers } from "@/lib/customer";
 
 const MAX_LINES = 8;
 const LOCK_CHOICES = [0, 1, 2, 3, 5, 10, 15, 30];
@@ -43,6 +44,10 @@ export async function saveReceiptSettings(form: FormData) {
         receiptFooter: cleanText(form.get("receiptFooter")),
         receiptMessages: cleanText(form.get("receiptMessages"), 50, false),
         pointEvery: pointEvery(form.get("pointEvery")),
+        pointMode: form.get("pointMode") === "TIER" ? "TIER" : "EVERY",
+        pointTiers: cleanTiers(
+          form.getAll("tierMin").map((m, i) => ({ min: pointEvery(m), points: pointEvery(form.getAll("tierPoints")[i] ?? null) })),
+        ),
         kasirCanHideProducts: form.get("kasirCanHideProducts") === "on",
         autoLockMinutes: LOCK_CHOICES.includes(Number(form.get("autoLockMinutes"))) ? Number(form.get("autoLockMinutes")) : 5,
       },

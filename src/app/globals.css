@@ -392,3 +392,10 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .lrow.off{opacity:.65}
 .lrow>span:first-child{text-align:left}
 .sum em.disc{display:block;font-style:normal;font-size:12px;color:var(--grn);margin-top:2px}
+.points{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0;display:grid;gap:10px}
+.points legend{font-size:13px;font-weight:700;color:#5a5253;padding:0 4px}
+.points>small,.points .p-tier>small{color:var(--mute);font-size:12px;font-weight:400}
+.points .tiers input{width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.points .tiers td{padding:6px 8px}
+.points:has(select[name=pointMode] option[value=TIER]:checked) .p-every{display:none}
+.points:has(select[name=pointMode] option[value=EVERY]:checked) .p-tier{display:none}

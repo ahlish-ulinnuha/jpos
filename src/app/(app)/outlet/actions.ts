@@ -93,6 +93,8 @@ export async function createOutlet(form: FormData) {
         receiptMessages: from.receiptMessages,
         autoLockMinutes: from.autoLockMinutes,
         pointEvery: from.pointEvery,
+        pointMode: from.pointMode,
+        pointTiers: from.pointTiers ?? undefined,
       },
     });
   } catch (e) {

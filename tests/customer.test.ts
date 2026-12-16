@@ -64,3 +64,15 @@ describe("customer", () => {
     for (const line of text.split("\n")) expect(line.length).toBeLessThanOrEqual(RECEIPT_WIDTH);
   });
 });
+
+describe("poin tingkat pembelian", () => {
+  it("uses the highest tier reached, or multiples in EVERY mode", async () => {
+    const { pointsByRule, cleanTiers } = await import("@/lib/customer");
+    const tiers = [{ min: 100000, points: 7 }, { min: 25000, points: 1 }, { min: 50000, points: 3 }, { min: 0, points: 5 }];
+    expect(cleanTiers(tiers)).toEqual([{ min: 25000, points: 1 }, { min: 50000, points: 3 }, { min: 100000, points: 7 }]);
+    const rule = { pointMode: "TIER", pointEvery: 10000, pointTiers: tiers };
+    expect([20000, 25000, 60000, 150000].map((t) => pointsByRule(t, rule))).toEqual([0, 1, 3, 7]);
+    expect(pointsByRule(25000, { ...rule, pointMode: "EVERY" })).toBe(2);
+    expect(pointsByRule(99999, { pointMode: "TIER", pointEvery: 0, pointTiers: null })).toBe(0);
+  });
+});
