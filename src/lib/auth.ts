@@ -32,7 +32,8 @@ export async function requireSession(): Promise<Session> {
   ]);
   if (!user?.active || !outlet || user.role !== session.role || (user.role !== "OWNER" && user.outletId !== session.outletId)) redirect("/logout");
   const device = await verifyDevice((await cookies()).get(DEVICE_COOKIE)?.value);
-  if (!deviceAllowed(outlet, device)) redirect("/logout");
+  // Owner yang masuk dengan email (misal dari laptop/HP) tidak perlu login outlet tablet.
+  if (session.via !== "email" && !deviceAllowed(outlet, device)) redirect("/logout");
   // Catat kapan terakhir aktif, paling sering sekali per menit agar tidak menulis di tiap permintaan.
   const now = Date.now();
   if (user.lastSeenOutletId !== session.outletId || !user.lastSeenAt || now - user.lastSeenAt.getTime() > SEEN_EVERY_MS) {

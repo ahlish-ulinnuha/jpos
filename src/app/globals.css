@@ -266,3 +266,14 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .shiftinfo li{display:flex;align-items:center;gap:8px}
 .shiftinfo li b{font:700 16px var(--head);color:var(--ink)}
 .shiftinfo li > span:last-child{margin-left:auto;color:var(--grn);font-size:13px;font-weight:600}
+.owner-login .lbl{margin:2px 0 -6px}
+.owner-login .pw{position:relative;width:100%}
+.owner-login .pw input{padding-right:48px}
+.owner-login .pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;background:none;border:0;color:var(--mute)}
+.owner-login .pw svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.owner-login .forgot{align-self:flex-end;margin:-4px 0 -4px;background:none;border:0;font:inherit;font-size:13px;font-weight:700;color:var(--red)}
+.owner-login .hint{margin:0}
+.form .owner-only{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+@media(max-width:700px){.form .owner-only{grid-template-columns:1fr}}
+.form .owner-only legend{padding:0;margin-bottom:8px}
+.form:has(select[name=role] option[value=KASIR]:checked) .owner-only{display:none}
