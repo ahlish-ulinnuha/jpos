@@ -48,9 +48,9 @@ model Outlet {
   autoLockMinutes      Int             @default(5)
   /// Belanja Rp sekian = 1 poin untuk pelanggan terdaftar; 0 = poin tidak bertambah otomatis
   pointEvery           Int             @default(0)
-  /// Cara hitung poin: EVERY (kelipatan pointEvery) atau TIER (tabel tingkat pembelian di pointTiers).
+  /// Tidak dipakai (fitur poin tingkat dibatalkan); dibiarkan agar tidak menghapus kolom di database.
   pointMode            String          @default("EVERY")
-  /// Tingkat pembelian: [{ "min": 25000, "points": 1 }, ...]
+  /// Tidak dipakai.
   pointTiers           Json?
   /// Kasir boleh membuka halaman Tampil Produk untuk menyembunyikan/menampilkan produk di layar Kasir outlet ini
   kasirCanHideProducts Boolean         @default(false)
