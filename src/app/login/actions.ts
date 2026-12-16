@@ -42,7 +42,7 @@ export async function loginWithPin(outletId: string, pin: string): Promise<Login
   return { error: "PIN salah, coba lagi" };
 }
 
-/** Login Owner dengan email + kata sandi (halaman /login/owner). Bisa dari perangkat mana saja. */
+/** Login Owner dengan email + kata sandi (halaman /auth/login). Bisa dari perangkat mana saja. */
 export async function loginOwnerEmail(_: LoginState, form: FormData): Promise<LoginState> {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");

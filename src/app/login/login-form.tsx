@@ -79,7 +79,7 @@ export function LoginForm({
           Masuk outlet lain dengan login outlet
         </a>
       )}
-      <a className="note" href="/login/owner">
+      <a className="note" href="/auth/login">
         Masuk sebagai Owner dengan email
       </a>
       {outlets.length === 0 && <div className="note">Belum ada outlet. Jalankan seed database terlebih dulu.</div>}

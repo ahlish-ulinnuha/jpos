@@ -52,7 +52,7 @@ export default async function AkunEditPage({ params, searchParams }: { params: P
             <input name="password" type="password" minLength={MIN_PASSWORD} maxLength={72} autoComplete="new-password" />
           </label>
           <div className="note full" style={{ textAlign: "left" }}>
-            Hanya untuk peran Owner. Owner bisa masuk di halaman <b>/login/owner</b> dari HP atau laptop, tanpa login outlet. Kosongkan email untuk mematikan login email.
+            Hanya untuk peran Owner. Owner bisa masuk di halaman <b>/auth/login</b> dari HP atau laptop, tanpa login outlet. Kosongkan email untuk mematikan login email.
           </div>
         </fieldset>
         {u && (
