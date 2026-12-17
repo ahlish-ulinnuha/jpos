@@ -90,3 +90,45 @@ export function parseCustomerRows(rows: string[][]): { rows: CustomerRow[]; skip
   }
   return { rows: out, skipped };
 }
+
+export type PointMatch = {
+  row: CustomerRow;
+  /** Pelanggan JPOS yang cocok (dari kode, lalu dari nomor HP); kosong bila belum ada. */
+  id: string | null;
+  by: "code" | "phone" | null;
+  name: string | null;
+  old: number;
+};
+
+/**
+ * Cocokkan baris file majoo dengan pelanggan JPOS untuk update poin: kode pelanggan dulu, lalu nomor HP
+ * (pelanggan yang didaftarkan di JPOS punya kode JP..., jadi kodenya beda dengan majoo). Satu pelanggan JPOS
+ * hanya dipakai sekali.
+ */
+export function matchPointRows(
+  rows: CustomerRow[],
+  existing: { id: string; code: string; phone: string | null; name: string; points: number }[],
+): PointMatch[] {
+  const byCode = new Map(existing.map((c) => [c.code, c]));
+  const byPhone = new Map(existing.filter((c) => c.phone).map((c) => [c.phone!, c]));
+  const used = new Set<string>();
+  // Kode dulu untuk semua baris, supaya kecocokan nomor HP tidak merebut pelanggan yang kodenya ada di file.
+  const codeHit = rows.map((r) => {
+    const c = byCode.get(r.code);
+    if (c) used.add(c.id);
+    return c;
+  });
+  return rows.map((row, i) => {
+    let c = codeHit[i];
+    let by: PointMatch["by"] = c ? "code" : null;
+    if (!c && row.phone) {
+      const p = byPhone.get(row.phone);
+      if (p && !used.has(p.id)) {
+        c = p;
+        by = "phone";
+        used.add(p.id);
+      }
+    }
+    return { row, id: c?.id ?? null, by, name: c?.name ?? null, old: c?.points ?? 0 };
+  });
+}
