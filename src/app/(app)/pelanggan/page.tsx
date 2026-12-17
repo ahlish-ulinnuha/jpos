@@ -43,9 +43,14 @@ export default async function PelangganPage({ searchParams }: { searchParams: Fl
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {session.role === "OWNER" && (
-            <Link className="btn ghost" href="/pelanggan/impor">
-              Impor dari majoo
-            </Link>
+            <>
+              <Link className="btn ghost" href="/pelanggan/poin">
+                Update Poin majoo
+              </Link>
+              <Link className="btn ghost" href="/pelanggan/impor">
+                Impor dari majoo
+              </Link>
+            </>
           )}
           <Link className="btn primary" href="/pelanggan/baru">
             + Tambah Pelanggan

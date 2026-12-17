@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newCustomerCode, normPhone, parseCustomerRows, pointsFor } from "@/lib/customer";
+import { matchPointRows, newCustomerCode, normPhone, parseCustomerRows, pointsFor } from "@/lib/customer";
 import { receiptText, RECEIPT_WIDTH } from "@/lib/receipt";
 
 // Bentuk file ekspor "Data Pelanggan" majoo: judul dulu, baris kepala, lalu data dan "Powered by" di bawah.
@@ -62,5 +62,25 @@ describe("customer", () => {
     expect(text).toContain("POIN +2");
     expect(text).toContain("Total 1.355");
     for (const line of text.split("\n")) expect(line.length).toBeLessThanOrEqual(RECEIPT_WIDTH);
+  });
+});
+
+describe("matchPointRows", () => {
+  const row = (code: string, phone: string | null, points: number) => ({ code, name: code, phone, gender: null, email: null, address: null, points });
+  const existing = [
+    { id: "a", code: "SE1", phone: "0811", name: "Ana", points: 10 },
+    { id: "b", code: "JP1", phone: "0822", name: "Budi", points: 5 },
+  ];
+  it("cocok dari kode lalu nomor HP, sisanya baru", () => {
+    const m = matchPointRows([row("SE1", null, 30), row("SE2", "0822", 7), row("SE3", "0899", 1)], existing);
+    expect(m.map((x) => [x.id, x.by, x.old])).toEqual([
+      ["a", "code", 10],
+      ["b", "phone", 5],
+      [null, null, 0],
+    ]);
+  });
+  it("pelanggan yang cocok dari kode tidak direbut baris lain lewat HP", () => {
+    const m = matchPointRows([row("SE9", "0811", 1), row("SE1", null, 2)], existing);
+    expect(m.map((x) => x.id)).toEqual([null, "a"]);
   });
 });

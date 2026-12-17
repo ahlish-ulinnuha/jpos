@@ -13,6 +13,7 @@ const MENU: { href: string; label: string; ready: boolean; owner?: boolean; hide
   { href: "/shift", label: "Buka/Tutup Kasir", ready: true },
   { href: "/penjualan", label: "Penjualan", ready: true },
   { href: "/pelanggan", label: "Pelanggan", ready: true },
+  { href: "/pelanggan/poin", label: "Update Poin majoo", ready: true, owner: true },
   { href: "/printer", label: "Printer", ready: true },
   { href: "/tampil-produk", label: "Tampil Produk", ready: true, hide: true },
   { href: "/foto-produk", label: "Foto Produk", ready: true },
@@ -48,6 +49,11 @@ export function AppShell({
   const path = usePathname();
 
   useAutoLock(lockMinutes);
+  const menu = MENU.filter((m) => (!m.owner || user.role === "OWNER") && (!m.hide || canHideProducts));
+  // Menu yang aktif: alamat terpanjang yang cocok, supaya /pelanggan/poin tidak ikut menyalakan Pelanggan.
+  const active = menu
+    .filter((m) => path === m.href || path.startsWith(m.href + "/"))
+    .reduce<string | null>((a, m) => (!a || m.href.length > a.length ? m.href : a), null);
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine);
@@ -91,9 +97,9 @@ export function AppShell({
                 {outlet.name} · {user.name} ({user.role === "OWNER" ? "Owner" : "Kasir"})
               </div>
             </div>
-            {MENU.filter((m) => (!m.owner || user.role === "OWNER") && (!m.hide || canHideProducts)).map((m) =>
+            {menu.map((m) =>
               m.ready ? (
-                <Link key={m.href} href={m.href} className={path.startsWith(m.href) ? "on" : ""} onClick={() => setOpen(false)}>
+                <Link key={m.href} href={m.href} className={m.href === active ? "on" : ""} onClick={() => setOpen(false)}>
                   {m.label}
                 </Link>
               ) : (
