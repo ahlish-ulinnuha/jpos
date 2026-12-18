@@ -2,6 +2,7 @@ import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { LEVEL_EXTRA_SKU } from "@/lib/racikan";
 import { jakartaNow, toPromoRule } from "@/lib/promo";
+import { getReceiptLogo } from "@/lib/receipt-logo";
 import { Kasir } from "./kasir";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ const SOLD_DAYS = 30;
 export default async function KasirPage() {
   const session = await requireSession();
   const since = new Date(Date.now() - SOLD_DAYS * 86_400_000);
-  const [categories, products, options, shift, levelExtra, sold] = await Promise.all([
+  const [categories, products, options, shift, levelExtra, sold, receiptLogo] = await Promise.all([
     db.category.findMany({ where: { visible: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true } }),
     db.product.findMany({
       // Produk yang disembunyikan di outlet ini (misal habis) tidak tampil di Kasir.
@@ -29,6 +30,7 @@ export default async function KasirPage() {
       where: { sale: { outletId: session.outletId, status: "PAID", createdAt: { gte: since } } },
       _sum: { qty: true },
     }),
+    getReceiptLogo(session.outletId),
   ]);
   // Promo aktif untuk outlet ini yang belum berakhir; jam/hari dicek lagi di tablet saat menghitung.
   const today = jakartaNow().date;
@@ -51,6 +53,7 @@ export default async function KasirPage() {
       rasaOptions={options.filter((o) => o.type === "RASA").map((o) => o.name)}
       levelOptions={options.filter((o) => o.type === "LEVEL").map((o) => o.name)}
       shiftOpen={!!shift}
+      receiptLogo={receiptLogo}
       outletId={session.outletId}
       promos={promos}
       bonusProducts={bonusProducts.map((p) => ({ productId: p.id, name: p.name, price: p.price, category: p.category.name }))}

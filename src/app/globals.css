@@ -131,6 +131,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .done-wrap{flex:1;overflow:auto;padding:20px 16px;display:grid;gap:14px;justify-items:center;align-content:start;background:var(--blush)}
 .done-wrap h2{margin:0;font:700 24px var(--head);color:var(--grn)}
 .rcpt{background:#fff;color:#111;width:max-content;max-width:100%;overflow-x:auto;font:12px/1.35 ui-monospace,Menlo,Consolas,monospace;padding:14px 12px;box-shadow:0 6px 18px rgba(60,20,20,.08);white-space:pre}
+.rcpt-logo{display:block;margin:0 auto 6px;image-rendering:pixelated;max-width:100%}
 .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:99px;font:600 16px var(--head);text-decoration:none}
 .btn.primary{background:var(--red);color:#fff;box-shadow:0 6px 14px rgba(148,35,35,.22)}
@@ -393,3 +394,6 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .lrow.off{opacity:.65}
 .lrow>span:first-child{text-align:left}
 .sum em.disc{display:block;font-style:normal;font-size:12px;color:var(--grn);margin-top:2px}
+.logo-form .logo-preview{display:grid;justify-items:center;gap:6px;background:#fafafa;border:1px dashed var(--line);border-radius:12px;padding:14px}
+.logo-form .logo-preview img{image-rendering:pixelated;background:#fff}
+.logo-form>.full:first-child{display:grid;gap:4px}

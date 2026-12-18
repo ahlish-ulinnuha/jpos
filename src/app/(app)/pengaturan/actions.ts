@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { checkLogo } from "@/lib/logo";
 import { CODE_RE, normCode } from "@/lib/order-number";
 
 const MAX_LINES = 8;
@@ -52,4 +53,23 @@ export async function saveReceiptSettings(form: FormData) {
   ]);
   revalidatePath("/pengaturan");
   redirect(`/pengaturan?ok=${encodeURIComponent("Pengaturan disimpan")}`);
+}
+
+/** Simpan logo struk outlet ini (sudah diubah jadi hitam-putih di browser). */
+export async function saveReceiptLogo(logo: { width: number; height: number; bits: string; png: string }): Promise<{ ok: true } | { ok: false; error: string }> {
+  const session = await requireOwner();
+  const error = checkLogo(logo);
+  if (error) return { ok: false, error };
+  if (typeof logo.png !== "string" || !logo.png.startsWith("data:image/png;base64,") || logo.png.length > 400_000)
+    return { ok: false, error: "Gambar pratinjau rusak" };
+  const data = { width: logo.width, height: logo.height, bits: logo.bits, png: logo.png };
+  await db.receiptLogo.upsert({ where: { outletId: session.outletId }, create: { outletId: session.outletId, ...data }, update: data });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function deleteReceiptLogo(): Promise<void> {
+  const session = await requireOwner();
+  await db.receiptLogo.deleteMany({ where: { outletId: session.outletId } });
+  revalidatePath("/", "layout");
 }

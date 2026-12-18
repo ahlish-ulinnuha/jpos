@@ -6,6 +6,7 @@
  * lewat RawBT. Pengaturan disimpan per tablet (localStorage), karena tiap tablet punya printernya sendiri.
  */
 
+import type { ReceiptLogo } from "./logo";
 import { escpos, rawbtBytesUrl } from "./receipt";
 
 export type PrintMode = "bluetooth" | "rawbt";
@@ -138,9 +139,12 @@ async function sendBle(bytes: Uint8Array) {
   }
 }
 
-/** Cetak satu atau beberapa teks (misal struk lalu dapur), masing-masing dipotong sendiri. */
-export async function printTexts(texts: string[], mode = loadPrinterSettings().mode) {
-  const parts = texts.map(escpos);
+/**
+ * Cetak satu atau beberapa teks (misal struk lalu dapur), masing-masing dipotong sendiri. `logo` dicetak di
+ * atas teks pertama saja (struk), bukan di cetakan dapur.
+ */
+export async function printTexts(texts: string[], logo?: ReceiptLogo | null, mode = loadPrinterSettings().mode) {
+  const parts = texts.map((t, i) => escpos(t, i === 0 ? logo : null));
   const bytes = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
   parts.reduce((at, p) => (bytes.set(p, at), at + p.length), 0);
   if (mode === "rawbt") {
