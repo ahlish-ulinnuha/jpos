@@ -7,6 +7,7 @@ import { ReceiptView } from "@/components/receipt-view";
 import { kitchenText, receiptText } from "@/lib/receipt";
 import { PrintButtons } from "@/components/print-buttons";
 import { saleToReceipt } from "@/lib/receipt-data";
+import { getReceiptLogo } from "@/lib/receipt-logo";
 import { Flash, type FlashParams } from "@/components/flash";
 import { voidSale } from "../actions";
 
@@ -20,6 +21,7 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
   });
   if (!sale) notFound();
   const receipt = saleToReceipt(sale, sale.outlet);
+  const logo = await getReceiptLogo(sale.outletId);
   const text = receiptText(receipt);
   return (
     <div className="page">
@@ -37,9 +39,9 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
       <Flash ok={sp.ok} error={sp.error} />
       <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
         <div style={{ display: "grid", gap: 12, justifyItems: "center" }}>
-          <ReceiptView text={text} />
+          <ReceiptView text={text} logo={logo} />
           {sale.status === "PAID" && (
-            <PrintButtons receipt={text} kitchen={kitchenText(receipt)} receiptLabel="Cetak Ulang Struk" />
+            <PrintButtons receipt={text} kitchen={kitchenText(receipt)} receiptLabel="Cetak Ulang Struk" logo={logo} />
           )}
         </div>
         {sale.status === "PAID" && session.role === "OWNER" && (

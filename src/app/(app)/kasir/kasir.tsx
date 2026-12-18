@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { OPEN_HELD_EVENT } from "@/components/app-shell";
+import type { ReceiptLogoView } from "@/lib/logo";
 import type { ReceiptData } from "@/lib/receipt";
 import type { PaymentEntry } from "@/lib/payment";
 import { checkout, claimHeldOrder, deleteHeldOrder, holdOrder, listHeldOrders, releaseHeldOrder, type HeldOrder } from "./actions";
@@ -47,6 +48,7 @@ export function Kasir({
   outletId,
   promos,
   bonusProducts,
+  receiptLogo,
 }: {
   categories: string[];
   products: KasirProduct[];
@@ -60,6 +62,8 @@ export function Kasir({
   /** Promo per produk yang aktif di outlet ini. */
   promos: PromoRule[];
   bonusProducts: Omit<CartLine, "qty">[];
+  /** Logo di atas struk (Pengaturan), atau null. */
+  receiptLogo: ReceiptLogoView | null;
 }) {
   const toast = useToast();
   const [cat, setCat] = useState(ALL);
@@ -345,6 +349,7 @@ export function Kasir({
     return (
       <Struk
         receipt={receipt}
+        logo={receiptLogo}
         onNew={() => {
           clear();
           setReceipt(null);

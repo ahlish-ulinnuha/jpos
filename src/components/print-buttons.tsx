@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import type { ReceiptLogo } from "@/lib/logo";
 import { loadPrinterSettings, NeedPairing, pairPrinter, printTexts, type PrinterSettings } from "@/lib/printer";
 import { useToast } from "./toast";
 
@@ -9,21 +10,34 @@ import { useToast } from "./toast";
  * Tombol Cetak Struk / Cetak Dapur. Mencetak langsung ke printer Bluetooth (atau lewat RawBT bila dipilih
  * di halaman Printer). `auto` mencetak sendiri sekali saat tampil, sesuai pengaturan cetak otomatis.
  */
-export function PrintButtons({ receipt, kitchen, auto = false, receiptLabel = "Cetak Struk" }: { receipt: string; kitchen?: string; auto?: boolean; receiptLabel?: string }) {
+export function PrintButtons({
+  receipt,
+  kitchen,
+  auto = false,
+  receiptLabel = "Cetak Struk",
+  logo,
+}: {
+  receipt: string;
+  kitchen?: string;
+  auto?: boolean;
+  receiptLabel?: string;
+  /** Logo di atas struk (dari Pengaturan); tidak dicetak di cetakan dapur. */
+  logo?: ReceiptLogo | null;
+}) {
   const toast = useToast();
   const [settings, setSettings] = useState<PrinterSettings | null>(null);
   const [busy, setBusy] = useState(false);
-  const [pending, setPending] = useState<string[] | null>(null);
+  const [pending, setPending] = useState<{ texts: string[]; withLogo: boolean } | null>(null);
   const autoDone = useRef(false);
 
-  async function run(texts: string[], label: string) {
+  async function run(texts: string[], label: string, withLogo: boolean) {
     setBusy(true);
     try {
-      await printTexts(texts);
+      await printTexts(texts, withLogo ? logo : null);
       setPending(null);
       if (loadPrinterSettings().mode === "bluetooth") toast(`${label} dicetak`);
     } catch (e) {
-      if (e instanceof NeedPairing) setPending(texts);
+      if (e instanceof NeedPairing) setPending({ texts, withLogo });
       toast(e instanceof Error ? e.message : "Gagal mencetak");
     } finally {
       setBusy(false);
@@ -42,7 +56,7 @@ export function PrintButtons({ receipt, kitchen, auto = false, receiptLabel = "C
       return;
     }
     setBusy(false);
-    if (pending) await run(pending, "Struk");
+    if (pending) await run(pending.texts, "Struk", pending.withLogo);
   }
 
   useEffect(() => {
@@ -51,7 +65,7 @@ export function PrintButtons({ receipt, kitchen, auto = false, receiptLabel = "C
     if (!auto || autoDone.current) return;
     autoDone.current = true;
     const texts = [...(s.autoReceipt ? [receipt] : []), ...(s.autoKitchen && kitchen ? [kitchen] : [])];
-    if (texts.length) void run(texts, "Struk");
+    if (texts.length) void run(texts, "Struk", s.autoReceipt);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -64,12 +78,12 @@ export function PrintButtons({ receipt, kitchen, auto = false, receiptLabel = "C
             Hubungkan Printer
           </button>
         ) : (
-          <button className="btn primary" onClick={() => run([receipt], "Struk")} disabled={busy}>
+          <button className="btn primary" onClick={() => run([receipt], "Struk", true)} disabled={busy}>
             {busy ? "Mencetak…" : receiptLabel}
           </button>
         )}
         {kitchen && (
-          <button className="btn ghost" onClick={() => run([kitchen], "Cetakan dapur")} disabled={busy}>
+          <button className="btn ghost" onClick={() => run([kitchen], "Cetakan dapur", false)} disabled={busy}>
             Cetak Dapur
           </button>
         )}

@@ -5,16 +5,19 @@ import { kitchenText, receiptText } from "@/lib/receipt";
 import { orderNumber } from "@/lib/order-number";
 import { saleToReceipt } from "@/lib/receipt-data";
 import { Flash, type FlashParams } from "@/components/flash";
+import { getReceiptLogo } from "@/lib/receipt-logo";
 import { saveReceiptSettings } from "./actions";
+import { LogoForm } from "./logo-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function PengaturanPage({ searchParams }: { searchParams: FlashParams }) {
   const session = await requireOwner();
   const sp = await searchParams;
-  const [outlet, categories] = await Promise.all([
+  const [outlet, categories, logo] = await Promise.all([
     db.outlet.findUniqueOrThrow({ where: { id: session.outletId } }),
     db.category.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+    getReceiptLogo(session.outletId),
   ]);
   const defaultHeader = [outlet.brand.toUpperCase(), outlet.name, outlet.tagline].filter(Boolean).join("\n");
 
@@ -53,6 +56,8 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
       </div>
       <Flash ok={sp.ok} error={sp.error} />
       <div className="settings">
+        <div style={{ display: "grid", gap: 20, minWidth: 0 }}>
+        <LogoForm current={logo} />
         <form className="form" action={saveReceiptSettings}>
           <label className="full">
             Kepala struk
@@ -116,9 +121,10 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
             </button>
           </div>
         </form>
+        </div>
         <div>
           <h2 className="ptitle">Contoh struk</h2>
-          <ReceiptView text={receiptText(sample)} />
+          <ReceiptView text={receiptText(sample)} logo={logo} />
           <h2 className="ptitle" style={{ marginTop: 18 }}>Contoh cetakan dapur</h2>
           <ReceiptView text={kitchenText(sample)} />
         </div>

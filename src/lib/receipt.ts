@@ -1,3 +1,4 @@
+import { logoEscpos, toBase64, type ReceiptLogo } from "./logo";
 import { num, rp } from "./money";
 
 export type ReceiptData = {
@@ -149,8 +150,8 @@ export function receiptText(r: ReceiptData): string {
   return lines.join("\n");
 }
 
-/** Ubah teks struk menjadi perintah ESC/POS (init, teks, feed, potong). Karakter non-ASCII diganti "?". */
-export function escpos(text: string): Uint8Array {
+/** Ubah teks struk menjadi perintah ESC/POS (init, logo, teks, feed, potong). Karakter non-ASCII diganti "?". */
+export function escpos(text: string, logo?: ReceiptLogo | null): Uint8Array {
   const ascii = (s: string) =>
     Array.from(s, (c) => {
       const code = c.charCodeAt(0);
@@ -161,13 +162,7 @@ export function escpos(text: string): Uint8Array {
     // Baris bertanda BOLD: ESC E 1 ... ESC E 0.
     return line.startsWith(BOLD) ? [...nl, 0x1b, 0x45, 1, ...ascii(line.slice(1)), 0x1b, 0x45, 0] : [...nl, ...ascii(line)];
   });
-  return Uint8Array.from([0x1b, 0x40, ...body, 0x1d, 0x56, 0x42, 0x00]);
-}
-
-function toBase64(bytes: Uint8Array): string {
-  let s = "";
-  bytes.forEach((b) => (s += String.fromCharCode(b)));
-  return btoa(s);
+  return Uint8Array.from([0x1b, 0x40, ...(logo ? logoEscpos(logo) : []), ...body, 0x1d, 0x56, 0x42, 0x00]);
 }
 
 /** Tautan intent Android yang membuka aplikasi RawBT dan langsung mencetak ke printer Bluetooth. */
