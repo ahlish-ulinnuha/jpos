@@ -29,7 +29,11 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
         <div>
           <h1>{sale.number}</h1>
           <p>
-            {sale.status === "VOID" ? `Dibatalkan ${sale.voidedAt ? fmtDateTime(sale.voidedAt) : ""}: ${sale.voidReason ?? ""}` : `Dibayar ${fmtDateTime(sale.paidAt ?? sale.createdAt)}`}
+            {sale.status === "VOID"
+              ? `Dibatalkan ${sale.voidedAt ? fmtDateTime(sale.voidedAt) : ""}${sale.voidedByName ? ` oleh ${sale.voidedByName}` : ""}${
+                  sale.voidApprovedByName && sale.voidApprovedByName !== sale.voidedByName ? `, disetujui ${sale.voidApprovedByName}` : ""
+                }: ${sale.voidReason ?? ""}`
+              : `Dibayar ${fmtDateTime(sale.paidAt ?? sale.createdAt)}`}
           </p>
         </div>
         <Link className="btn ghost" href="/penjualan">
@@ -44,14 +48,21 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
             <PrintButtons receipt={text} kitchen={kitchenText(receipt)} receiptLabel="Cetak Ulang Struk" logo={logo} />
           )}
         </div>
-        {sale.status === "PAID" && session.role === "OWNER" && (
+        {sale.status === "PAID" && (
           <form className="form" style={{ flex: 1, minWidth: 260, gridTemplateColumns: "1fr" }} action={voidSale.bind(null, sale.id)}>
             <label>
               Batalkan transaksi
-              <input name="reason" placeholder="Alasan, misal: salah input" required />
+              <input name="reason" placeholder="Alasan, misal: salah input" required maxLength={200} />
             </label>
+            {session.role !== "OWNER" && (
+              <label>
+                PIN Owner (persetujuan admin)
+                <input name="adminPin" type="password" inputMode="numeric" pattern="\d{6}" maxLength={6} autoComplete="off" placeholder="6 angka" required />
+                <small>Pembatalan oleh kasir harus disetujui Owner. Minta Owner mengetik PIN-nya di sini.</small>
+              </label>
+            )}
             <div className="note" style={{ textAlign: "left" }}>
-              Transaksi yang dibatalkan tidak dihitung di laporan, dan stok produk yang dipantau dikembalikan.
+              Transaksi yang dibatalkan tidak dihitung di laporan, stok produk yang dipantau dikembalikan, dan poin pelanggan dari transaksi ini ditarik.
             </div>
             <div className="actions">
               <button className="btn ghost" type="submit" style={{ color: "#b42318" }}>
