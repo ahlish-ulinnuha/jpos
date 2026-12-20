@@ -2,19 +2,40 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireOwner } from "@/lib/auth";
+import bcrypt from "bcryptjs";
+import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { changeStock } from "@/lib/stock";
 
+/** Owner aktif yang PIN-nya cocok, untuk persetujuan admin. */
+async function approvingOwner(pin: string): Promise<string | null> {
+  if (!/^\d{6}$/.test(pin)) return null;
+  const owners = await db.user.findMany({ where: { active: true, role: "OWNER" }, select: { name: true, pinHash: true } });
+  for (const o of owners) if (await bcrypt.compare(pin, o.pinHash)) return o.name;
+  // Jeda singkat agar tebakan PIN beruntun lebih lambat.
+  await new Promise((r) => setTimeout(r, 400));
+  return null;
+}
+
+/**
+ * Batalkan transaksi yang sudah dibayar. Owner bisa langsung; kasir perlu persetujuan admin, yaitu PIN
+ * salah satu Owner diketik di tablet saat itu juga.
+ */
 export async function voidSale(id: string, form: FormData) {
-  const session = await requireOwner();
-  const reason = String(form.get("reason") ?? "").trim();
+  const session = await requireSession();
+  const reason = String(form.get("reason") ?? "").trim().slice(0, 200);
   const self = `/penjualan/${id}`;
   if (!reason) redirect(`${self}?error=${encodeURIComponent("Tulis alasan pembatalan")}`);
+  let approver = session.name;
+  if (session.role !== "OWNER") {
+    const ok = await approvingOwner(String(form.get("adminPin") ?? "").trim());
+    if (!ok) redirect(`${self}?error=${encodeURIComponent("PIN admin salah. Minta Owner mengetik PIN-nya untuk menyetujui pembatalan.")}`);
+    approver = ok;
+  }
   await db.$transaction(async (tx) => {
     const sale = await tx.sale.findFirst({ where: { id, outletId: session.outletId, status: "PAID" }, include: { items: { include: { product: true } } } });
     if (!sale) throw new Error("Transaksi tidak ditemukan atau sudah dibatalkan");
-    await tx.sale.update({ where: { id }, data: { status: "VOID", voidedAt: new Date(), voidReason: reason } });
+    await tx.sale.update({ where: { id }, data: { status: "VOID", voidedAt: new Date(), voidReason: reason, voidedByName: session.name, voidApprovedByName: approver } });
     // Poin yang didapat dari transaksi ini ditarik lagi.
     if (sale.customerId && sale.pointsEarned > 0) {
       await tx.customer.update({ where: { id: sale.customerId }, data: { points: { decrement: sale.pointsEarned } } });
