@@ -23,13 +23,12 @@ export async function openShift(form: FormData) {
 
 export async function closeShift(form: FormData) {
   const session = await requireSession();
-  const counted = parseRupiah(String(form.get("countedCash") ?? ""));
-  if (counted === null || Number.isNaN(counted)) back("error", "Isi jumlah uang hasil hitung di laci");
   const open = await db.shift.findFirst({ where: { outletId: session.outletId, closedAt: null } });
   if (!open) back("error", "Tidak ada kasir yang sedang buka");
   const held = await db.sale.count({ where: { outletId: session.outletId, status: "HELD" } });
   if (held && form.get("ignoreHeld") !== "on") back("error", `Masih ada ${held} order di Daftar Order. Selesaikan dulu atau centang "tetap tutup".`);
-  await db.shift.update({ where: { id: open.id }, data: { closedAt: new Date(), countedCash: counted, note: String(form.get("note") ?? "").trim() || null } });
+  await db.shift.update({ where: { id: open.id }, data: { closedAt: new Date(), note: String(form.get("note") ?? "").trim() || null } });
   revalidatePath("/kasir");
-  redirect(`/shift/${open.id}?ok=${encodeURIComponent("Kasir ditutup. Cetak laporannya di bawah.")}`);
+  // Tanpa hitung uang di laci: langsung tutup, lalu laporan dicetak otomatis.
+  redirect(`/shift/${open.id}?cetak=1&ok=${encodeURIComponent("Kasir ditutup. Laporan sedang dicetak.")}`);
 }

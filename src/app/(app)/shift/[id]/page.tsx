@@ -33,7 +33,7 @@ export default async function ShiftReportPage({ params, searchParams }: { params
       <Flash ok={sp.ok} error={sp.error} />
       <div style={{ display: "grid", gap: 12, justifyItems: "center" }}>
         <div className="rcpt">{text}</div>
-        <PrintButtons receipt={text} receiptLabel="Cetak Laporan" />
+        <PrintButtons receipt={text} receiptLabel="Cetak Laporan" autoAlways={!!r.closedAt && sp.cetak === "1"} />
       </div>
     </div>
   );

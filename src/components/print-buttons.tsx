@@ -16,6 +16,7 @@ export function PrintButtons({
   auto = false,
   receiptLabel = "Cetak Struk",
   logo,
+  autoAlways = false,
 }: {
   receipt: string;
   kitchen?: string;
@@ -23,6 +24,8 @@ export function PrintButtons({
   receiptLabel?: string;
   /** Logo di atas struk (dari Pengaturan); tidak dicetak di cetakan dapur. */
   logo?: ReceiptLogo | null;
+  /** Cetak `receipt` sekali saat tampil, tanpa melihat pengaturan cetak otomatis (misal laporan tutup kasir). */
+  autoAlways?: boolean;
 }) {
   const toast = useToast();
   const [settings, setSettings] = useState<PrinterSettings | null>(null);
@@ -62,8 +65,9 @@ export function PrintButtons({
   useEffect(() => {
     const s = loadPrinterSettings();
     setSettings(s);
-    if (!auto || autoDone.current) return;
+    if ((!auto && !autoAlways) || autoDone.current) return;
     autoDone.current = true;
+    if (autoAlways) return void run([receipt], "Laporan", true);
     const texts = [...(s.autoReceipt ? [receipt] : []), ...(s.autoKitchen && kitchen ? [kitchen] : [])];
     if (texts.length) void run(texts, "Struk", s.autoReceipt);
     // eslint-disable-next-line react-hooks/exhaustive-deps

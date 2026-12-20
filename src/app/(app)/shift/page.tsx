@@ -121,11 +121,7 @@ export default async function ShiftPage({ searchParams }: { searchParams: FlashP
               </table>
             </div>
           )}
-          <label>
-            Uang hasil hitung di laci (Rp)
-            <input name="countedCash" inputMode="numeric" required />
-          </label>
-          <label>
+          <label className="full">
             Catatan
             <input name="note" placeholder="Opsional" />
           </label>
@@ -137,7 +133,7 @@ export default async function ShiftPage({ searchParams }: { searchParams: FlashP
               Laporan sementara
             </Link>
             <button className="btn primary" type="submit">
-              Tutup Kasir
+              Tutup Kasir &amp; Cetak Laporan
             </button>
           </div>
         </form>
