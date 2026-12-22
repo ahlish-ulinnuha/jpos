@@ -25,8 +25,11 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
           <Link className="btn ghost" href={`/laporan/produk?dari=${from}&sampai=${to}`}>
             Penjualan Produk
           </Link>
-          <a className="btn ghost" href={csv} download>
-            Unduh CSV
+          <a className="btn primary" href={csv} download>
+            Ekspor Excel
+          </a>
+          <a className="btn ghost" href={`${csv}&format=csv`} download>
+            CSV
           </a>
         </div>
       </div>

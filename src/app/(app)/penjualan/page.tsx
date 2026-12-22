@@ -29,6 +29,16 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
             {fmtDate(day)} · {paid.length} transaksi · {rp(paid.reduce((a, s) => a + s.total, 0))}
           </p>
         </div>
+        {session.role === "OWNER" && (
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <a className="btn primary" href={`/penjualan/ekspor?${new URLSearchParams({ tanggal: day, ...(q ? { q } : {}) })}`} download>
+              Ekspor Excel
+            </a>
+            <a className="btn ghost" href={`/penjualan/ekspor?${new URLSearchParams({ tanggal: day, ...(q ? { q } : {}), format: "csv" })}`} download>
+              CSV
+            </a>
+          </div>
+        )}
       </div>
       <form className="filters" method="get">
         <input type="date" name="tanggal" defaultValue={day} aria-label="Tanggal" style={{ flex: "none", minWidth: 0 }} />
