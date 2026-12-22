@@ -38,11 +38,11 @@ export default async function AkunEditPage({ params, searchParams }: { params: P
           Peran
           <select name="role" defaultValue={u?.role ?? "KASIR"}>
             <option value="KASIR">Kasir</option>
-            <option value="OWNER">Owner (semua outlet, bisa buka Laporan, Produk, Pengaturan)</option>
+            <option value="OWNER">Admin (semua outlet, bisa buka Laporan, Produk, Pengaturan)</option>
           </select>
         </label>
         <fieldset className="full owner-only">
-          <legend className="ptitle">Login Owner dengan email (opsional)</legend>
+          <legend className="ptitle">Login Admin dengan email (opsional)</legend>
           <label>
             Email
             <input name="email" type="email" defaultValue={u?.email ?? ""} placeholder="nama@email.com" maxLength={120} autoComplete="off" />
@@ -52,7 +52,7 @@ export default async function AkunEditPage({ params, searchParams }: { params: P
             <input name="password" type="password" minLength={MIN_PASSWORD} maxLength={72} autoComplete="new-password" />
           </label>
           <div className="note full" style={{ textAlign: "left" }}>
-            Hanya untuk peran Owner. Owner bisa masuk di halaman <b>/auth/login</b> dari HP atau laptop, tanpa login outlet. Kosongkan email untuk mematikan login email.
+            Hanya untuk peran Admin. Admin bisa masuk di halaman <b>/auth/login</b> dari HP atau laptop, tanpa login outlet. Kosongkan email untuk mematikan login email.
           </div>
         </fieldset>
         {u && (

@@ -19,6 +19,7 @@ const MENU: { href: string; label: string; ready: boolean; owner?: boolean; hide
   { href: "/foto-produk", label: "Foto Produk", ready: true },
   { href: "/dashboard", label: "Dashboard", ready: true, owner: true },
   { href: "/laporan", label: "Laporan", ready: true, owner: true },
+  { href: "/laporan/produk", label: "Penjualan Produk", ready: true, owner: true },
   { href: "/produk", label: "Produk", ready: true, owner: true },
   { href: "/kategori", label: "Kategori", ready: true, owner: true },
   { href: "/promo", label: "Promo", ready: true, owner: true },
@@ -94,7 +95,7 @@ export function AppShell({
               <Image src="/logo.png" alt="" width={56} height={56} />
               <b>{outlet.brand}</b>
               <div className="note" style={{ textAlign: "left", padding: 0 }}>
-                {outlet.name} · {user.name} ({user.role === "OWNER" ? "Owner" : "Kasir"})
+                {outlet.name} · {user.name} ({user.role === "OWNER" ? "Admin" : "Kasir"})
               </div>
             </div>
             {menu.map((m) =>

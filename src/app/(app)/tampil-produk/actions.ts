@@ -16,7 +16,7 @@ export async function canHideProducts(outletId: string, role: string): Promise<b
 /** Sembunyikan atau tampilkan lagi satu produk di layar Kasir outlet ini. */
 export async function setProductHidden(productId: string, hidden: boolean): Promise<Result> {
   const session = await requireSession();
-  if (!(await canHideProducts(session.outletId, session.role))) return { ok: false, error: "Akses ini sedang ditutup Owner" };
+  if (!(await canHideProducts(session.outletId, session.role))) return { ok: false, error: "Akses ini sedang ditutup Admin" };
   const key = { outletId_productId: { outletId: session.outletId, productId } };
   if (hidden) {
     await db.hiddenProduct.upsert({ where: key, create: { outletId: session.outletId, productId, hiddenBy: session.name }, update: {} });

@@ -21,9 +21,14 @@ export default async function LaporanPage({ searchParams }: { searchParams: Prom
           <h1>Laporan</h1>
           <p>{from === to ? fmtDate(from) : `${fmtDate(from)} s/d ${fmtDate(to)}`}</p>
         </div>
-        <a className="btn ghost" href={csv} download>
-          Unduh CSV
-        </a>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Link className="btn ghost" href={`/laporan/produk?dari=${from}&sampai=${to}`}>
+            Penjualan Produk
+          </Link>
+          <a className="btn ghost" href={csv} download>
+            Unduh CSV
+          </a>
+        </div>
       </div>
       <form className="filters" method="get">
         <label className="inline">

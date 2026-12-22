@@ -56,9 +56,9 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
             </label>
             {session.role !== "OWNER" && (
               <label>
-                PIN Owner (persetujuan admin)
+                PIN Admin (persetujuan)
                 <input name="adminPin" type="password" inputMode="numeric" pattern="\d{6}" maxLength={6} autoComplete="off" placeholder="6 angka" required />
-                <small>Pembatalan oleh kasir harus disetujui Owner. Minta Owner mengetik PIN-nya di sini.</small>
+                <small>Pembatalan oleh kasir harus disetujui Admin. Minta Admin mengetik PIN-nya di sini.</small>
               </label>
             )}
             <div className="note" style={{ textAlign: "left" }}>

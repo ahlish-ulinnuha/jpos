@@ -286,7 +286,7 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .doutlet select{font:inherit;font-size:15px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
 .dnav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg a{padding:8px 18px;font-weight:600;color:var(--ink)}
+.seg a{padding:8px 18px;font-weight:600;color:var(--ink);text-decoration:none}
 .seg a+a{border-left:1px solid var(--line)}
 .seg a.on{background:var(--red);color:#fff}
 .step{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -397,3 +397,15 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .logo-form .logo-preview{display:grid;justify-items:center;gap:6px;background:#fafafa;border:1px dashed var(--line);border-radius:12px;padding:14px}
 .logo-form .logo-preview img{image-rendering:pixelated;background:#fff}
 .logo-form>.full:first-child{display:grid;gap:4px}
+.pchart-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.pchart-head h2{margin:0 auto 0 0}
+.mlegend{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:10px}
+.mlegend button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-weight:600;cursor:pointer}
+.mlegend i{width:28px;height:4px;border-radius:4px}
+.mlegend span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mlegend b{color:var(--mute);font-size:18px;line-height:1}
+.mlegend .off{opacity:.45}
+.pcards .card{border-bottom:4px solid var(--c,var(--red))}
+.pcards .c1{--c:#3fbf9b}.pcards .c2{--c:#3b82f6}.pcards .c3{--c:#6d32d6}.pcards .c4{--c:#ee7b30}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-weight:600;color:var(--mute)}
+.list tfoot th{border-top:2px solid var(--line);padding:12px}

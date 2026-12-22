@@ -38,7 +38,7 @@ export function OwnerLoginForm() {
       <button type="button" className="forgot" onClick={() => setForgot((v) => !v)}>
         Lupa kata sandi?
       </button>
-      {forgot && <p className="hint">Masuk dengan PIN Owner di layar kasir, lalu buka menu Akun untuk mengganti kata sandi.</p>}
+      {forgot && <p className="hint">Masuk dengan PIN Admin di layar kasir, lalu buka menu Akun untuk mengganti kata sandi.</p>}
       <div className="err" role="alert">
         {pending ? "Memeriksa…" : state.error}
       </div>

@@ -62,7 +62,7 @@ export default async function PelangganEditPage({ params, searchParams }: { para
           <label>
             Saldo poin
             <input name="points" inputMode="numeric" pattern="\d*" defaultValue={c?.points ?? 0} />
-            <small>Hanya Owner yang bisa mengubah poin.</small>
+            <small>Hanya Admin yang bisa mengubah poin.</small>
           </label>
         )}
         <div className="actions">

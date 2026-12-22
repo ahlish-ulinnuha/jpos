@@ -35,9 +35,9 @@ export async function saveUser(id: string | null, form: FormData) {
 
   // Jangan sampai outlet tanpa Owner aktif, atau Owner mengunci dirinya sendiri.
   if (current && current.role === "OWNER" && (role !== "OWNER" || !active)) {
-    if (current.id === session.userId) back(self, "error", "Tidak bisa menonaktifkan atau menurunkan akun Owner yang sedang dipakai");
+    if (current.id === session.userId) back(self, "error", "Tidak bisa menonaktifkan atau menurunkan akun Admin yang sedang dipakai");
     const owners = await db.user.count({ where: { role: "OWNER", active: true } });
-    if (owners <= 1) back(self, "error", "Harus ada minimal satu Owner aktif");
+    if (owners <= 1) back(self, "error", "Harus ada minimal satu Admin aktif");
   }
   if (pin && WEAK_PINS.has(pin)) back(self, "error", "PIN terlalu mudah ditebak, pilih 6 angka lain");
   if (pin && active && (await pinTaken(current?.outletId ?? session.outletId, role, pin, id))) back(self, "error", "PIN sudah dipakai akun lain, pilih PIN berbeda");

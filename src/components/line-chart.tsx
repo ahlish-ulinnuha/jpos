@@ -5,7 +5,7 @@ export function shortRp(v: number): string {
   return String(v);
 }
 
-function niceMax(max: number): number {
+export function niceMax(max: number): number {
   if (max <= 0) return 100_000;
   const raw = max / 4;
   const pow = 10 ** Math.floor(Math.log10(raw));
@@ -14,7 +14,7 @@ function niceMax(max: number): number {
 }
 
 /** Garis halus tanpa melewati titik data (monotone cubic), agar tidak pernah turun di bawah 0. */
-function smoothPath(pts: [number, number][]): string {
+export function smoothPath(pts: [number, number][]): string {
   if (pts.length < 2) return "";
   const n = pts.length;
   const d = pts.slice(1).map(([x, y], i) => (y - pts[i][1]) / (x - pts[i][0]));
