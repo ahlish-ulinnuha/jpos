@@ -6,7 +6,7 @@ import { loadReportSales, reportPeriod } from "@/lib/report-query";
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
-  if (!session || session.role !== "OWNER") return new NextResponse("Khusus Owner", { status: 403 });
+  if (!session || session.role !== "OWNER") return new NextResponse("Khusus Admin", { status: 403 });
   const { from, to } = reportPeriod(Object.fromEntries(req.nextUrl.searchParams));
   const sales = await loadReportSales(session.outletId, from, to);
   const rows: (string | number | null)[][] = [

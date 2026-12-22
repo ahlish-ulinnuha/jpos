@@ -29,7 +29,7 @@ export async function voidSale(id: string, form: FormData) {
   let approver = session.name;
   if (session.role !== "OWNER") {
     const ok = await approvingOwner(String(form.get("adminPin") ?? "").trim());
-    if (!ok) redirect(`${self}?error=${encodeURIComponent("PIN admin salah. Minta Owner mengetik PIN-nya untuk menyetujui pembatalan.")}`);
+    if (!ok) redirect(`${self}?error=${encodeURIComponent("PIN admin salah. Minta Admin mengetik PIN-nya untuk menyetujui pembatalan.")}`);
     approver = ok;
   }
   await db.$transaction(async (tx) => {

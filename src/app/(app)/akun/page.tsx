@@ -44,7 +44,7 @@ export default async function AkunPage({ searchParams }: { searchParams: FlashPa
                   {u.id === session.userId && <small style={{ color: "var(--mute)" }}> (Anda)</small>}
                 </td>
                 <td>{u.code}</td>
-                <td>{u.role === "OWNER" ? "Owner" : "Kasir"}</td>
+                <td>{u.role === "OWNER" ? "Admin" : "Kasir"}</td>
                 <td>{u.sales[0]?.paidAt ? fmtDateTime(u.sales[0].paidAt) : "-"}</td>
                 <td>{u.active ? <span className="tag">Aktif</span> : <span className="tag off">Nonaktif</span>}</td>
               </tr>

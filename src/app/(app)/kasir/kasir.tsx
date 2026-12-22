@@ -139,7 +139,7 @@ export function Kasir({
 
   useEffect(() => {
     if (params.get("akses")) {
-      toast("Halaman itu khusus untuk Owner");
+      toast("Halaman itu khusus untuk Admin");
       router.replace("/kasir");
     }
     if (params.get("daftar")) {
@@ -412,7 +412,7 @@ export function Kasir({
             disabled={refreshing}
             onClick={() => startRefresh(() => router.refresh())}
             aria-label="Muat ulang produk"
-            title="Muat ulang produk (harga, foto, produk baru dari Owner). Keranjang tidak hilang."
+            title="Muat ulang produk (harga, foto, produk baru dari Admin). Keranjang tidak hilang."
           >
             {/* Dua panah melingkar, gaya ikon "refresh" Font Awesome 4. */}
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -656,7 +656,7 @@ export function Kasir({
                     </span>
                     <span>{promoPick === "none" ? "✓" : ""}</span>
                   </button>
-                  {!promos.length && <div className="note">Belum ada promo aktif. Owner bisa membuatnya di menu Promo.</div>}
+                  {!promos.length && <div className="note">Belum ada promo aktif. Admin bisa membuatnya di menu Promo.</div>}
                 </>
               )}
               {modal === "jenis" &&

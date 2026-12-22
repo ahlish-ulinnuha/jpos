@@ -58,7 +58,7 @@ export default async function ShiftPage({ searchParams }: { searchParams: FlashP
               {activeUsers.map((u) => (
                 <li key={u.id}>
                   <b>{u.name}</b>
-                  {u.role === "OWNER" && <span className="tag off">Owner</span>}
+                  {u.role === "OWNER" && <span className="tag off">Admin</span>}
                   <span>{fmtAgo(now - u.lastSeenAt!.getTime())}</span>
                 </li>
               ))}

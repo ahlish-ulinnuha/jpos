@@ -35,7 +35,7 @@ async function main() {
     (await db.outlet.create({ data: { name: "Jagoan Gogorante", code: "GG", brand: "Seblak Jagoan", tagline: "Jagonya Seblak Prasmanan" } }));
 
   const users: [string, Role, string, string][] = [
-    ["Owner", Role.OWNER, process.env.SEED_OWNER_PIN || "123456", "OW"],
+    ["Admin", Role.OWNER, process.env.SEED_OWNER_PIN || "123456", "OW"],
     ["Kasir 1", Role.KASIR, process.env.SEED_KASIR_PIN || "111111", "K1"],
   ];
   for (const [name, role, pin, code] of users) {

@@ -6,7 +6,7 @@ import { toCsv } from "@/lib/report";
 
 export async function GET(req: NextRequest) {
   const session = await getSession();
-  if (!session || session.role !== "OWNER") return new NextResponse("Khusus Owner", { status: 403 });
+  if (!session || session.role !== "OWNER") return new NextResponse("Khusus Admin", { status: 403 });
   const f = productReportFilters(Object.fromEntries(req.nextUrl.searchParams), session.outletId);
   const r = buildProductReport(await loadProductLines(f), { grouping: f.grouping, metric: f.metric, from: f.from, to: f.to });
   const rows: (string | number | null)[][] = [

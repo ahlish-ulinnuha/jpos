@@ -92,7 +92,7 @@ export default async function PelangganPage({ searchParams }: { searchParams: Fl
             {!customers.length && (
               <tr>
                 <td colSpan={4} className="empty">
-                  {q ? "Tidak ada pelanggan yang cocok" : "Belum ada pelanggan. Owner bisa impor dari file ekspor majoo."}
+                  {q ? "Tidak ada pelanggan yang cocok" : "Belum ada pelanggan. Admin bisa impor dari file ekspor majoo."}
                 </td>
               </tr>
             )}

@@ -95,7 +95,7 @@ export function AppShell({
               <Image src="/logo.png" alt="" width={56} height={56} />
               <b>{outlet.brand}</b>
               <div className="note" style={{ textAlign: "left", padding: 0 }}>
-                {outlet.name} · {user.name} ({user.role === "OWNER" ? "Owner" : "Kasir"})
+                {outlet.name} · {user.name} ({user.role === "OWNER" ? "Admin" : "Kasir"})
               </div>
             </div>
             {menu.map((m) =>
