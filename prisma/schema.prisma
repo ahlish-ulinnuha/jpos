@@ -44,6 +44,10 @@ model Outlet {
   receiptFooter        String?
   /// Kata-kata penutup struk, satu per baris; satu dipilih acak per transaksi
   receiptMessages      String?
+  /// Bagian sendiri (misal Minuman, Snack) dicetak di atas, lalu item campur di bawah garis pembatas
+  receiptSectionsFirst Boolean         @default(false)
+  /// Judul item campur di bawah pembatas saat bagian sendiri dicetak di atas (kosong = "SEBLAK")
+  receiptMainTitle     String?
   /// Layar terkunci (minta PIN lagi) setelah sekian menit tidak dipakai; 0 = tidak pernah
   autoLockMinutes      Int             @default(5)
   /// Belanja Rp sekian = 1 poin untuk pelanggan terdaftar; 0 = poin tidak bertambah otomatis

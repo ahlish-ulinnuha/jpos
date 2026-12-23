@@ -22,6 +22,9 @@ export type ReceiptData = {
   extras?: string[];
   /** `section` diisi untuk kategori yang dicetak di bagian sendiri (misal Minuman). */
   lines: { name: string; qty: number; price: number; section?: string | null; note?: string | null }[];
+  /** Bagian sendiri dicetak lebih dulu, lalu garis pembatas dan item campur dengan judul `mainTitle`. */
+  sectionsFirst?: boolean;
+  mainTitle?: string | null;
   /** Diisi bila ada promo: total sebelum potongan, potongan, dan nama promo. */
   subtotal?: number;
   discount?: number;
@@ -92,10 +95,27 @@ function topLines(r: ReceiptData): string[] {
   return lines.length ? [...lines, ""] : [];
 }
 
-/** Item campur lebih dulu, lalu tiap bagian sendiri dengan judul rata kiri huruf besar. */
+/**
+ * Biasanya item campur lebih dulu, lalu tiap bagian sendiri dengan judul rata kiri huruf besar.
+ * Dengan `sectionsFirst`, bagian sendiri (misal Minuman, Snack) di atas, lalu garis pembatas putus-putus
+ * dan item campur dengan judulnya (default SEBLAK).
+ */
 function eachSection(r: ReceiptData, out: string[], item: (l: ReceiptData["lines"][number]) => void) {
-  r.lines.filter((l) => !l.section).forEach(item);
+  const main = r.lines.filter((l) => !l.section);
   const sections = [...new Set(r.lines.map((l) => l.section).filter((s): s is string => !!s))];
+  if (r.sectionsFirst && sections.length) {
+    sections.forEach((s, i) => {
+      if (i > 0) out.push("");
+      out.push(s.toUpperCase());
+      r.lines.filter((l) => l.section === s).forEach(item);
+    });
+    if (main.length) {
+      out.push("- ".repeat(RECEIPT_WIDTH / 2).trimEnd(), (r.mainTitle?.trim() || "Seblak").toUpperCase());
+      main.forEach(item);
+    }
+    return;
+  }
+  main.forEach(item);
   for (const s of sections) {
     out.push("", s.toUpperCase());
     r.lines.filter((l) => l.section === s).forEach(item);

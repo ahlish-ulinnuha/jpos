@@ -32,15 +32,16 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
       rasa: "Pedas Manis",
       level: "Level 3",
       note: null,
-      total: 21000,
+      total: 26000,
       createdAt: new Date(),
       paidAt: new Date(),
       items: [
         { name: "Bakso Jumbo", qty: 2, price: 5000, product: { category: cat("Frozen") } },
         { name: "Es Teh Manis", qty: 1, price: 5000, product: { category: cat("Minuman") } },
         { name: "Pudding Coklat", qty: 1, price: 6000, product: { category: cat("Dessert") } },
+        { name: "Makaroni Pedas", qty: 1, price: 5000, product: { category: cat("Snack") } },
       ],
-      payments: [{ method: "Tunai", amount: 25000 }],
+      payments: [{ method: "Tunai", amount: 30000 }],
       user: { name: session.name },
     },
     outlet,
@@ -106,7 +107,7 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
           </label>
           <fieldset className="full sections">
             <legend>Cetak di bagian sendiri</legend>
-            <small>Item dari kategori yang dicentang dicetak terpisah di bawah struk dengan judul kategorinya. Yang tidak dicentang dicetak campur.</small>
+            <small>Item dari kategori yang dicentang dicetak terpisah dengan judul kategorinya (di bawah atau di atas, lihat Urutan cetak). Yang tidak dicentang dicetak campur.</small>
             <div>
               {categories.map((c) => (
                 <label key={c.id} className="check">
@@ -114,6 +115,18 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
                 </label>
               ))}
             </div>
+            <label>
+              Urutan cetak
+              <select name="receiptSectionsFirst" defaultValue={outlet.receiptSectionsFirst ? "top" : "bottom"}>
+                <option value="bottom">Item campur dulu, bagian sendiri di bawah</option>
+                <option value="top">Bagian sendiri di atas, item campur di bawah pembatas</option>
+              </select>
+            </label>
+            <label>
+              Judul di bawah pembatas
+              <input name="receiptMainTitle" defaultValue={outlet.receiptMainTitle ?? ""} placeholder="Seblak" maxLength={30} />
+              <small>Dipakai bila bagian sendiri dicetak di atas. Urutan antar bagian (misal Minuman lalu Snack) mengikuti nomor urut di Kategori.</small>
+            </label>
           </fieldset>
           <div className="actions">
             <button className="btn primary" type="submit">
