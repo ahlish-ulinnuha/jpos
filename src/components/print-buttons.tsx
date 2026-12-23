@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { ReceiptLogo } from "@/lib/logo";
-import { loadPrinterSettings, NeedPairing, pairPrinter, printTexts, type PrinterSettings } from "@/lib/printer";
+import { loadPrinterSettings, NeedPairing, openCashDrawer, pairPrinter, printTexts, type PrinterSettings } from "@/lib/printer";
 import { useToast } from "./toast";
 
 /**
@@ -17,6 +17,7 @@ export function PrintButtons({
   receiptLabel = "Cetak Struk",
   logo,
   autoAlways = false,
+  drawer = false,
 }: {
   receipt: string;
   kitchen?: string;
@@ -26,17 +27,22 @@ export function PrintButtons({
   logo?: ReceiptLogo | null;
   /** Cetak `receipt` sekali saat tampil, tanpa melihat pengaturan cetak otomatis (misal laporan tutup kasir). */
   autoAlways?: boolean;
+  /** Layar struk transaksi baru: laci kas dibuka sekali bersama cetakan pertama, bila diaktifkan di Printer & Tablet. */
+  drawer?: boolean;
 }) {
   const toast = useToast();
   const [settings, setSettings] = useState<PrinterSettings | null>(null);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<{ texts: string[]; withLogo: boolean } | null>(null);
   const autoDone = useRef(false);
+  const drawerDone = useRef(false);
 
   async function run(texts: string[], label: string, withLogo: boolean) {
     setBusy(true);
     try {
-      await printTexts(texts, withLogo ? logo : null);
+      const pulse = drawer && !drawerDone.current && loadPrinterSettings().openDrawer;
+      await printTexts(texts, withLogo ? logo : null, undefined, pulse);
+      if (pulse) drawerDone.current = true;
       setPending(null);
       if (loadPrinterSettings().mode === "bluetooth") toast(`${label} dicetak`);
     } catch (e) {
@@ -84,6 +90,20 @@ export function PrintButtons({
         ) : (
           <button className="btn primary" onClick={() => run([receipt], "Struk", true)} disabled={busy}>
             {busy ? "Mencetak…" : receiptLabel}
+          </button>
+        )}
+        {drawer && settings?.openDrawer && (
+          <button
+            className="btn ghost"
+            disabled={busy}
+            onClick={() =>
+              void openCashDrawer().catch((e) => {
+                if (e instanceof NeedPairing) setPending({ texts: [], withLogo: false });
+                toast(e instanceof Error ? e.message : "Gagal membuka laci");
+              })
+            }
+          >
+            Buka Laci
           </button>
         )}
         {kitchen && (

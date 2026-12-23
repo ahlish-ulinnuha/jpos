@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/toast";
-import { bluetoothSupported, forgetPrinter, loadPrinterSettings, pairPrinter, printerConnected, printTexts, savePrinterSettings, type PrinterSettings } from "@/lib/printer";
+import { bluetoothSupported, forgetPrinter, openCashDrawer, loadPrinterSettings, pairPrinter, printerConnected, printTexts, savePrinterSettings, type PrinterSettings } from "@/lib/printer";
 import { RECEIPT_WIDTH } from "@/lib/receipt";
 
 const TEST = ["TES PRINTER JPOS", "-".repeat(RECEIPT_WIDTH), "Printer siap dipakai.", new Date().toLocaleString("id-ID")].join("\n");
@@ -104,6 +104,12 @@ export function PrinterSetup() {
       <label className="check">
         <input type="checkbox" checked={s.autoKitchen} onChange={(e) => update({ autoKitchen: e.target.checked })} /> Cetak dapur otomatis setelah bayar
       </label>
+      <label className="check">
+        <input type="checkbox" checked={s.openDrawer} onChange={(e) => update({ openDrawer: e.target.checked })} /> Buka laci kas saat struk transaksi dicetak
+      </label>
+      <div className="note" style={{ textAlign: "left" }}>
+        Laci kas harus tersambung ke port laci (RJ11/DK) di printer. Laci terbuka sekali per transaksi, bersama cetakan pertama setelah bayar; tombol Buka Laci di layar struk untuk membuka lagi. Cetak ulang dari Penjualan tidak membuka laci.
+      </div>
       <div className="note" style={{ textAlign: "left" }}>
         Tombol Cetak Struk dan Cetak Dapur tetap ada di layar struk untuk cetak ulang. Bila tablet dimuat ulang, Chrome bisa meminta printer dipilih lagi sekali: tekan Hubungkan Printer di layar struk.
       </div>
@@ -111,6 +117,16 @@ export function PrinterSetup() {
         <button type="button" className="btn ghost" onClick={test} disabled={busy}>
           Tes Cetak
         </button>
+        {s.openDrawer && (
+          <button
+            type="button"
+            className="btn ghost"
+            disabled={busy}
+            onClick={() => void openCashDrawer().catch((e) => toast(e instanceof Error ? e.message : "Gagal membuka laci"))}
+          >
+            Tes Buka Laci
+          </button>
+        )}
       </div>
     </div>
   );

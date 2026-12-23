@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
+import { requireProductAdder } from "@/lib/product-access";
 import { db } from "@/lib/db";
 import { parseProductForm } from "@/lib/forms";
 import { parsePhoto, type Photo } from "@/lib/photo";
@@ -14,7 +15,9 @@ function back(path: string, key: "ok" | "error", msg: string): never {
 }
 
 export async function saveProduct(id: string | null, form: FormData) {
-  await requireOwner();
+  // Produk baru boleh oleh Kasir yang diizinkan Admin; mengubah produk lama tetap khusus Admin.
+  const session = id ? await requireOwner() : await requireProductAdder();
+  const owner = session.role === "OWNER";
   const self = id ? `/produk/${id}` : "/produk/baru";
   const parsed = parseProductForm(form);
   if (!parsed.ok) back(self, "error", parsed.error);
@@ -35,5 +38,5 @@ export async function saveProduct(id: string | null, form: FormData) {
   }
   revalidatePath("/kasir");
   revalidatePath("/produk");
-  back("/produk", "ok", `Produk "${data.name}" disimpan`);
+  back(owner ? "/produk" : "/produk/baru", "ok", `Produk "${data.name}" disimpan`);
 }

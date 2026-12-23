@@ -19,7 +19,7 @@ type P = {
   imageUrl: string | null;
 };
 
-export function ProductForm({ product, categories }: { product: P | null; categories: { id: string; name: string }[] }) {
+export function ProductForm({ product, categories, backHref = "/produk" }: { product: P | null; categories: { id: string; name: string }[]; backHref?: string }) {
   const p = product;
   return (
     <form className="form" action={saveProduct.bind(null, p?.id ?? null)}>
@@ -76,7 +76,7 @@ export function ProductForm({ product, categories }: { product: P | null; catego
         {p?.trackStock ? <span className="tag">Stok sekarang: {p.stock}</span> : null}
       </label>
       <div className="actions">
-        <Link className="btn ghost" href="/produk">
+        <Link className="btn ghost" href={backHref}>
           Batal
         </Link>
         <button className="btn primary" type="submit">
