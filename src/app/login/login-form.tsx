@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { loadDefaultOutlet, saveDefaultOutlet } from "@/lib/device-outlet";
 import { leaveOutlet, loginWithPin } from "./actions";
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"];
@@ -19,6 +20,14 @@ export function LoginForm({
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
+  const [defaultId, setDefaultId] = useState<string | null>(null);
+
+  // Outlet default tablet ini (diatur di Printer & Tablet atau tautan di bawah pilihan outlet).
+  useEffect(() => {
+    const d = loadDefaultOutlet();
+    setDefaultId(d);
+    if (d && outlets.some((o) => o.id === d)) setOutletId(d);
+  }, [outlets]);
 
   function press(k: string) {
     if (pending) return;
@@ -57,6 +66,18 @@ export function LoginForm({
             </option>
           ))}
         </select>
+      )}
+      {!signedIn && outlets.length > 1 && outletId !== defaultId && (
+        <button
+          type="button"
+          className="note linkish"
+          onClick={() => {
+            saveDefaultOutlet(outletId);
+            setDefaultId(outletId);
+          }}
+        >
+          Jadikan outlet default di tablet ini
+        </button>
       )}
       <div className="lbl">PIN kasir</div>
       <div className="dots" aria-label={`${pin.length} dari 6 angka`}>

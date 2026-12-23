@@ -45,7 +45,10 @@ export default async function PenjualanProdukPage({ searchParams }: { searchPara
             Laporan Ringkasan
           </Link>
           <a className="btn primary" href={`/laporan/produk/csv?${productReportQuery(f, session.outletId)}`} download>
-            Ekspor Laporan
+            Ekspor Excel
+          </a>
+          <a className="btn ghost" href={`/laporan/produk/csv?${productReportQuery(f, session.outletId, { format: "csv" })}`} download>
+            CSV
           </a>
         </div>
       </div>

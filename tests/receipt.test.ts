@@ -75,6 +75,29 @@ describe("receipt", () => {
     expect(section).toBeGreaterThan(bakso);
     expect(rows.findIndex((l) => l.startsWith("1x Es Teh"))).toBeGreaterThan(section);
   });
+  it("can print separate sections first, then mixed items under a divider with a title", () => {
+    const lines = [
+      { name: "Bakso Jumbo", qty: 2, price: 5000 },
+      { name: "Es Teh", qty: 1, price: 5000, section: "Minuman" },
+      { name: "Makaroni", qty: 1, price: 3000, section: "Snack" },
+    ];
+    for (const text of [receiptText({ ...r, lines, sectionsFirst: true }), kitchenText({ ...r, lines, sectionsFirst: true })]) {
+      const rows = text.split("\n");
+      const minuman = rows.indexOf("MINUMAN");
+      const snack = rows.indexOf("SNACK");
+      const seblak = rows.indexOf("SEBLAK");
+      expect(minuman).toBeGreaterThan(0);
+      expect(snack).toBeGreaterThan(minuman);
+      expect(rows[seblak - 1]).toMatch(/^(- )+-$/);
+      expect(seblak).toBeGreaterThan(snack);
+      expect(rows[seblak + 1]).toBe("Kuah Nyemek - Level 2");
+      expect(rows.filter((l) => l === "Kuah Nyemek - Level 2")).toHaveLength(1);
+      expect(rows.findIndex((l) => l.includes("Bakso Jumbo"))).toBeGreaterThan(seblak + 1);
+    }
+    expect(receiptText({ ...r, lines, sectionsFirst: true, mainTitle: "Menu Utama" }).split("\n")).toContain("MENU UTAMA");
+    // Tanpa bagian sendiri, tidak ada pembatas atau judul.
+    expect(receiptText({ ...r, sectionsFirst: true })).not.toContain("SEBLAK\n");
+  });
   it("uses custom header and footer lines", () => {
     const text = receiptText({ ...r, header: ["SEBLAK JAGOAN", "Jl. Contoh No. 1"], footer: ["WA 0812-0000-0000"] });
     const rows = text.split("\n");

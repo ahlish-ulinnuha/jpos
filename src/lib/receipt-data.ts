@@ -25,7 +25,7 @@ type SaleForReceipt = {
   customer?: { points: number } | null;
 };
 
-export type OutletForReceipt = { brand: string; name: string; tagline: string | null; receiptHeader?: string | null; receiptFooter?: string | null; receiptMessages?: string | null };
+export type OutletForReceipt = { brand: string; name: string; tagline: string | null; receiptHeader?: string | null; receiptFooter?: string | null; receiptMessages?: string | null; receiptSectionsFirst?: boolean; receiptMainTitle?: string | null };
 
 export const textLines = (v: string | null | undefined) => (v?.trim() ? v.replace(/\r/g, "").trimEnd().split("\n").map((l) => l.trimEnd()) : undefined);
 
@@ -67,6 +67,8 @@ export function saleToReceipt(sale: SaleForReceipt, outlet: OutletForReceipt): R
     note: sale.note,
     extras: sale.extraKencur ? ["Ekstra Kencur"] : [],
     lines: receiptLines(sale.items),
+    sectionsFirst: outlet.receiptSectionsFirst ?? false,
+    mainTitle: outlet.receiptMainTitle ?? null,
     ...(sale.discount ? { subtotal: sale.subtotal, discount: sale.discount, promo: sale.promoName ?? null } : {}),
     total: sale.total,
     payments: sale.payments.map(({ method, amount }) => ({ method, amount })),

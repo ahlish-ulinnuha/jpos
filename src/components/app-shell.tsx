@@ -14,7 +14,7 @@ const MENU: { href: string; label: string; ready: boolean; owner?: boolean; hide
   { href: "/penjualan", label: "Penjualan", ready: true },
   { href: "/pelanggan", label: "Pelanggan", ready: true },
   { href: "/pelanggan/poin", label: "Update Poin majoo", ready: true, owner: true },
-  { href: "/printer", label: "Printer", ready: true },
+  { href: "/printer", label: "Printer & Tablet", ready: true },
   { href: "/tampil-produk", label: "Tampil Produk", ready: true, hide: true },
   { href: "/foto-produk", label: "Foto Produk", ready: true },
   { href: "/dashboard", label: "Dashboard", ready: true, owner: true },

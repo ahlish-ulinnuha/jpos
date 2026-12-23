@@ -48,3 +48,17 @@ export async function voidSale(id: string, form: FormData) {
   revalidatePath("/penjualan");
   redirect(`${self}?ok=${encodeURIComponent("Transaksi dibatalkan")}`);
 }
+
+/**
+ * Tandai (atau batalkan tanda) transaksi lunas yang sudah diinput manual ke majoo. Semua peran boleh,
+ * karena kasir yang biasanya menginput ulang ke majoo.
+ */
+export async function setMajoo(ids: string[], on: boolean) {
+  const session = await requireSession();
+  if (ids.length === 0) return;
+  await db.sale.updateMany({
+    where: { id: { in: ids.slice(0, 1000) }, outletId: session.outletId, status: "PAID", ...(on ? { majooAt: null } : {}) },
+    data: on ? { majooAt: new Date(), majooByName: session.name } : { majooAt: null, majooByName: null },
+  });
+  revalidatePath("/penjualan");
+}

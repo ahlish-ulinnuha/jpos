@@ -33,7 +33,9 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
               ? `Dibatalkan ${sale.voidedAt ? fmtDateTime(sale.voidedAt) : ""}${sale.voidedByName ? ` oleh ${sale.voidedByName}` : ""}${
                   sale.voidApprovedByName && sale.voidApprovedByName !== sale.voidedByName ? `, disetujui ${sale.voidApprovedByName}` : ""
                 }: ${sale.voidReason ?? ""}`
-              : `Dibayar ${fmtDateTime(sale.paidAt ?? sale.createdAt)}`}
+              : `Dibayar ${fmtDateTime(sale.paidAt ?? sale.createdAt)}${
+                  sale.majooAt ? ` · Sudah di majoo (${fmtDateTime(sale.majooAt)}${sale.majooByName ? `, ${sale.majooByName}` : ""})` : " · Belum di majoo"
+                }`}
           </p>
         </div>
         <Link className="btn ghost" href="/penjualan">
