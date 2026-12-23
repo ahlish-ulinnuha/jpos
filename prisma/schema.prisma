@@ -196,6 +196,9 @@ model Sale {
   /// Yang membatalkan transaksi, dan Owner yang menyetujui (dengan PIN) bila yang membatalkan kasir
   voidedByName       String?
   voidApprovedByName String?
+  /// Penanda transaksi sudah diinput manual ke majoo (selama masih dual write), dan siapa yang menandai
+  majooAt      DateTime?
+  majooByName  String?
   /// Order tersimpan yang sedang dibuka di satu tablet, agar tidak diubah bersamaan dari tablet lain
   lockedById   String?
   lockedByName String?

@@ -3,13 +3,15 @@ import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDate, fmtDateTime, isDateString, jakartaRange, todayJakarta } from "@/lib/dates";
 import { rp } from "@/lib/money";
+import { setMajoo } from "./actions";
 
-export default async function PenjualanPage({ searchParams }: { searchParams: Promise<{ tanggal?: string; q?: string }> }) {
+export default async function PenjualanPage({ searchParams }: { searchParams: Promise<{ tanggal?: string; q?: string; m?: string }> }) {
   const session = await requireSession();
   const sp = await searchParams;
   const day = isDateString(sp.tanggal) ? sp.tanggal : todayJakarta();
   const q = sp.q?.trim() ?? "";
-  const sales = await db.sale.findMany({
+  const m = sp.m === "belum" || sp.m === "sudah" ? sp.m : "";
+  const all = await db.sale.findMany({
     where: {
       outletId: session.outletId,
       status: { in: ["PAID", "VOID"] },
@@ -19,7 +21,11 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
     orderBy: { paidAt: "desc" },
     include: { user: { select: { name: true } }, payments: { select: { method: true } }, _count: { select: { items: true } } },
   });
-  const paid = sales.filter((s) => s.status === "PAID");
+  // Penanda majoo: filter dihitung di sini agar ringkasan "belum dipindah" tetap tahu jumlah seluruhnya.
+  const pending = all.filter((s) => s.status === "PAID" && !s.majooAt);
+  const sales = m === "belum" ? pending : m === "sudah" ? all.filter((s) => s.majooAt) : all;
+  const paid = all.filter((s) => s.status === "PAID");
+  const link = (mm: string) => `/penjualan?${new URLSearchParams({ tanggal: day, ...(q ? { q } : {}), ...(mm ? { m: mm } : {}) })}`;
   return (
     <div className="page">
       <div className="phead">
@@ -43,10 +49,25 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
       <form className="filters" method="get">
         <input type="date" name="tanggal" defaultValue={day} aria-label="Tanggal" style={{ flex: "none", minWidth: 0 }} />
         <input name="q" defaultValue={q} placeholder="Cari nomor order atau nama pelanggan" aria-label="Cari" />
+        {m && <input type="hidden" name="m" value={m} />}
         <button className="btn ghost" type="submit">
           Terapkan
         </button>
       </form>
+      <div className="majoo-bar">
+        <div className="seg">
+          <a className={m === "" ? "on" : ""} href={link("")}>Semua</a>
+          <a className={m === "belum" ? "on" : ""} href={link("belum")}>Belum di majoo ({pending.length})</a>
+          <a className={m === "sudah" ? "on" : ""} href={link("sudah")}>Sudah di majoo</a>
+        </div>
+        {pending.length > 0 && (
+          <form action={setMajoo.bind(null, pending.map((s) => s.id), true)}>
+            <button className="btn ghost" type="submit">
+              Tandai {pending.length} transaksi sudah di majoo
+            </button>
+          </form>
+        )}
+      </div>
       <div className="panel tscroll">
         <table className="list">
           <thead>
@@ -58,6 +79,7 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
               <th>Bayar</th>
               <th>Kasir</th>
               <th className="r">Total</th>
+              <th>majoo</th>
             </tr>
           </thead>
           <tbody>
@@ -72,12 +94,25 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
                 <td>{[...new Set(s.payments.map((p) => p.method))].join(" + ")}</td>
                 <td>{s.user.name}</td>
                 <td className="r">{rp(s.total)}</td>
+                <td>
+                  {s.status === "PAID" && (
+                    <form action={setMajoo.bind(null, [s.id], !s.majooAt)}>
+                      <button
+                        type="submit"
+                        className={`tag majoo${s.majooAt ? "" : " off"}`}
+                        title={s.majooAt ? `Ditandai ${fmtDateTime(s.majooAt)}${s.majooByName ? ` oleh ${s.majooByName}` : ""}. Klik untuk batalkan tanda.` : "Klik bila sudah diinput ke majoo"}
+                      >
+                        {s.majooAt ? "✓ Sudah" : "Belum"}
+                      </button>
+                    </form>
+                  )}
+                </td>
               </tr>
             ))}
             {sales.length === 0 && (
               <tr>
-                <td colSpan={7} className="empty">
-                  Belum ada transaksi pada tanggal ini
+                <td colSpan={8} className="empty">
+                  {m ? "Tidak ada transaksi untuk filter ini" : "Belum ada transaksi pada tanggal ini"}
                 </td>
               </tr>
             )}

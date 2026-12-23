@@ -41,6 +41,7 @@ export async function salesExportRows(opts: { outletId: string; from: string; to
       ...methods,
       "Kembalian",
       "Catatan",
+      "Di majoo",
       ...(opts.withVoid ? ["Alasan Batal", "Dibatalkan Oleh"] : []),
     ],
     ...sales.map((s) => {
@@ -62,6 +63,7 @@ export async function salesExportRows(opts: { outletId: string; from: string; to
         ...methods.map((m) => net[m] ?? null),
         Math.max(0, paid - s.total),
         s.note ?? "",
+        s.majooAt ? `Sudah (${fmtDateTime(s.majooAt)}${s.majooByName ? `, ${s.majooByName}` : ""})` : "Belum",
         ...(opts.withVoid ? [s.voidReason ?? "", [s.voidedByName, s.voidApprovedByName && s.voidApprovedByName !== s.voidedByName ? `disetujui ${s.voidApprovedByName}` : ""].filter(Boolean).join(", ")] : []),
       ];
     }),

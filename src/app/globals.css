@@ -409,3 +409,6 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 .pcards .c1{--c:#3fbf9b}.pcards .c2{--c:#3b82f6}.pcards .c3{--c:#6d32d6}.pcards .c4{--c:#ee7b30}
 .tbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-weight:600;color:var(--mute)}
 .list tfoot th{border-top:2px solid var(--line);padding:12px}
+.majoo-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.majoo-bar form{margin:0}
+button.tag.majoo{border:0;cursor:pointer;font-family:inherit}
