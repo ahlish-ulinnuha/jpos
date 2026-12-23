@@ -93,6 +93,9 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
           <label className="check full">
             <input type="checkbox" name="kasirCanHideProducts" defaultChecked={outlet.kasirCanHideProducts} /> Kasir boleh menyembunyikan/menampilkan produk di layar Kasir (menu Tampil Produk)
           </label>
+          <label className="check full">
+            <input type="checkbox" name="kasirCanAddProducts" defaultChecked={outlet.kasirCanAddProducts} /> Kasir boleh menambah produk baru (menu Tambah Produk). Mengubah atau menghapus produk tetap khusus Admin.
+          </label>
           <label className="full">
             Kunci layar otomatis
             <select name="autoLockMinutes" defaultValue={outlet.autoLockMinutes}>

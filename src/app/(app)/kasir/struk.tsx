@@ -11,7 +11,7 @@ export function Struk({ receipt, logo, onNew }: { receipt: ReceiptData; logo?: R
     <div className="done-wrap">
       <h2>Transaksi berhasil</h2>
       <ReceiptView text={text} logo={logo} />
-      <PrintButtons receipt={text} kitchen={kitchenText(receipt)} auto logo={logo} />
+      <PrintButtons receipt={text} kitchen={kitchenText(receipt)} auto drawer logo={logo} />
       <div className="btns">
         <button className="btn ghost" onClick={onNew}>
           Transaksi Baru

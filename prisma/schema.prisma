@@ -58,6 +58,8 @@ model Outlet {
   pointTiers           Json?
   /// Kasir boleh membuka halaman Tampil Produk untuk menyembunyikan/menampilkan produk di layar Kasir outlet ini
   kasirCanHideProducts Boolean         @default(false)
+  /// Kasir outlet ini boleh menambah produk baru (tidak mengubah produk yang sudah ada)
+  kasirCanAddProducts  Boolean         @default(false)
   /// Login outlet: tablet harus masuk dengan username + password ini dulu sebelum PIN kasir. Kosong = tidak wajib
   loginUsername        String?         @unique
   loginPasswordHash    String?

@@ -1,13 +1,14 @@
 import { notFound } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
+import { requireProductAdder } from "@/lib/product-access";
 import { db } from "@/lib/db";
 import { stockOf } from "@/lib/stock";
 import { Flash, type FlashParams } from "@/components/flash";
 import { ProductForm } from "../product-form";
 
 export default async function ProductEditPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: FlashParams }) {
-  const session = await requireOwner();
   const { id } = await params;
+  const session = id === "baru" ? await requireProductAdder() : await requireOwner();
   const sp = await searchParams;
   const [found, categories] = await Promise.all([
     id === "baru" ? null : db.product.findUnique({ where: { id } }),
@@ -24,8 +25,8 @@ export default async function ProductEditPage({ params, searchParams }: { params
           <p>{product ? product.name : "Produk baru langsung muncul di layar Kasir jika tampil di menu."}</p>
         </div>
       </div>
-      <Flash error={sp.error} />
-      <ProductForm product={product} categories={categories} />
+      <Flash ok={sp.ok} error={sp.error} />
+      <ProductForm product={product} categories={categories} backHref={session.role === "OWNER" ? "/produk" : "/kasir"} />
     </div>
   );
 }

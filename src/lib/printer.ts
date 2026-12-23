@@ -10,10 +10,18 @@ import type { ReceiptLogo } from "./logo";
 import { escpos, rawbtBytesUrl } from "./receipt";
 
 export type PrintMode = "bluetooth" | "rawbt";
-export type PrinterSettings = { mode: PrintMode; autoReceipt: boolean; autoKitchen: boolean; deviceId?: string; deviceName?: string };
+export type PrinterSettings = {
+  mode: PrintMode;
+  autoReceipt: boolean;
+  autoKitchen: boolean;
+  /** Buka laci kas (cash drawer) yang tersambung ke printer saat struk transaksi baru dicetak. */
+  openDrawer: boolean;
+  deviceId?: string;
+  deviceName?: string;
+};
 
 const KEY = "jpos.printer";
-const DEFAULTS: PrinterSettings = { mode: "bluetooth", autoReceipt: true, autoKitchen: false };
+const DEFAULTS: PrinterSettings = { mode: "bluetooth", autoReceipt: true, autoKitchen: false, openDrawer: false };
 
 export function loadPrinterSettings(): PrinterSettings {
   try {
@@ -139,12 +147,24 @@ async function sendBle(bytes: Uint8Array) {
   }
 }
 
+/** ESC p 0 25 250: pulsa ke pin laci kas (port RJ11/DK printer), membuka laci yang tersambung. */
+export const DRAWER_PULSE = Uint8Array.from([0x1b, 0x40, 0x1b, 0x70, 0x00, 0x19, 0xfa]);
+
+/** Buka laci kas saja, tanpa mencetak. */
+export async function openCashDrawer(mode = loadPrinterSettings().mode) {
+  if (mode === "rawbt") {
+    window.location.href = rawbtBytesUrl(DRAWER_PULSE);
+    return;
+  }
+  await sendBle(DRAWER_PULSE);
+}
+
 /**
  * Cetak satu atau beberapa teks (misal struk lalu dapur), masing-masing dipotong sendiri. `logo` dicetak di
  * atas teks pertama saja (struk), bukan di cetakan dapur.
  */
-export async function printTexts(texts: string[], logo?: ReceiptLogo | null, mode = loadPrinterSettings().mode) {
-  const parts = texts.map((t, i) => escpos(t, i === 0 ? logo : null));
+export async function printTexts(texts: string[], logo?: ReceiptLogo | null, mode = loadPrinterSettings().mode, drawer = false) {
+  const parts = [...(drawer ? [DRAWER_PULSE] : []), ...texts.map((t, i) => escpos(t, i === 0 ? logo : null))];
   const bytes = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
   parts.reduce((at, p) => (bytes.set(p, at), at + p.length), 0);
   if (mode === "rawbt") {

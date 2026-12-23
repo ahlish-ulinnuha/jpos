@@ -8,7 +8,7 @@ import { logout } from "@/app/login/actions";
 import { InstallApp } from "./install-app";
 import { ToastProvider } from "./toast";
 
-const MENU: { href: string; label: string; ready: boolean; owner?: boolean; hide?: boolean }[] = [
+const MENU: { href: string; label: string; ready: boolean; owner?: boolean; hide?: boolean; kasirAdd?: boolean }[] = [
   { href: "/kasir", label: "Kasir", ready: true },
   { href: "/shift", label: "Buka/Tutup Kasir", ready: true },
   { href: "/penjualan", label: "Penjualan", ready: true },
@@ -17,6 +17,7 @@ const MENU: { href: string; label: string; ready: boolean; owner?: boolean; hide
   { href: "/printer", label: "Printer & Tablet", ready: true },
   { href: "/tampil-produk", label: "Tampil Produk", ready: true, hide: true },
   { href: "/foto-produk", label: "Foto Produk", ready: true },
+  { href: "/produk/baru", label: "Tambah Produk", ready: true, kasirAdd: true },
   { href: "/dashboard", label: "Dashboard", ready: true, owner: true },
   { href: "/laporan", label: "Laporan", ready: true, owner: true },
   { href: "/laporan/produk", label: "Penjualan Produk", ready: true, owner: true },
@@ -35,6 +36,7 @@ export function AppShell({
   outlet,
   lockMinutes,
   canHideProducts = false,
+  canAddProducts = false,
   children,
 }: {
   user: { name: string; role: string };
@@ -43,6 +45,8 @@ export function AppShell({
   lockMinutes: number;
   /** Boleh membuka Tampil Produk (Owner, atau Kasir bila diizinkan). */
   canHideProducts?: boolean;
+  /** Kasir yang diizinkan menambah produk melihat menu Tambah Produk (Admin memakai menu Produk). */
+  canAddProducts?: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -50,7 +54,7 @@ export function AppShell({
   const path = usePathname();
 
   useAutoLock(lockMinutes);
-  const menu = MENU.filter((m) => (!m.owner || user.role === "OWNER") && (!m.hide || canHideProducts));
+  const menu = MENU.filter((m) => (!m.owner || user.role === "OWNER") && (!m.hide || canHideProducts) && (!m.kasirAdd || (user.role !== "OWNER" && canAddProducts)));
   // Menu yang aktif: alamat terpanjang yang cocok, supaya /pelanggan/poin tidak ikut menyalakan Pelanggan.
   const active = menu
     .filter((m) => path === m.href || path.startsWith(m.href + "/"))
