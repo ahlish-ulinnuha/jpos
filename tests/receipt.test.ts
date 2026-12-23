@@ -90,7 +90,9 @@ describe("receipt", () => {
       expect(snack).toBeGreaterThan(minuman);
       expect(rows[seblak - 1]).toMatch(/^(- )+-$/);
       expect(seblak).toBeGreaterThan(snack);
-      expect(rows.findIndex((l) => l.includes("Bakso Jumbo"))).toBeGreaterThan(seblak);
+      expect(rows[seblak + 1]).toBe("Kuah Nyemek - Level 2");
+      expect(rows.filter((l) => l === "Kuah Nyemek - Level 2")).toHaveLength(1);
+      expect(rows.findIndex((l) => l.includes("Bakso Jumbo"))).toBeGreaterThan(seblak + 1);
     }
     expect(receiptText({ ...r, lines, sectionsFirst: true, mainTitle: "Menu Utama" }).split("\n")).toContain("MENU UTAMA");
     // Tanpa bagian sendiri, tidak ada pembatas atau judul.

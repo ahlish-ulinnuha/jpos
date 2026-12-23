@@ -95,6 +95,11 @@ function topLines(r: ReceiptData): string[] {
   return lines.length ? [...lines, ""] : [];
 }
 
+/** Saat bagian sendiri dicetak di atas dan ada item campur, racikan pindah ke bawah judul seblak. */
+function racikUnderMain(r: ReceiptData): boolean {
+  return !!r.sectionsFirst && r.lines.some((l) => l.section) && r.lines.some((l) => !l.section);
+}
+
 /**
  * Biasanya item campur lebih dulu, lalu tiap bagian sendiri dengan judul rata kiri huruf besar.
  * Dengan `sectionsFirst`, bagian sendiri (misal Minuman, Snack) di atas, lalu garis pembatas putus-putus
@@ -110,7 +115,9 @@ function eachSection(r: ReceiptData, out: string[], item: (l: ReceiptData["lines
       r.lines.filter((l) => l.section === s).forEach(item);
     });
     if (main.length) {
-      out.push("- ".repeat(RECEIPT_WIDTH / 2).trimEnd(), (r.mainTitle?.trim() || "Seblak").toUpperCase());
+      // Rasa-Kuah-Level dan catatan ikut di bawah judul seblak, tepat di atas itemnya.
+      const top = topLines(r);
+      out.push("- ".repeat(RECEIPT_WIDTH / 2).trimEnd(), (r.mainTitle?.trim() || "Seblak").toUpperCase(), ...top.slice(0, -1));
       main.forEach(item);
     }
     return;
@@ -126,7 +133,7 @@ function eachSection(r: ReceiptData, out: string[], item: (l: ReceiptData["lines
 export function kitchenText(r: ReceiptData): string {
   const dash = "-".repeat(RECEIPT_WIDTH);
   const lines = [center("DAPUR"), dash, row(r.number, r.date), ...wrap(orderLabel(r)), dash];
-  lines.push(...topLines(r));
+  if (!racikUnderMain(r)) lines.push(...topLines(r));
   eachSection(r, lines, (l) => {
     const [first, ...rest] = wrap(l.name, RECEIPT_WIDTH - 5);
     lines.push(`${`${l.qty}x`.padEnd(4)} ${first ?? ""}`, ...rest.map((x) => `     ${x}`), ...noteLines(l.note, 5));
@@ -146,7 +153,7 @@ export function receiptText(r: ReceiptData): string {
     row(orderLabel(r), r.cashier),
     dash,
   ];
-  lines.push(...topLines(r));
+  if (!racikUnderMain(r)) lines.push(...topLines(r));
   eachSection(r, lines, (l) => {
     // "2x Nama Produk" dengan total harga di kanan; nama panjang lanjut di baris berikut.
     const total = num(l.qty * l.price);
