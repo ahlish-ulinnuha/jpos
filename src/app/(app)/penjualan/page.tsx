@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { fmtDate, fmtDateTime, isDateString, jakartaRange, todayJakarta } from "@/lib/dates";
 import { rp } from "@/lib/money";
 import { setMajoo } from "./actions";
+import { SaleDetailButton, type SaleDetail } from "./sale-detail";
 
 export default async function PenjualanPage({ searchParams }: { searchParams: Promise<{ tanggal?: string; q?: string; m?: string }> }) {
   const session = await requireSession();
@@ -19,11 +20,32 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
       ...(q ? { OR: [{ number: { contains: q, mode: "insensitive" } }, { customerName: { contains: q, mode: "insensitive" } }] } : {}),
     },
     orderBy: { paidAt: "desc" },
-    include: { user: { select: { name: true } }, payments: { select: { method: true } }, _count: { select: { items: true } } },
+    include: { user: { select: { name: true } }, payments: { select: { method: true, amount: true } }, items: { select: { name: true, qty: true, price: true, note: true } } },
   });
   // Penanda majoo: filter dihitung di sini agar ringkasan "belum dipindah" tetap tahu jumlah seluruhnya.
   const pending = all.filter((s) => s.status === "PAID" && !s.majooAt);
   const sales = m === "belum" ? pending : m === "sudah" ? all.filter((s) => s.majooAt) : all;
+  const detail = (s: (typeof all)[number]): SaleDetail => ({
+    id: s.id,
+    number: s.number,
+    time: fmtDateTime(s.paidAt ?? s.createdAt),
+    status: s.status,
+    customer: s.customerName ? (s.customerId ? s.customerName : `Guest - ${s.customerName}`) : "Tanpa nama",
+    orderType: s.orderType,
+    cashier: s.user.name,
+    racik: [s.rasa, s.kuah, s.level].filter(Boolean).join(" - "),
+    note: [s.extraKencur ? "Ekstra Kencur" : "", s.note?.trim() ?? ""].filter(Boolean).join(", "),
+    items: s.items.map((i) => ({ name: i.name, qty: i.qty, price: i.price, note: i.note })),
+    subtotal: s.subtotal,
+    discount: s.discount,
+    promoName: s.promoName,
+    total: s.total,
+    payments: s.payments.map((p) => ({ method: p.method, amount: p.amount })),
+    voidInfo:
+      s.status === "VOID"
+        ? `Dibatalkan${s.voidedByName ? ` oleh ${s.voidedByName}` : ""}${s.voidApprovedByName && s.voidApprovedByName !== s.voidedByName ? `, disetujui ${s.voidApprovedByName}` : ""}${s.voidReason ? `: ${s.voidReason}` : ""}`
+        : null,
+  });
   const paid = all.filter((s) => s.status === "PAID");
   const link = (mm: string) => `/penjualan?${new URLSearchParams({ tanggal: day, ...(q ? { q } : {}), ...(mm ? { m: mm } : {}) })}`;
   return (
@@ -75,6 +97,7 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
               <th>Waktu</th>
               <th>No. order</th>
               <th>Pelanggan</th>
+              <th>Pembelian</th>
               <th>Jenis</th>
               <th>Bayar</th>
               <th>Kasir</th>
@@ -90,6 +113,9 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
                   <Link href={`/penjualan/${s.id}`}>{s.number}</Link> {s.status === "VOID" && <span className="tag warn">Batal</span>}
                 </td>
                 <td>{s.customerName ? (s.customerId ? s.customerName : `Guest - ${s.customerName}`) : "-"}</td>
+                <td>
+                  <SaleDetailButton sale={detail(s)} />
+                </td>
                 <td>{s.orderType}</td>
                 <td>{[...new Set(s.payments.map((p) => p.method))].join(" + ")}</td>
                 <td>{s.user.name}</td>
@@ -111,7 +137,7 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
             ))}
             {sales.length === 0 && (
               <tr>
-                <td colSpan={8} className="empty">
+                <td colSpan={9} className="empty">
                   {m ? "Tidak ada transaksi untuk filter ini" : "Belum ada transaksi pada tanggal ini"}
                 </td>
               </tr>
