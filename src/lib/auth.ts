@@ -25,12 +25,12 @@ export async function requireSession(): Promise<Session> {
   if (!session) redirect("/login");
   // Akun yang dinonaktifkan Owner langsung keluar, walau sesinya belum habis. Begitu juga tablet yang
   // login outletnya sudah tidak berlaku (password outlet diganti atau semua tablet dikeluarkan).
-  // Kasir hanya di outletnya sendiri; Owner bisa membuka outlet mana saja.
+  // Kasir hanya di outletnya sendiri (plus outlet tambahan bila multi outlet); Admin bisa membuka outlet mana saja.
   const [user, outlet] = await Promise.all([
-    db.user.findUnique({ where: { id: session.userId }, select: { active: true, outletId: true, role: true, lastSeenAt: true, lastSeenOutletId: true } }),
+    db.user.findUnique({ where: { id: session.userId }, select: { active: true, outletId: true, role: true, lastSeenAt: true, lastSeenOutletId: true, extraOutlets: { where: { outletId: session.outletId }, select: { outletId: true } } } }),
     db.outlet.findUnique({ where: { id: session.outletId }, select: { id: true, loginPasswordHash: true, loginVersion: true } }),
   ]);
-  if (!user?.active || !outlet || user.role !== session.role || (user.role !== "OWNER" && user.outletId !== session.outletId)) redirect("/logout");
+  if (!user?.active || !outlet || user.role !== session.role || (user.role !== "OWNER" && user.outletId !== session.outletId && user.extraOutlets.length === 0)) redirect("/logout");
   const device = await verifyDevice((await cookies()).get(DEVICE_COOKIE)?.value);
   // Owner yang masuk dengan email (misal dari laptop/HP) tidak perlu login outlet tablet.
   if (session.via !== "email" && !deviceAllowed(outlet, device)) redirect("/logout");

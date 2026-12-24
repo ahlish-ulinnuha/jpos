@@ -67,6 +67,7 @@ model Outlet {
   loginVersion         Int             @default(0)
   createdAt            DateTime        @default(now())
   users                User[]
+  extraUsers           UserOutlet[]
   sales                Sale[]
   shifts               Shift[]
   stocks               ProductStock[]
@@ -94,8 +95,20 @@ model User {
   lastSeenOutletId String?
   sales            Sale[]
   shifts           Shift[]
+  /// Outlet tambahan tempat kasir ini juga boleh login (selain outletId)
+  extraOutlets     UserOutlet[]
 
   @@unique([outletId, code])
+}
+
+/// Kasir multi outlet: outlet lain (selain outlet asal) tempat kasir boleh login dengan PIN yang sama.
+model UserOutlet {
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  outletId String
+  outlet   Outlet @relation(fields: [outletId], references: [id], onDelete: Cascade)
+
+  @@id([userId, outletId])
 }
 
 model Category {
