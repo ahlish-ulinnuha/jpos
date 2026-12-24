@@ -7,21 +7,10 @@ import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { parseUserForm, WEAK_PINS } from "@/lib/user-form";
+import { pinTaken, randomPin } from "@/lib/pin";
 
 function back(path: string, key: "ok" | "error", msg: string): never {
   redirect(`${path}?${key}=${encodeURIComponent(msg)}`);
-}
-
-/**
- * PIN dipakai untuk mengenali kasir saat login, jadi tidak boleh sama dengan PIN akun aktif lain yang bisa
- * masuk di outlet yang sama. Owner bisa masuk di semua outlet, jadi PIN Owner dibandingkan dengan semua akun.
- */
-async function pinTaken(outletId: string, role: "OWNER" | "KASIR", pin: string, exceptId: string | null) {
-  const others = await db.user.findMany({
-    where: { active: true, NOT: exceptId ? { id: exceptId } : undefined, ...(role === "OWNER" ? {} : { OR: [{ outletId }, { role: "OWNER" }] }) },
-  });
-  for (const u of others) if (await bcrypt.compare(pin, u.pinHash)) return true;
-  return false;
 }
 
 export async function saveUser(id: string | null, form: FormData) {
@@ -60,4 +49,19 @@ export async function saveUser(id: string | null, form: FormData) {
   }
   revalidatePath("/akun");
   back("/akun", "ok", `Akun "${name}" disimpan`);
+}
+
+/** Admin mereset PIN akun: dibuatkan PIN acak 6 angka yang belum dipakai, ditampilkan sekali ke Admin. */
+export async function resetPin(id: string): Promise<{ ok: true; pin: string; name: string } | { ok: false; error: string }> {
+  const session = await requireOwner();
+  const u = await db.user.findFirst({ where: { id, OR: [{ outletId: session.outletId }, { role: "OWNER" }] } });
+  if (!u) return { ok: false, error: "Akun tidak ditemukan" };
+  for (let i = 0; i < 20; i++) {
+    const pin = randomPin();
+    if (await pinTaken(u.outletId, u.role, pin, u.id)) continue;
+    await db.user.update({ where: { id }, data: { pinHash: await bcrypt.hash(pin, 10) } });
+    revalidatePath("/akun");
+    return { ok: true, pin, name: u.name };
+  }
+  return { ok: false, error: "Gagal membuat PIN baru, coba lagi" };
 }
