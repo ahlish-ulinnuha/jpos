@@ -29,7 +29,8 @@ export function Pembayaran({
   const { remaining, change } = summarize(total, payments);
   const error = validatePayments(total, payments);
 
-  const add = (amount: number) => amount > 0 && setPayments((p) => [...p, { method, amount }]);
+  // Nontunai tidak boleh melebihi sisa tagihan (tidak ada kembalian), jadi nominalnya dibatasi ke sisa.
+  const add = (amount: number) => amount > 0 && setPayments((p) => [...p, { method, amount: method === "Tunai" ? amount : Math.min(amount, remaining) }]);
   const options = method === "Tunai" ? quickCash(remaining) : remaining > 0 ? [remaining] : [];
 
   return (
@@ -82,33 +83,37 @@ export function Pembayaran({
                     {method === "Tunai" ? (k === 0 ? "Uang Pas" : rp(v)) : `Bayar ${rp(v)}`}
                   </button>
                 ))}
-                {method === "Tunai" && (
-                  <form
-                    style={{ display: "flex", gap: 8, gridColumn: "1/-1" }}
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      add(Number(custom));
-                      setCustom("");
-                    }}
-                  >
-                    <input
-                      className="field"
-                      style={{ margin: 0 }}
-                      inputMode="numeric"
-                      placeholder="Nominal lainnya"
-                      // Tampil dengan titik ribuan (20.000); yang disimpan tetap angka polos.
-                      value={custom ? num(Number(custom)) : ""}
-                      onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 10))}
-                      aria-label="Nominal lainnya"
-                    />
-                    <button className="chip on" disabled={!custom}>
-                      Tambah
-                    </button>
-                  </form>
-                )}
+                <form
+                  style={{ display: "flex", gap: 8, gridColumn: "1/-1" }}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    add(Number(custom));
+                    setCustom("");
+                  }}
+                >
+                  <input
+                    className="field"
+                    style={{ margin: 0 }}
+                    inputMode="numeric"
+                    placeholder={method === "Tunai" ? "Nominal lainnya" : `Nominal ${method} (sebagian)`}
+                    // Tampil dengan titik ribuan (20.000); yang disimpan tetap angka polos.
+                    value={custom ? num(Number(custom)) : ""}
+                    onChange={(e) => setCustom(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 10))}
+                    aria-label="Nominal lainnya"
+                  />
+                  <button className="chip on" disabled={!custom}>
+                    Tambah
+                  </button>
+                </form>
               </div>
             )}
-            {remaining > 0 && payments.length > 0 && <div className="note">Sisa tagihan bisa dibayar dengan metode lain (split payment).</div>}
+            {remaining > 0 && (
+              <div className="note">
+                {payments.length > 0
+                  ? "Sisa tagihan bisa dibayar dengan metode lain (split payment)."
+                  : "Split payment: isi nominal sebagian (misal QRIS), tekan Tambah, lalu pilih metode lain (misal Tunai) untuk sisanya."}
+              </div>
+            )}
           </div>
         </div>
       </section>
