@@ -423,3 +423,4 @@ button.tag.sale-items{border:0;cursor:pointer;font-family:inherit;color:var(--in
 .sd-items small{display:block;color:var(--mute);font-size:12px}
 .sd-items tfoot td{border-bottom:0;padding-top:4px;padding-bottom:4px}
 .sd-items tr.sd-total td{font-weight:800;font-size:16px;border-top:1px solid var(--line);padding-top:10px}
+.pay-edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px}

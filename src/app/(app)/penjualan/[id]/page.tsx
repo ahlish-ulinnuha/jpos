@@ -3,13 +3,16 @@ import { notFound } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDateTime } from "@/lib/dates";
+import { rp } from "@/lib/money";
 import { ReceiptView } from "@/components/receipt-view";
 import { kitchenText, receiptText } from "@/lib/receipt";
 import { PrintButtons } from "@/components/print-buttons";
 import { saleToReceipt } from "@/lib/receipt-data";
 import { getReceiptLogo } from "@/lib/receipt-logo";
 import { Flash, type FlashParams } from "@/components/flash";
-import { voidSale } from "../actions";
+import { PAYMENT_METHODS } from "@/lib/payment";
+import { netPayments } from "@/lib/report";
+import { changePayment, voidSale } from "../actions";
 
 export default async function SaleDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: FlashParams }) {
   const session = await requireSession();
@@ -17,12 +20,19 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
   const sp = await searchParams;
   const sale = await db.sale.findFirst({
     where: { id, outletId: session.outletId, status: { in: ["PAID", "VOID"] } },
-    include: { items: { include: { product: { select: { category: { select: { name: true, sortOrder: true, receiptSection: true } } } } } }, payments: true, user: { select: { name: true } }, customer: { select: { points: true } }, outlet: true },
+    include: {
+      items: { include: { product: { select: { category: { select: { name: true, sortOrder: true, receiptSection: true } } } } } },
+      payments: true,
+      user: { select: { name: true } },
+      customer: { select: { points: true } },
+      outlet: true,
+    },
   });
   if (!sale) notFound();
   const receipt = saleToReceipt(sale, sale.outlet);
   const logo = await getReceiptLogo(sale.outletId);
   const text = receiptText(receipt);
+  const net = netPayments(sale);
   return (
     <div className="page">
       <div className="phead">
@@ -33,7 +43,7 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
               ? `Dibatalkan ${sale.voidedAt ? fmtDateTime(sale.voidedAt) : ""}${sale.voidedByName ? ` oleh ${sale.voidedByName}` : ""}${
                   sale.voidApprovedByName && sale.voidApprovedByName !== sale.voidedByName ? `, disetujui ${sale.voidApprovedByName}` : ""
                 }: ${sale.voidReason ?? ""}`
-              : `Dibayar ${fmtDateTime(sale.paidAt ?? sale.createdAt)}${
+              : `Dibayar ${fmtDateTime(sale.paidAt ?? sale.createdAt)}${sale.paymentChangedAt ? ` · Metode bayar diubah ${fmtDateTime(sale.paymentChangedAt)}` : ""}${
                   sale.majooAt ? ` · Sudah di majoo (${fmtDateTime(sale.majooAt)}${sale.majooByName ? `, ${sale.majooByName}` : ""})` : " · Belum di majoo"
                 }`}
           </p>
@@ -46,32 +56,68 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
       <div style={{ display: "flex", gap: 20, flexWrap: "wrap", alignItems: "flex-start" }}>
         <div style={{ display: "grid", gap: 12, justifyItems: "center" }}>
           <ReceiptView text={text} logo={logo} />
-          {sale.status === "PAID" && (
-            <PrintButtons receipt={text} kitchen={kitchenText(receipt)} receiptLabel="Cetak Ulang Struk" logo={logo} />
-          )}
+          {sale.status === "PAID" && <PrintButtons receipt={text} kitchen={kitchenText(receipt)} receiptLabel="Cetak Ulang Struk" logo={logo} />}
         </div>
         {sale.status === "PAID" && (
-          <form className="form" style={{ flex: 1, minWidth: 260, gridTemplateColumns: "1fr" }} action={voidSale.bind(null, sale.id)}>
-            <label>
-              Batalkan transaksi
-              <input name="reason" placeholder="Alasan, misal: salah input" required maxLength={200} />
-            </label>
-            {session.role !== "OWNER" && (
+          <div style={{ flex: 1, minWidth: 260, display: "grid", gap: 16 }}>
+            <form className="form" style={{ gridTemplateColumns: "1fr" }} action={changePayment.bind(null, sale.id)}>
+              <label>Ubah metode pembayaran</label>
+              {sale.paymentChangedAt && (
+                <div className="note" style={{ textAlign: "left" }}>
+                  Sudah diubah {fmtDateTime(sale.paymentChangedAt)} oleh {sale.paymentChangedByName}
+                  {sale.paymentApprovedByName && sale.paymentApprovedByName !== sale.paymentChangedByName ? `, disetujui ${sale.paymentApprovedByName}` : ""}. Sebelumnya: {sale.paymentBefore}. Alasan:{" "}
+                  {sale.paymentChangeReason}
+                </div>
+              )}
+              <div className="pay-edit">
+                {PAYMENT_METHODS.map((m) => (
+                  <label key={m}>
+                    {m}
+                    <input name={`amt:${m}`} inputMode="numeric" defaultValue={net[m] ? String(net[m]) : ""} placeholder="0" autoComplete="off" />
+                  </label>
+                ))}
+              </div>
+              <small>
+                Isi nominal tiap metode tanpa titik. Jumlahnya harus sama dengan total {rp(sale.total)}, misal QRIS {Math.ceil(sale.total / 2000) * 1000} + Tunai {sale.total - Math.ceil(sale.total / 2000) * 1000}.
+              </small>
               <label>
-                PIN Admin (persetujuan)
-                <input name="adminPin" type="password" inputMode="numeric" pattern="\d{6}" maxLength={6} autoComplete="off" placeholder="6 angka" required />
-                <small>Pembatalan oleh kasir harus disetujui Admin. Minta Admin mengetik PIN-nya di sini.</small>
+                Alasan
+                <input name="payReason" placeholder="Misal: tercatat tunai padahal QRIS" required maxLength={200} />
               </label>
-            )}
-            <div className="note" style={{ textAlign: "left" }}>
-              Transaksi yang dibatalkan tidak dihitung di laporan, stok produk yang dipantau dikembalikan, dan poin pelanggan dari transaksi ini ditarik.
-            </div>
-            <div className="actions">
-              <button className="btn ghost" type="submit" style={{ color: "#b42318" }}>
-                Batalkan Transaksi
-              </button>
-            </div>
-          </form>
+              {session.role !== "OWNER" && (
+                <label>
+                  PIN Admin (persetujuan)
+                  <input name="payPin" type="password" inputMode="numeric" pattern="\d{6}" maxLength={6} autoComplete="off" placeholder="6 angka" required />
+                </label>
+              )}
+              <div className="actions">
+                <button className="btn primary" type="submit">
+                  Simpan Pembayaran
+                </button>
+              </div>
+            </form>
+            <form className="form" style={{ gridTemplateColumns: "1fr" }} action={voidSale.bind(null, sale.id)}>
+              <label>
+                Batalkan transaksi
+                <input name="reason" placeholder="Alasan, misal: salah input" required maxLength={200} />
+              </label>
+              {session.role !== "OWNER" && (
+                <label>
+                  PIN Admin (persetujuan)
+                  <input name="adminPin" type="password" inputMode="numeric" pattern="\d{6}" maxLength={6} autoComplete="off" placeholder="6 angka" required />
+                  <small>Pembatalan oleh kasir harus disetujui Admin. Minta Admin mengetik PIN-nya di sini.</small>
+                </label>
+              )}
+              <div className="note" style={{ textAlign: "left" }}>
+                Transaksi yang dibatalkan tidak dihitung di laporan, stok produk yang dipantau dikembalikan, dan poin pelanggan dari transaksi ini ditarik.
+              </div>
+              <div className="actions">
+                <button className="btn ghost" type="submit" style={{ color: "#b42318" }}>
+                  Batalkan Transaksi
+                </button>
+              </div>
+            </form>
+          </div>
         )}
       </div>
     </div>

@@ -6,6 +6,9 @@ import bcrypt from "bcryptjs";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { changeStock } from "@/lib/stock";
+import { num } from "@/lib/money";
+import { PAYMENT_METHODS } from "@/lib/payment";
+import { netPayments } from "@/lib/report";
 
 /** Owner aktif yang PIN-nya cocok, untuk persetujuan admin. */
 async function approvingOwner(pin: string): Promise<string | null> {
@@ -61,4 +64,41 @@ export async function setMajoo(ids: string[], on: boolean) {
     data: on ? { majooAt: new Date(), majooByName: session.name } : { majooAt: null, majooByName: null },
   });
   revalidatePath("/penjualan");
+}
+
+/**
+ * Ubah metode pembayaran transaksi yang sudah lunas (misal tercatat Tunai padahal QRIS, atau dipecah QRIS + Tunai).
+ * Nominal per metode harus pas dengan total (tanpa kembalian). Admin bisa langsung; kasir perlu PIN Admin.
+ */
+export async function changePayment(id: string, form: FormData) {
+  const session = await requireSession();
+  const self = `/penjualan/${id}`;
+  const fail = (msg: string): never => redirect(`${self}?error=${encodeURIComponent(msg)}`);
+  const reason = String(form.get("payReason") ?? "").trim().slice(0, 200);
+  if (!reason) fail("Tulis alasan perubahan metode pembayaran");
+  const entries = PAYMENT_METHODS.map((method) => ({ method, amount: Number(String(form.get(`amt:${method}`) ?? "").replace(/\D/g, "")) || 0 })).filter((p) => p.amount > 0);
+  if (entries.length === 0) fail("Isi nominal minimal satu metode pembayaran");
+  let approver = session.name;
+  if (session.role !== "OWNER") {
+    const ok = await approvingOwner(String(form.get("payPin") ?? "").trim());
+    if (!ok) fail("PIN admin salah. Minta Admin mengetik PIN-nya untuk menyetujui perubahan pembayaran.");
+    approver = ok!;
+  }
+  const sale = await db.sale.findFirst({ where: { id, outletId: session.outletId, status: "PAID" }, include: { payments: true } });
+  if (!sale) fail("Transaksi tidak ditemukan atau sudah dibatalkan");
+  const sum = entries.reduce((a, p) => a + p.amount, 0);
+  if (sum !== sale!.total) fail(`Jumlah pembayaran ${num(sum)} harus sama dengan total ${num(sale!.total)}`);
+  const label = (ps: { method: string; amount: number }[]) => ps.map((p) => `${p.method} ${num(p.amount)}`).join(" + ");
+  const before = label(Object.entries(netPayments(sale!)).map(([method, amount]) => ({ method, amount })));
+  if (before === label(entries)) fail("Metode pembayaran tidak berubah");
+  await db.$transaction([
+    db.payment.deleteMany({ where: { saleId: id } }),
+    db.payment.createMany({ data: entries.map((p) => ({ saleId: id, method: p.method, amount: p.amount, paidAt: sale!.paidAt ?? new Date() })) }),
+    db.sale.update({
+      where: { id },
+      data: { paymentChangedAt: new Date(), paymentChangedByName: session.name, paymentApprovedByName: approver, paymentChangeReason: reason, paymentBefore: before },
+    }),
+  ]);
+  revalidatePath("/penjualan");
+  redirect(`${self}?ok=${encodeURIComponent(`Metode pembayaran diubah: ${label(entries)}`)}`);
 }
