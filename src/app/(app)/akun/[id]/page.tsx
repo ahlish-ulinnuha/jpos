@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { Flash, type FlashParams } from "@/components/flash";
 import { MIN_PASSWORD } from "@/lib/user-form";
 import { saveUser } from "../actions";
+import { ResetPin } from "./reset-pin";
 
 export default async function AkunEditPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: FlashParams }) {
   const session = await requireOwner();
@@ -20,7 +21,8 @@ export default async function AkunEditPage({ params, searchParams }: { params: P
       <div className="phead">
         <h1>{u ? `Ubah Akun ${u.name}` : "Tambah Kasir"}</h1>
       </div>
-      <Flash error={sp.error} />
+      <Flash ok={sp.ok} error={sp.error} />
+      {u && <ResetPin id={u.id} name={u.name} />}
       <form className="form" action={saveUser.bind(null, u?.id ?? null)} autoComplete="off">
         <label>
           Nama

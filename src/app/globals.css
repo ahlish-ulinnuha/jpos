@@ -430,3 +430,7 @@ button.tag.sale-items{border:0;cursor:pointer;font-family:inherit;color:var(--in
 .pay-req-row small{color:var(--mute)}
 .pay-req-act{display:flex;gap:8px;margin:0}
 .pay-req a{color:var(--red);font-weight:700;text-decoration:none}
+.reset-pin{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;margin-bottom:14px}
+.reset-pin small{display:block;color:var(--mute);font-size:13px}
+.reset-pin-out{font-size:16px}
+.reset-pin-out b{font:800 22px var(--head);letter-spacing:3px;color:var(--red)}
