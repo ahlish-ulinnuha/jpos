@@ -4,6 +4,8 @@ import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { Flash, type FlashParams } from "@/components/flash";
 import { MIN_PASSWORD } from "@/lib/user-form";
+import { canLoginAt } from "@/lib/pin";
+import { MultiOutlet } from "./multi-outlet";
 import { saveUser } from "../actions";
 import { ResetPin } from "./reset-pin";
 
@@ -11,7 +13,10 @@ export default async function AkunEditPage({ params, searchParams }: { params: P
   const session = await requireOwner();
   const { id } = await params;
   const sp = await searchParams;
-  const u = id === "baru" ? null : await db.user.findFirst({ where: { id, OR: [{ outletId: session.outletId }, { role: "OWNER" }] } });
+  const u = id === "baru" ? null : await db.user.findFirst({ where: { id, ...canLoginAt([session.outletId]) }, include: { extraOutlets: { select: { outletId: true } } } });
+  const outlets = await db.outlet.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } });
+  const home = u?.outletId ?? session.outletId;
+  const extra = new Set(u?.extraOutlets.map((e) => e.outletId) ?? []);
   if (id !== "baru" && !u) notFound();
   // Usulan kode untuk kasir baru: K1, K2, ... yang belum dipakai.
   const used = new Set(u ? [] : (await db.user.findMany({ where: { outletId: session.outletId }, select: { code: true } })).map((x) => x.code));
@@ -43,6 +48,13 @@ export default async function AkunEditPage({ params, searchParams }: { params: P
             <option value="OWNER">Admin (semua outlet, bisa buka Laporan, Produk, Pengaturan)</option>
           </select>
         </label>
+        {outlets.length > 1 && (
+          <MultiOutlet
+            home={outlets.find((o) => o.id === home)?.name ?? ""}
+            others={outlets.filter((o) => o.id !== home).map((o) => ({ ...o, checked: extra.has(o.id) }))}
+            isNew={!u}
+          />
+        )}
         <fieldset className="full owner-only">
           <legend className="ptitle">Login Admin dengan email (opsional)</legend>
           <label>

@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { markSignedOut } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { canLoginAt } from "@/lib/pin";
 import {
   DEVICE_COOKIE,
   deviceAllowed,
@@ -29,14 +30,17 @@ export async function loginWithPin(outletId: string, pin: string): Promise<Login
   if (!deviceAllowed(outlet, await verifyDevice(store.get(DEVICE_COOKIE)?.value))) {
     return { error: "Tablet ini perlu masuk outlet dulu. Muat ulang halaman." };
   }
-  // Kasir hanya bisa masuk di outletnya; Owner bisa masuk di outlet mana saja.
-  const users = await db.user.findMany({ where: { active: true, OR: [{ outletId }, { role: "OWNER" }] } });
-  for (const user of users) {
-    if (await bcrypt.compare(pin, user.pinHash)) {
-      const token = await signSession({ userId: user.id, outletId, name: user.name, role: user.role });
-      store.set(SESSION_COOKIE, token, sessionCookieOptions);
-      redirect("/kasir");
-    }
+  // Kasir hanya bisa masuk di outletnya (dan outlet tambahannya); Admin bisa masuk di outlet mana saja.
+  const users = await db.user.findMany({ where: { active: true, ...canLoginAt([outletId]) } });
+  const matches = [];
+  for (const user of users) if (await bcrypt.compare(pin, user.pinHash)) matches.push(user);
+  // Dua akun dengan PIN sama di outlet ini: jangan tebak siapa yang login.
+  if (matches.length > 1) return { error: "PIN ini dipakai lebih dari satu akun. Minta Admin mereset PIN salah satunya." };
+  if (matches.length === 1) {
+    const user = matches[0];
+    const token = await signSession({ userId: user.id, outletId, name: user.name, role: user.role });
+    store.set(SESSION_COOKIE, token, sessionCookieOptions);
+    redirect("/kasir");
   }
   await slow();
   return { error: "PIN salah, coba lagi" };

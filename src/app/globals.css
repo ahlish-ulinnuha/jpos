@@ -279,6 +279,11 @@ table.list{width:100%;border-collapse:collapse;font-size:14px}
 @media(max-width:700px){.form .owner-only{grid-template-columns:1fr}}
 .form .owner-only legend{padding:0;margin-bottom:8px}
 .form:has(select[name=role] option[value=KASIR]:checked) .owner-only{display:none}
+.form .kasir-only{border:0;padding:0;margin:0;display:grid;gap:8px}
+.form .kasir-only legend{padding:0;margin-bottom:8px}
+.form:has(select[name=role] option[value=OWNER]:checked) .kasir-only{display:none}
+.form .multi-outlets{display:grid;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
+.form:has(input[name=outletMode][value=single]:checked) .multi-outlets{display:none}
 /* Dashboard */
 .dash .dhead{padding:18px 20px;margin-bottom:14px}
 .dash .phead{margin-bottom:12px}

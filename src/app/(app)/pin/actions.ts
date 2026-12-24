@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { pinTaken } from "@/lib/pin";
+import { pinTaken, userOutletIds } from "@/lib/pin";
 import { WEAK_PINS } from "@/lib/user-form";
 
 function back(key: "ok" | "error", msg: string): never {
@@ -25,7 +25,7 @@ export async function changeMyPin(form: FormData) {
   if (pin !== String(form.get("pin2") ?? "")) back("error", "Ulangi PIN baru dengan angka yang sama");
   if (pin === oldPin) back("error", "PIN baru sama dengan PIN lama");
   if (WEAK_PINS.has(pin)) back("error", "PIN terlalu mudah ditebak, pilih 6 angka lain");
-  if (await pinTaken(user!.outletId, user!.role, pin, user!.id)) back("error", "PIN sudah dipakai akun lain, pilih PIN berbeda");
+  if (await pinTaken(await userOutletIds(user!.id, user!.outletId), user!.role, pin, user!.id)) back("error", "PIN sudah dipakai akun lain, pilih PIN berbeda");
   await db.user.update({ where: { id: user!.id }, data: { pinHash: await bcrypt.hash(pin, 10) } });
   back("ok", "PIN berhasil diganti. Pakai PIN baru saat login berikutnya.");
 }
