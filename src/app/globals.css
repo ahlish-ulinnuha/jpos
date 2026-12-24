@@ -424,3 +424,9 @@ button.tag.sale-items{border:0;cursor:pointer;font-family:inherit;color:var(--in
 .sd-items tfoot td{border-bottom:0;padding-top:4px;padding-bottom:4px}
 .sd-items tr.sd-total td{font-weight:800;font-size:16px;border-top:1px solid var(--line);padding-top:10px}
 .pay-edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px}
+.pay-req{padding:14px 16px;margin-bottom:12px;border:1px solid #f3c7c7}
+.pay-req .ptitle{margin:0 0 6px}
+.pay-req-row{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.pay-req-row small{color:var(--mute)}
+.pay-req-act{display:flex;gap:8px;margin:0}
+.pay-req a{color:var(--red);font-weight:700;text-decoration:none}

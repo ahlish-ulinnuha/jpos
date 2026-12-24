@@ -3,10 +3,13 @@ import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { fmtDate, fmtDateTime, isDateString, jakartaRange, todayJakarta } from "@/lib/dates";
 import { rp } from "@/lib/money";
-import { setMajoo } from "./actions";
+import { Flash } from "@/components/flash";
+import { requestLabel } from "@/lib/payment-request";
+import { netPayments } from "@/lib/report";
+import { decidePayment, setMajoo } from "./actions";
 import { SaleDetailButton, type SaleDetail } from "./sale-detail";
 
-export default async function PenjualanPage({ searchParams }: { searchParams: Promise<{ tanggal?: string; q?: string; m?: string }> }) {
+export default async function PenjualanPage({ searchParams }: { searchParams: Promise<{ tanggal?: string; q?: string; m?: string; ok?: string; error?: string }> }) {
   const session = await requireSession();
   const sp = await searchParams;
   const day = isDateString(sp.tanggal) ? sp.tanggal : todayJakarta();
@@ -22,6 +25,15 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
     orderBy: { paidAt: "desc" },
     include: { user: { select: { name: true } }, payments: { select: { method: true, amount: true } }, items: { select: { name: true, qty: true, price: true, note: true } } },
   });
+  // Permintaan ubah pembayaran dari kasir (semua tanggal), hanya untuk Admin.
+  const requests =
+    session.role === "OWNER"
+      ? await db.sale.findMany({
+          where: { outletId: session.outletId, paymentRequest: { not: null } },
+          orderBy: { paymentRequestedAt: "asc" },
+          select: { id: true, number: true, total: true, paymentRequest: true, paymentRequestReason: true, paymentRequestedByName: true, paymentRequestedAt: true, payments: { select: { method: true, amount: true } } },
+        })
+      : [];
   // Penanda majoo: filter dihitung di sini agar ringkasan "belum dipindah" tetap tahu jumlah seluruhnya.
   const pending = all.filter((s) => s.status === "PAID" && !s.majooAt);
   const sales = m === "belum" ? pending : m === "sudah" ? all.filter((s) => s.majooAt) : all;
@@ -76,6 +88,36 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
           Terapkan
         </button>
       </form>
+      <Flash ok={sp.ok} error={sp.error} />
+      {requests.length > 0 && (
+        <div className="panel pay-req">
+          <h2 className="ptitle">Permintaan ubah pembayaran ({requests.length})</h2>
+          {requests.map((r) => (
+            <div key={r.id} className="pay-req-row">
+              <div>
+                <Link href={`/penjualan/${r.id}`}>{r.number}</Link> · {rp(r.total)}
+                <div>
+                  {Object.entries(netPayments(r))
+                    .map(([k, v]) => `${k} ${rp(v)}`)
+                    .join(" + ")}{" "}
+                  → <b>{requestLabel(r.paymentRequest!)}</b>
+                </div>
+                <small>
+                  {r.paymentRequestedByName}, {r.paymentRequestedAt ? fmtDateTime(r.paymentRequestedAt) : ""} · {r.paymentRequestReason}
+                </small>
+              </div>
+              <form className="pay-req-act">
+                <button className="btn primary" formAction={decidePayment.bind(null, r.id, true)}>
+                  Setujui
+                </button>
+                <button className="btn ghost" formAction={decidePayment.bind(null, r.id, false)}>
+                  Tolak
+                </button>
+              </form>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="majoo-bar">
         <div className="seg">
           <a className={m === "" ? "on" : ""} href={link("")}>Semua</a>

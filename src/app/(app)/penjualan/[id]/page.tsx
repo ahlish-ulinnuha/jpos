@@ -12,7 +12,8 @@ import { getReceiptLogo } from "@/lib/receipt-logo";
 import { Flash, type FlashParams } from "@/components/flash";
 import { PAYMENT_METHODS } from "@/lib/payment";
 import { netPayments } from "@/lib/report";
-import { changePayment, voidSale } from "../actions";
+import { requestLabel } from "@/lib/payment-request";
+import { changePayment, decidePayment, voidSale } from "../actions";
 
 export default async function SaleDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: FlashParams }) {
   const session = await requireSession();
@@ -33,6 +34,7 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
   const logo = await getReceiptLogo(sale.outletId);
   const text = receiptText(receipt);
   const net = netPayments(sale);
+  const request = sale.paymentRequest ? requestLabel(sale.paymentRequest) : null;
   return (
     <div className="page">
       <div className="phead">
@@ -84,17 +86,27 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
                 Alasan
                 <input name="payReason" placeholder="Misal: tercatat tunai padahal QRIS" required maxLength={200} />
               </label>
-              {session.role !== "OWNER" && (
-                <label>
-                  PIN Admin (persetujuan)
-                  <input name="payPin" type="password" inputMode="numeric" pattern="\d{6}" maxLength={6} autoComplete="off" placeholder="6 angka" required />
-                </label>
+              {request && (
+                <div className="flash ok" style={{ margin: 0 }}>
+                  Menunggu persetujuan Admin: {request} (diminta {sale.paymentRequestedByName}, {sale.paymentRequestedAt ? fmtDateTime(sale.paymentRequestedAt) : ""}). Alasan: {sale.paymentRequestReason}
+                </div>
+              )}
+              {request && session.role === "OWNER" && (
+                <div className="actions" style={{ justifyContent: "flex-start" }}>
+                  <button className="btn primary" type="submit" formAction={decidePayment.bind(null, sale.id, true)} formNoValidate>
+                    Setujui Permintaan
+                  </button>
+                  <button className="btn ghost" type="submit" formAction={decidePayment.bind(null, sale.id, false)} formNoValidate>
+                    Tolak
+                  </button>
+                </div>
               )}
               <div className="actions">
                 <button className="btn primary" type="submit">
-                  Simpan Pembayaran
+                  {session.role === "OWNER" ? "Simpan Pembayaran" : request ? "Ganti Permintaan" : "Kirim ke Admin"}
                 </button>
               </div>
+              {session.role !== "OWNER" && <small>Perubahan baru berlaku setelah Admin menyetujuinya di halaman Penjualan.</small>}
             </form>
             <form className="form" style={{ gridTemplateColumns: "1fr" }} action={voidSale.bind(null, sale.id)}>
               <label>

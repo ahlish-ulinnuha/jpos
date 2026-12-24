@@ -211,6 +211,11 @@ model Sale {
   paymentApprovedByName String?
   paymentChangeReason   String?
   paymentBefore         String?
+  /// Permintaan ubah pembayaran dari kasir yang menunggu persetujuan Admin (JSON [{method, amount}])
+  paymentRequest            String?
+  paymentRequestReason      String?
+  paymentRequestedByName    String?
+  paymentRequestedAt        DateTime?
   /// Order tersimpan yang sedang dibuka di satu tablet, agar tidak diubah bersamaan dari tablet lain
   lockedById   String?
   lockedByName String?
