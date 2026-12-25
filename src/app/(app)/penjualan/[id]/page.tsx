@@ -10,10 +10,10 @@ import { PrintButtons } from "@/components/print-buttons";
 import { saleToReceipt } from "@/lib/receipt-data";
 import { getReceiptLogo } from "@/lib/receipt-logo";
 import { Flash, type FlashParams } from "@/components/flash";
-import { PAYMENT_METHODS } from "@/lib/payment";
+import { NOTE_METHODS, PAYMENT_METHODS } from "@/lib/payment";
 import { netPayments } from "@/lib/report";
 import { requestLabel } from "@/lib/payment-request";
-import { changePayment, decidePayment, voidSale } from "../actions";
+import { changePayment, decidePayment, setQrisNote, voidSale } from "../actions";
 
 export default async function SaleDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: FlashParams }) {
   const session = await requireSession();
@@ -34,6 +34,7 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
   const logo = await getReceiptLogo(sale.outletId);
   const text = receiptText(receipt);
   const net = netPayments(sale);
+  const qris = sale.payments.filter((p) => NOTE_METHODS.includes(p.method));
   const request = sale.paymentRequest ? requestLabel(sale.paymentRequest) : null;
   return (
     <div className="page">
@@ -65,6 +66,20 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
         </div>
         {sale.status === "PAID" && (
           <div style={{ flex: 1, minWidth: 260, display: "grid", gap: 16 }}>
+            {qris.length > 0 && (
+              <form className="form" style={{ gridTemplateColumns: "1fr" }} action={setQrisNote.bind(null, sale.id)}>
+                <label>
+                  Catatan QRIS
+                  <input name="note" defaultValue={qris.find((p) => p.note)?.note ?? ""} maxLength={60} placeholder="Misal nama pengirim atau penanda outlet" />
+                  <small>Penanda untuk mencocokkan mutasi QRIS bila beberapa outlet memakai kode QRIS yang sama.</small>
+                </label>
+                <div className="actions">
+                  <button className="btn ghost" type="submit">
+                    Simpan Catatan
+                  </button>
+                </div>
+              </form>
+            )}
             <form className="form" style={{ gridTemplateColumns: "1fr" }} action={changePayment.bind(null, sale.id)}>
               <label>Ubah metode pembayaran</label>
               {sale.paymentChangedAt && (

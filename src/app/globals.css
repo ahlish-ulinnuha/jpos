@@ -445,3 +445,4 @@ button.tag.sale-items{border:0;cursor:pointer;font-family:inherit;color:var(--in
 .rcpt .big{display:block;text-align:center;font-size:2em;line-height:1.15}
 .ono .samecall{font-size:12px;font-weight:700;color:var(--red);background:none;border:1px dashed var(--line);border-radius:99px;padding:2px 10px}
 .ono .samecall.on{background:var(--red2);border-color:var(--red)}
+.bay .paynote{margin:0 0 10px}

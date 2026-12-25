@@ -275,6 +275,8 @@ model Payment {
   method String
   amount Int
   paidAt DateTime @default(now())
+  /// Catatan pembayaran QRIS, misal nama pengirim atau penanda outlet bila beberapa outlet memakai kode QRIS yang sama.
+  note   String?
 }
 
 model StockMovement {

@@ -1,6 +1,18 @@
 export const PAYMENT_METHODS = ["Tunai", "Nontunai (EDC)", "Transfer", "QRIS", "Komplimen"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
-export type PaymentEntry = { method: PaymentMethod; amount: number };
+export type PaymentEntry = { method: PaymentMethod; amount: number; note?: string | null };
+
+/** Metode yang bisa diberi catatan (penanda) saat bayar. */
+export const NOTE_METHODS: readonly string[] = ["QRIS"];
+
+/** Catatan pembayaran yang disimpan: hanya untuk metode di NOTE_METHODS, dirapikan, maksimal 60 karakter. */
+export function paymentNote(method: string, note: unknown): string | null {
+  if (!NOTE_METHODS.includes(method)) return null;
+  return String(note ?? "").replace(/\s+/g, " ").trim().slice(0, 60) || null;
+}
+
+/** "QRIS (catatan)" untuk daftar dan ekspor. */
+export const methodLabel = (p: { method: string; note?: string | null }) => (p.note ? `${p.method} (${p.note})` : p.method);
 
 export function isPaymentMethod(m: string): m is PaymentMethod {
   return (PAYMENT_METHODS as readonly string[]).includes(m);
