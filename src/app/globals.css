@@ -439,3 +439,6 @@ button.tag.sale-items{border:0;cursor:pointer;font-family:inherit;color:var(--in
 .reset-pin small{display:block;color:var(--mute);font-size:13px}
 .reset-pin-out{font-size:16px}
 .reset-pin-out b{font:800 22px var(--head);letter-spacing:3px;color:var(--red)}
+.majoo-fields{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.list small.up{color:#b42318;font-weight:700}
+.list small.down{color:var(--grn);font-weight:700}
