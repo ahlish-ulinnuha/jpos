@@ -3,7 +3,7 @@
 import { Prisma } from "@prisma/client";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { todayJakarta } from "@/lib/dates";
+import { callNumberFor, todayJakarta } from "@/lib/dates";
 import { orderNumber } from "@/lib/order-number";
 import { isPaymentMethod, validatePayments, type PaymentEntry } from "@/lib/payment";
 import type { ReceiptData } from "@/lib/receipt";
@@ -112,11 +112,18 @@ async function nextNumber(tx: Prisma.TransactionClient, outletId: string, userId
   return orderNumber(outlet.code, user.code, new Date(), bump);
 }
 
-/** Nomor panggil berikutnya di outlet ini untuk hari ini (mulai lagi dari 1 tiap hari). Bentrok ditangani withRetry. */
+/**
+ * Nomor panggil berikutnya di outlet ini untuk hari ini: urutan harian mulai dari 1, dan nomor yang dicetak
+ * berputar sesuai batas mesin panggil (misal 1-20, lalu kembali ke 1). Bentrok ditangani withRetry.
+ */
 async function nextCall(tx: Prisma.TransactionClient, outletId: string) {
   const callDate = todayJakarta();
-  const last = await tx.sale.aggregate({ where: { outletId, callDate }, _max: { callNumber: true } });
-  return { callDate, callNumber: (last._max.callNumber ?? 0) + 1 };
+  const [last, outlet] = await Promise.all([
+    tx.sale.aggregate({ where: { outletId, callDate }, _max: { callSeq: true } }),
+    tx.outlet.findUniqueOrThrow({ where: { id: outletId }, select: { callMax: true } }),
+  ]);
+  const callSeq = (last._max.callSeq ?? 0) + 1;
+  return { callDate, callSeq, callNumber: callNumberFor(callSeq, outlet.callMax) };
 }
 
 /** Jalankan ulang jika nomor order bentrok (kasir yang sama menyimpan di detik yang sama). */

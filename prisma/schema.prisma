@@ -50,6 +50,8 @@ model Outlet {
   receiptMainTitle     String?
   /// Layar terkunci (minta PIN lagi) setelah sekian menit tidak dipakai; 0 = tidak pernah
   autoLockMinutes      Int             @default(5)
+  /// Nomor panggil berputar 1..callMax (sesuai mesin/papan panggil); 0 = tanpa batas.
+  callMax              Int             @default(20)
   /// Belanja Rp sekian = 1 poin untuk pelanggan terdaftar; 0 = poin tidak bertambah otomatis
   pointEvery           Int             @default(0)
   /// Tidak dipakai (fitur poin tingkat dibatalkan); dibiarkan agar tidak menghapus kolom di database.
@@ -181,8 +183,10 @@ model Shift {
 model Sale {
   id           String     @id @default(cuid())
   number       String     @unique
-  /// Nomor panggil pelanggan: urut per outlet per hari (tanggal Jakarta), mulai dari 1. Kosong untuk data lama.
+  /// Nomor panggil pelanggan: callSeq urut per outlet per hari (tanggal Jakarta), callNumber yang dicetak
+  /// berputar 1..Outlet.callMax (misal 1-20 sesuai mesin panggil). Kosong untuk data lama.
   callDate     String?
+  callSeq      Int?
   callNumber   Int?
   outletId     String
   outlet       Outlet     @relation(fields: [outletId], references: [id])
@@ -240,7 +244,7 @@ model Sale {
   payments     Payment[]
 
   @@index([outletId, createdAt])
-  @@unique([outletId, callDate, callNumber])
+  @@unique([outletId, callDate, callSeq])
 }
 
 model SaleItem {

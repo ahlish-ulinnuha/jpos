@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { callNumberFor } from "@/lib/dates";
 import { orderNumber } from "@/lib/order-number";
 import { BIG, BOLD, escpos, kitchenText, rawbtUrl, receiptText, RECEIPT_WIDTH } from "@/lib/receipt";
 import { pickBy, titleCase } from "@/lib/text";
@@ -183,5 +184,12 @@ describe("receipt promo", () => {
     const at = bytes.findIndex((b, i) => b === 0x1d && bytes[i + 1] === 0x21 && bytes[i + 2] === 0x11);
     expect(at).toBeGreaterThan(0);
     expect(bytes.slice(at).findIndex((b, i, a) => b === 0x1d && a[i + 1] === 0x21 && a[i + 2] === 0x00)).toBeGreaterThan(0);
+  });
+});
+
+describe("call number", () => {
+  it("wraps at the caller machine limit", () => {
+    expect([1, 2, 20, 21, 22, 40, 41].map((s) => callNumberFor(s, 20))).toEqual([1, 2, 20, 1, 2, 20, 1]);
+    expect(callNumberFor(55, 0)).toBe(55);
   });
 });

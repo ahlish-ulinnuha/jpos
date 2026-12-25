@@ -97,6 +97,11 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
             <input type="checkbox" name="kasirCanAddProducts" defaultChecked={outlet.kasirCanAddProducts} /> Kasir boleh menambah produk baru (menu Tambah Produk). Mengubah atau menghapus produk tetap khusus Admin.
           </label>
           <label className="full">
+            Nomor panggil sampai
+            <input name="callMax" inputMode="numeric" pattern="[0-9]*" defaultValue={outlet.callMax || ""} placeholder="Kosongkan bila tanpa batas" />
+            <small>Sesuaikan dengan jumlah nomor di mesin/papan panggil. Contoh 20: nomor 1 sampai 20, lalu kembali ke 1. Mulai lagi dari 1 setiap hari.</small>
+          </label>
+          <label className="full">
             Kunci layar otomatis
             <select name="autoLockMinutes" defaultValue={outlet.autoLockMinutes}>
               {[1, 2, 3, 5, 10, 15, 30].map((m) => (

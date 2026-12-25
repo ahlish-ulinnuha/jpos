@@ -92,6 +92,7 @@ export async function createOutlet(form: FormData) {
         receiptFooter: from.receiptFooter,
         receiptMessages: from.receiptMessages,
         autoLockMinutes: from.autoLockMinutes,
+        callMax: from.callMax,
         pointEvery: from.pointEvery,
       },
     });
