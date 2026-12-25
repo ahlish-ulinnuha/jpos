@@ -443,3 +443,5 @@ button.tag.sale-items{border:0;cursor:pointer;font-family:inherit;color:var(--in
 .list small.up{color:#b42318;font-weight:700}
 .list small.down{color:var(--grn);font-weight:700}
 .rcpt .big{display:block;text-align:center;font-size:2em;line-height:1.15}
+.ono .samecall{font-size:12px;font-weight:700;color:var(--red);background:none;border:1px dashed var(--line);border-radius:99px;padding:2px 10px}
+.ono .samecall.on{background:var(--red2);border-color:var(--red)}

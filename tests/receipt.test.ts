@@ -180,6 +180,8 @@ describe("receipt promo", () => {
       expect(lines).toContain(lines.find((l) => l.trim() === "NOMOR PANGGIL"));
     }
     expect(receiptText(r)).not.toContain("NOMOR PANGGIL");
+    expect(kitchenText({ ...r, callNumber: 7, callPart: 2 })).toContain("PESANAN KE-2");
+    expect(receiptText(withCall)).not.toContain("PESANAN KE-");
     const bytes = Array.from(escpos(receiptText(withCall)));
     const at = bytes.findIndex((b, i) => b === 0x1d && bytes[i + 1] === 0x21 && bytes[i + 2] === 0x11);
     expect(at).toBeGreaterThan(0);

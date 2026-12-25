@@ -188,6 +188,9 @@ model Sale {
   callDate     String?
   callSeq      Int?
   callNumber   Int?
+  /// Pesanan tambahan dengan nomor panggil yang sama (racikan beda): id order pertama dan urutannya (2, 3, ...).
+  callOfId     String?
+  callPart     Int?
   outletId     String
   outlet       Outlet     @relation(fields: [outletId], references: [id])
   userId       String

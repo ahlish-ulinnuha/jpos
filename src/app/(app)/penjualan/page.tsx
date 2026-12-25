@@ -153,7 +153,7 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
                 <td>{fmtDateTime(s.paidAt ?? s.createdAt).split(", ")[1]}</td>
                 <td>
                   <Link href={`/penjualan/${s.id}`}>{s.number}</Link>
-                  {s.callNumber ? <small className="note"> · No. {s.callNumber}</small> : null} {s.status === "VOID" && <span className="tag warn">Batal</span>}
+                  {s.callNumber ? <small className="note"> · No. {s.callNumber}{s.callPart ? ` (ke-${s.callPart})` : ""}</small> : null} {s.status === "VOID" && <span className="tag warn">Batal</span>}
                 </td>
                 <td>{s.customerName ? (s.customerId ? s.customerName : `Guest - ${s.customerName}`) : "-"}</td>
                 <td>

@@ -12,6 +12,8 @@ export type ReceiptData = {
   number: string;
   /** Nomor panggil harian, dicetak besar di bawah kepala struk dan tiket dapur. */
   callNumber?: number | null;
+  /** Pesanan ke-berapa untuk nomor panggil yang sama (2, 3, ...); kosong untuk pesanan pertama. */
+  callPart?: number | null;
   date: string;
   cashier: string;
   orderType: string;
@@ -47,7 +49,8 @@ export const BIG = "\u0003";
 
 /** Baris nomor panggil besar di tengah, kosong bila transaksi tidak punya nomor panggil. */
 function callLines(r: ReceiptData): string[] {
-  return r.callNumber ? [center("NOMOR PANGGIL"), BIG + center(String(r.callNumber), RECEIPT_WIDTH / 2)] : [];
+  if (!r.callNumber) return [];
+  return [center("NOMOR PANGGIL"), BIG + center(String(r.callNumber), RECEIPT_WIDTH / 2), ...(r.callPart ? [BOLD + center(`PESANAN KE-${r.callPart}`)] : [])];
 }
 
 export function row(left: string, right = "", width = RECEIPT_WIDTH): string {
