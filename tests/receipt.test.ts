@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { orderNumber } from "@/lib/order-number";
-import { BOLD, escpos, kitchenText, rawbtUrl, receiptText, RECEIPT_WIDTH } from "@/lib/receipt";
+import { BIG, BOLD, escpos, kitchenText, rawbtUrl, receiptText, RECEIPT_WIDTH } from "@/lib/receipt";
 import { pickBy, titleCase } from "@/lib/text";
 
 const r = {
@@ -168,5 +168,20 @@ describe("receipt promo", () => {
     expect(t).toMatch(/DISKON\s+-Rp 2\.000/);
     expect(t).toContain("Promo: Promo Akhir Tahun");
     expect(receiptText(r)).not.toContain("DISKON");
+  });
+  it("prints the call number big on receipt and kitchen ticket", () => {
+    const withCall = { ...r, callNumber: 12 };
+    for (const t of [receiptText(withCall), kitchenText(withCall)]) {
+      const lines = t.split("\n");
+      const big = lines.find((l) => l.startsWith(BIG))!;
+      expect(big.slice(1).trim()).toBe("12");
+      expect(big.length - 1).toBeLessThanOrEqual(RECEIPT_WIDTH / 2);
+      expect(lines).toContain(lines.find((l) => l.trim() === "NOMOR PANGGIL"));
+    }
+    expect(receiptText(r)).not.toContain("NOMOR PANGGIL");
+    const bytes = Array.from(escpos(receiptText(withCall)));
+    const at = bytes.findIndex((b, i) => b === 0x1d && bytes[i + 1] === 0x21 && bytes[i + 2] === 0x11);
+    expect(at).toBeGreaterThan(0);
+    expect(bytes.slice(at).findIndex((b, i, a) => b === 0x1d && a[i + 1] === 0x21 && a[i + 2] === 0x00)).toBeGreaterThan(0);
   });
 });

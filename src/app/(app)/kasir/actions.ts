@@ -3,6 +3,7 @@
 import { Prisma } from "@prisma/client";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { todayJakarta } from "@/lib/dates";
 import { orderNumber } from "@/lib/order-number";
 import { isPaymentMethod, validatePayments, type PaymentEntry } from "@/lib/payment";
 import type { ReceiptData } from "@/lib/receipt";
@@ -31,6 +32,7 @@ export type OrderInput = {
 export type HeldOrder = {
   id: string;
   number: string;
+  callNumber: number | null;
   orderType: string;
   customerName: string | null;
   customer: { id: string; name: string; phone: string | null; points: number } | null;
@@ -108,6 +110,13 @@ async function nextNumber(tx: Prisma.TransactionClient, outletId: string, userId
     tx.user.findUniqueOrThrow({ where: { id: userId }, select: { code: true } }),
   ]);
   return orderNumber(outlet.code, user.code, new Date(), bump);
+}
+
+/** Nomor panggil berikutnya di outlet ini untuk hari ini (mulai lagi dari 1 tiap hari). Bentrok ditangani withRetry. */
+async function nextCall(tx: Prisma.TransactionClient, outletId: string) {
+  const callDate = todayJakarta();
+  const last = await tx.sale.aggregate({ where: { outletId, callDate }, _max: { callNumber: true } });
+  return { callDate, callNumber: (last._max.callNumber ?? 0) + 1 };
 }
 
 /** Jalankan ulang jika nomor order bentrok (kasir yang sama menyimpan di detik yang sama). */
@@ -216,6 +225,7 @@ export async function holdOrder(input: OrderInput): Promise<Result<{ id: string;
         return tx.sale.create({
           data: {
             number: await nextNumber(tx, session.outletId, session.userId, attempt),
+            ...(await nextCall(tx, session.outletId)),
             outletId: session.outletId,
             userId: session.userId,
             status: "HELD",
@@ -245,6 +255,7 @@ export async function listHeldOrders(): Promise<HeldOrder[]> {
   return sales.map((s) => ({
     id: s.id,
     number: s.number,
+    callNumber: s.callNumber,
     orderType: s.orderType,
     customerName: s.customerName,
     customer: s.customer,
@@ -310,7 +321,7 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
           await tx.saleItem.deleteMany({ where: { saleId: input.saleId } });
           saved = await tx.sale.update({ where: { id: input.saleId }, data });
         } else {
-          saved = await tx.sale.create({ data: { ...data, number: await nextNumber(tx, session.outletId, session.userId, attempt), outletId: session.outletId } });
+          saved = await tx.sale.create({ data: { ...data, number: await nextNumber(tx, session.outletId, session.userId, attempt), ...(await nextCall(tx, session.outletId)), outletId: session.outletId } });
         }
         // Poin pelanggan terdaftar: setiap kelipatan Rp sesuai Pengaturan dapat 1 poin.
         if (saved.customerId) {

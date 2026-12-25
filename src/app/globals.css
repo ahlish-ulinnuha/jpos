@@ -442,3 +442,4 @@ button.tag.sale-items{border:0;cursor:pointer;font-family:inherit;color:var(--in
 .majoo-fields{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
 .list small.up{color:#b42318;font-weight:700}
 .list small.down{color:var(--grn);font-weight:700}
+.rcpt .big{display:block;text-align:center;font-size:2em;line-height:1.15}

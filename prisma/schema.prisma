@@ -181,6 +181,9 @@ model Shift {
 model Sale {
   id           String     @id @default(cuid())
   number       String     @unique
+  /// Nomor panggil pelanggan: urut per outlet per hari (tanggal Jakarta), mulai dari 1. Kosong untuk data lama.
+  callDate     String?
+  callNumber   Int?
   outletId     String
   outlet       Outlet     @relation(fields: [outletId], references: [id])
   userId       String
@@ -237,6 +240,7 @@ model Sale {
   payments     Payment[]
 
   @@index([outletId, createdAt])
+  @@unique([outletId, callDate, callNumber])
 }
 
 model SaleItem {

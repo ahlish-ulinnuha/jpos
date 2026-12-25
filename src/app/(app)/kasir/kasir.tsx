@@ -681,6 +681,7 @@ export function Kasir({
                     <span>
                       <b>{o.customerName || o.number}</b>
                       <small style={{ display: "block", color: "var(--mute)" }}>
+                        {o.callNumber ? `No. ${o.callNumber} · ` : ""}
                         {o.number} · {o.orderType} · {o.lines.reduce((a, l) => a + l.qty, 0)} item · {rp(o.total)}
                       </small>
                       {o.lockedBy && <small className="locked">Sedang dibuka oleh {o.lockedBy}</small>}

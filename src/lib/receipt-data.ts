@@ -4,6 +4,7 @@ import type { ReceiptData } from "./receipt";
 
 type SaleForReceipt = {
   number: string;
+  callNumber?: number | null;
   orderType: string;
   customerName: string | null;
   kuah: string | null;
@@ -57,6 +58,7 @@ export function saleToReceipt(sale: SaleForReceipt, outlet: OutletForReceipt): R
     header: textLines(outlet.receiptHeader),
     footer: footerLines(outlet, sale.number),
     number: sale.number,
+    callNumber: sale.callNumber ?? null,
     date: fmtShort(sale.paidAt ?? sale.createdAt),
     cashier: sale.user.name,
     orderType: sale.orderType,
