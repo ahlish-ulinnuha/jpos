@@ -39,7 +39,10 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
     <div className="page">
       <div className="phead">
         <div>
-          <h1>{sale.number}</h1>
+          <h1>
+            {sale.number}
+            {sale.callNumber ? <small className="note"> · Nomor group {sale.callNumber}{sale.callPart ? ` (pesanan ke-${sale.callPart})` : ""}</small> : null}
+          </h1>
           <p>
             {sale.status === "VOID"
               ? `Dibatalkan ${sale.voidedAt ? fmtDateTime(sale.voidedAt) : ""}${sale.voidedByName ? ` oleh ${sale.voidedByName}` : ""}${

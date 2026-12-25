@@ -10,6 +10,13 @@ export type ReceiptData = {
   /** Baris kaki struk dari Pengaturan. Kosong = "Terima kasih!". */
   footer?: string[];
   number: string;
+  /** Nomor panggil harian, dicetak besar di bawah kepala struk dan tiket dapur. */
+  callNumber?: number | null;
+  /** Pesanan ke-berapa untuk nomor panggil yang sama (2, 3, ...); kosong untuk pesanan pertama. */
+  callPart?: number | null;
+  /** Judul dan kalimat nomor panggil di struk pelanggan (Pengaturan); kosong = bawaan. Tiket dapur tetap polos. */
+  callTitle?: string | null;
+  callNote?: string | null;
   date: string;
   cashier: string;
   orderType: string;
@@ -40,6 +47,24 @@ export const RECEIPT_WIDTH = 32; // karakter per baris untuk kertas 58mm
 
 /** Penanda di awal baris agar baris itu dicetak tebal (ESC E). Tidak dihitung sebagai kolom. */
 export const BOLD = "\u0002";
+/** Penanda baris besar (lebar dan tinggi dobel, tebal), dipakai untuk nomor panggil. Muat 16 karakter. */
+export const BIG = "\u0003";
+
+export const CALL_TITLE = "NOMOR GROUP";
+export const CALL_NOTE = "";
+
+/** Baris nomor panggil besar di tengah, kosong bila transaksi tidak punya nomor panggil. */
+function callLines(r: ReceiptData, customer: boolean): string[] {
+  if (!r.callNumber) return [];
+  const title = customer ? r.callTitle?.trim() || CALL_TITLE : "NOMOR GROUP";
+  const note = customer ? (r.callNote === undefined || r.callNote === null ? CALL_NOTE : r.callNote.trim()) : "";
+  return [
+    ...wrap(title.toUpperCase()).map((l) => center(l)),
+    BIG + center(String(r.callNumber), RECEIPT_WIDTH / 2),
+    ...(r.callPart ? [BOLD + center(`PESANAN KE-${r.callPart}`)] : []),
+    ...(note ? wrap(note).map((l) => center(l)) : []),
+  ];
+}
 
 export function row(left: string, right = "", width = RECEIPT_WIDTH): string {
   const l = left.slice(0, Math.max(0, width - right.length - 1));
@@ -132,7 +157,7 @@ function eachSection(r: ReceiptData, out: string[], item: (l: ReceiptData["lines
 /** Cetakan dapur: tanpa harga dan kaki, hanya jumlah dan nama produk, tetap dibagi per bagian. */
 export function kitchenText(r: ReceiptData): string {
   const dash = "-".repeat(RECEIPT_WIDTH);
-  const lines = [center("DAPUR"), dash, row(r.number, r.date), ...wrap(orderLabel(r)), dash];
+  const lines = [center("DAPUR"), ...callLines(r, false), dash, row(r.number, r.date), ...wrap(orderLabel(r)), dash];
   if (!racikUnderMain(r)) lines.push(...topLines(r));
   eachSection(r, lines, (l) => {
     const [first, ...rest] = wrap(l.name, RECEIPT_WIDTH - 5);
@@ -149,6 +174,7 @@ export function receiptText(r: ReceiptData): string {
   const lines = [
     ...header.flatMap((h) => (h.trim() ? wrap(h).map((w) => center(w)) : [""])),
     dash,
+    ...(r.callNumber ? [...callLines(r, true), dash] : []),
     row(r.number, r.date),
     row(orderLabel(r), r.cashier),
     dash,
@@ -186,6 +212,8 @@ export function escpos(text: string, logo?: ReceiptLogo | null): Uint8Array {
     });
   const body = (text.replace(/\r/g, "") + "\n\n\n").split("\n").flatMap((line, i) => {
     const nl = i ? [10] : [];
+    // Baris bertanda BIG: GS ! 0x11 (lebar+tinggi dobel) dan tebal, lalu kembali normal.
+    if (line.startsWith(BIG)) return [...nl, 0x1d, 0x21, 0x11, 0x1b, 0x45, 1, ...ascii(line.slice(1)), 0x1b, 0x45, 0, 0x1d, 0x21, 0x00];
     // Baris bertanda BOLD: ESC E 1 ... ESC E 0.
     return line.startsWith(BOLD) ? [...nl, 0x1b, 0x45, 1, ...ascii(line.slice(1)), 0x1b, 0x45, 0] : [...nl, ...ascii(line)];
   });

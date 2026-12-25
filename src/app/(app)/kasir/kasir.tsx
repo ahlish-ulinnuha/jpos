@@ -7,7 +7,7 @@ import { OPEN_HELD_EVENT } from "@/components/app-shell";
 import type { ReceiptLogoView } from "@/lib/logo";
 import type { ReceiptData } from "@/lib/receipt";
 import type { PaymentEntry } from "@/lib/payment";
-import { checkout, claimHeldOrder, deleteHeldOrder, holdOrder, listHeldOrders, releaseHeldOrder, type HeldOrder } from "./actions";
+import { checkout, claimHeldOrder, deleteHeldOrder, holdOrder, lastCallOrder, listHeldOrders, releaseHeldOrder, type HeldOrder } from "./actions";
 import { quickAddCustomer, searchCustomers, type CustomerHit } from "../pelanggan/actions";
 import { Pembayaran } from "./pembayaran";
 import { Struk } from "./struk";
@@ -97,6 +97,8 @@ export function Kasir({
   const [level, setLevel] = useState(levelOptions.find((l) => l === "Level 1") ?? levelOptions[0] ?? "");
   const [levelLain, setLevelLain] = useState("");
   const [extraKencur, setExtraKencur] = useState(false);
+  /** Pesanan tambahan dengan nomor panggil sama seperti order ini (racikan beda, pelanggan sama). */
+  const [sameCall, setSameCall] = useState<{ id: string; callNumber: number; customerName: string | null } | null>(null);
   const [note, setNote] = useState("");
   /** Produk di keranjang yang catatannya sedang diketik. */
   const [noteFor, setNoteFor] = useState<string | null>(null);
@@ -238,6 +240,7 @@ export function Kasir({
     setNewPhone(null);
     setNote("");
     setExtraKencur(false);
+    setSameCall(null);
     setSale(null);
     setOrderType(ORDER_TYPES[0]);
     setPromoPick(null);
@@ -256,6 +259,7 @@ export function Kasir({
       extraKencur: racik && extraKencur,
       note,
       promoId: applied?.promo.id ?? null,
+      callOfId: sale ? null : (sameCall?.id ?? null),
     };
   }
 
@@ -287,6 +291,17 @@ export function Kasir({
       if (!res.ok) return toast(res.error);
       setReceipt(res.data);
       setStage("struk");
+    });
+  }
+
+  /** Nyalakan/matikan "nomor sama dengan order sebelumnya"; nama pembeli ikut diisi bila masih kosong. */
+  function toggleSameCall() {
+    if (sameCall) return setSameCall(null);
+    startBusy(async () => {
+      const last = await lastCallOrder();
+      if (!last) return toast("Belum ada order hari ini");
+      setSameCall(last);
+      if (!customer.trim() && last.customerName) setCustomer(last.customerName);
     });
   }
 
@@ -453,6 +468,11 @@ export function Kasir({
         </div>
         <div className="ono">
           <span>{sale ? sale.number : "Order baru"}</span>
+          {!sale && (
+            <button type="button" className={`samecall${sameCall ? " on" : ""}`} onClick={toggleSameCall} disabled={busy}>
+              {sameCall ? `✓ Nomor sama: No. ${sameCall.callNumber}${sameCall.customerName ? ` (${sameCall.customerName})` : ""}` : "Nomor sama dgn order sebelumnya"}
+            </button>
+          )}
           <span>{count} item</span>
         </div>
         {racik && (
@@ -681,6 +701,7 @@ export function Kasir({
                     <span>
                       <b>{o.customerName || o.number}</b>
                       <small style={{ display: "block", color: "var(--mute)" }}>
+                        {o.callNumber ? `No. ${o.callNumber}${o.callPart ? ` (ke-${o.callPart})` : ""} · ` : ""}
                         {o.number} · {o.orderType} · {o.lines.reduce((a, l) => a + l.qty, 0)} item · {rp(o.total)}
                       </small>
                       {o.lockedBy && <small className="locked">Sedang dibuka oleh {o.lockedBy}</small>}

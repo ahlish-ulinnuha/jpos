@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { callNumberFor } from "@/lib/dates";
 import { orderNumber } from "@/lib/order-number";
-import { BOLD, escpos, kitchenText, rawbtUrl, receiptText, RECEIPT_WIDTH } from "@/lib/receipt";
+import { BIG, BOLD, escpos, kitchenText, rawbtUrl, receiptText, RECEIPT_WIDTH } from "@/lib/receipt";
 import { pickBy, titleCase } from "@/lib/text";
 
 const r = {
@@ -168,5 +169,34 @@ describe("receipt promo", () => {
     expect(t).toMatch(/DISKON\s+-Rp 2\.000/);
     expect(t).toContain("Promo: Promo Akhir Tahun");
     expect(receiptText(r)).not.toContain("DISKON");
+  });
+  it("prints the call number big on receipt and kitchen ticket", () => {
+    const withCall = { ...r, callNumber: 12 };
+    for (const t of [receiptText(withCall), kitchenText(withCall)]) {
+      const lines = t.split("\n");
+      const big = lines.find((l) => l.startsWith(BIG))!;
+      expect(big.slice(1).trim()).toBe("12");
+      expect(big.length - 1).toBeLessThanOrEqual(RECEIPT_WIDTH / 2);
+    }
+    expect(kitchenText(withCall)).toContain("NOMOR GROUP");
+    expect(receiptText(withCall)).toContain("NOMOR GROUP");
+    expect(receiptText({ ...withCall, callNote: "Tunggu dipanggil ya" })).toContain("Tunggu dipanggil ya");
+    const pro = receiptText({ ...withCall, callTitle: "Order No.", callNote: "" });
+    expect(pro).toContain("ORDER NO.");
+    expect(pro).not.toContain("Tunggu");
+    expect(receiptText(r)).not.toContain("NOMOR GROUP");
+    expect(kitchenText({ ...r, callNumber: 7, callPart: 2 })).toContain("PESANAN KE-2");
+    expect(receiptText(withCall)).not.toContain("PESANAN KE-");
+    const bytes = Array.from(escpos(receiptText(withCall)));
+    const at = bytes.findIndex((b, i) => b === 0x1d && bytes[i + 1] === 0x21 && bytes[i + 2] === 0x11);
+    expect(at).toBeGreaterThan(0);
+    expect(bytes.slice(at).findIndex((b, i, a) => b === 0x1d && a[i + 1] === 0x21 && a[i + 2] === 0x00)).toBeGreaterThan(0);
+  });
+});
+
+describe("call number", () => {
+  it("wraps at the caller machine limit", () => {
+    expect([1, 2, 20, 21, 22, 40, 41].map((s) => callNumberFor(s, 20))).toEqual([1, 2, 20, 1, 2, 20, 1]);
+    expect(callNumberFor(55, 0)).toBe(55);
   });
 });

@@ -1,7 +1,7 @@
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ReceiptView } from "@/components/receipt-view";
-import { kitchenText, receiptText } from "@/lib/receipt";
+import { CALL_NOTE, CALL_TITLE, kitchenText, receiptText } from "@/lib/receipt";
 import { orderNumber } from "@/lib/order-number";
 import { saleToReceipt } from "@/lib/receipt-data";
 import { Flash, type FlashParams } from "@/components/flash";
@@ -26,6 +26,7 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
   const sample = saleToReceipt(
     {
       number: orderNumber(outlet.code, "K1", new Date()),
+      callNumber: 7,
       orderType: "Dine In",
       customerName: "Contoh",
       kuah: "K. Nyemek",
@@ -95,6 +96,20 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
           </label>
           <label className="check full">
             <input type="checkbox" name="kasirCanAddProducts" defaultChecked={outlet.kasirCanAddProducts} /> Kasir boleh menambah produk baru (menu Tambah Produk). Mengubah atau menghapus produk tetap khusus Admin.
+          </label>
+          <label className="full">
+            Nomor group sampai
+            <input name="callMax" inputMode="numeric" pattern="[0-9]*" defaultValue={outlet.callMax || ""} placeholder="Kosongkan bila tanpa batas" />
+            <small>Sesuaikan dengan jumlah nomor di mesin/papan panggil. Contoh 20: nomor 1 sampai 20, lalu kembali ke 1. Mulai lagi dari 1 setiap hari.</small>
+          </label>
+          <label>
+            Judul nomor group di struk
+            <input name="callTitle" defaultValue={outlet.callTitle ?? ""} placeholder={CALL_TITLE} maxLength={32} />
+          </label>
+          <label>
+            Kalimat di bawah nomor
+            <input name="callNote" defaultValue={outlet.callNote ?? CALL_NOTE} placeholder="Opsional, misal: Tunggu dipanggil ya" maxLength={64} />
+            <small>Hanya di struk pelanggan. Tiket dapur tetap &quot;NOMOR GROUP&quot;. Emoji tidak bisa dicetak printer.</small>
           </label>
           <label className="full">
             Kunci layar otomatis

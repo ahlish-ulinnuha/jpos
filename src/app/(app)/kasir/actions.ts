@@ -3,6 +3,7 @@
 import { Prisma } from "@prisma/client";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { callNumberFor, todayJakarta } from "@/lib/dates";
 import { orderNumber } from "@/lib/order-number";
 import { isPaymentMethod, validatePayments, type PaymentEntry } from "@/lib/payment";
 import type { ReceiptData } from "@/lib/receipt";
@@ -26,11 +27,15 @@ export type OrderInput = {
   note?: string;
   /** Promo yang terpakai di kasir (otomatis atau dipilih kasir). */
   promoId?: string | null;
+  /** Pakai nomor panggil yang sama dengan order ini (pelanggan yang sama, racikan beda). */
+  callOfId?: string | null;
 };
 
 export type HeldOrder = {
   id: string;
   number: string;
+  callNumber: number | null;
+  callPart: number | null;
   orderType: string;
   customerName: string | null;
   customer: { id: string; name: string; phone: string | null; points: number } | null;
@@ -108,6 +113,29 @@ async function nextNumber(tx: Prisma.TransactionClient, outletId: string, userId
     tx.user.findUniqueOrThrow({ where: { id: userId }, select: { code: true } }),
   ]);
   return orderNumber(outlet.code, user.code, new Date(), bump);
+}
+
+/**
+ * Nomor panggil berikutnya di outlet ini untuk hari ini: urutan harian mulai dari 1, dan nomor yang dicetak
+ * berputar sesuai batas mesin panggil (misal 1-20, lalu kembali ke 1). Bentrok ditangani withRetry.
+ */
+async function nextCall(tx: Prisma.TransactionClient, outletId: string, callOfId?: string | null) {
+  const callDate = todayJakarta();
+  // Pesanan tambahan: nomor sama dengan order pertama, tanpa memakai urutan baru.
+  const origin = callOfId
+    ? await tx.sale.findFirst({ where: { id: callOfId, outletId, callDate, callNumber: { not: null } }, select: { id: true, callOfId: true, callNumber: true } })
+    : null;
+  if (origin) {
+    const root = origin.callOfId ?? origin.id;
+    const parts = await tx.sale.count({ where: { callOfId: root } });
+    return { callDate, callSeq: null, callNumber: origin.callNumber, callOfId: root, callPart: parts + 2 };
+  }
+  const [last, outlet] = await Promise.all([
+    tx.sale.aggregate({ where: { outletId, callDate }, _max: { callSeq: true } }),
+    tx.outlet.findUniqueOrThrow({ where: { id: outletId }, select: { callMax: true } }),
+  ]);
+  const callSeq = (last._max.callSeq ?? 0) + 1;
+  return { callDate, callSeq, callNumber: callNumberFor(callSeq, outlet.callMax) };
 }
 
 /** Jalankan ulang jika nomor order bentrok (kasir yang sama menyimpan di detik yang sama). */
@@ -216,6 +244,7 @@ export async function holdOrder(input: OrderInput): Promise<Result<{ id: string;
         return tx.sale.create({
           data: {
             number: await nextNumber(tx, session.outletId, session.userId, attempt),
+            ...(await nextCall(tx, session.outletId, input.callOfId)),
             outletId: session.outletId,
             userId: session.userId,
             status: "HELD",
@@ -232,6 +261,17 @@ export async function holdOrder(input: OrderInput): Promise<Result<{ id: string;
   }
 }
 
+/** Order terakhir hari ini di outlet ini yang punya nomor panggil, untuk pesanan tambahan dengan nomor sama. */
+export async function lastCallOrder(): Promise<{ id: string; callNumber: number; customerName: string | null } | null> {
+  const session = await requireSession();
+  const s = await db.sale.findFirst({
+    where: { outletId: session.outletId, callDate: todayJakarta(), callNumber: { not: null }, status: { not: "VOID" } },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, callNumber: true, customerName: true },
+  });
+  return s ? { id: s.id, callNumber: s.callNumber!, customerName: s.customerName } : null;
+}
+
 export async function listHeldOrders(): Promise<HeldOrder[]> {
   const session = await requireSession();
   const sales = await db.sale.findMany({
@@ -245,6 +285,8 @@ export async function listHeldOrders(): Promise<HeldOrder[]> {
   return sales.map((s) => ({
     id: s.id,
     number: s.number,
+    callNumber: s.callNumber,
+    callPart: s.callPart,
     orderType: s.orderType,
     customerName: s.customerName,
     customer: s.customer,
@@ -310,7 +352,7 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
           await tx.saleItem.deleteMany({ where: { saleId: input.saleId } });
           saved = await tx.sale.update({ where: { id: input.saleId }, data });
         } else {
-          saved = await tx.sale.create({ data: { ...data, number: await nextNumber(tx, session.outletId, session.userId, attempt), outletId: session.outletId } });
+          saved = await tx.sale.create({ data: { ...data, number: await nextNumber(tx, session.outletId, session.userId, attempt), ...(await nextCall(tx, session.outletId, input.callOfId)), outletId: session.outletId } });
         }
         // Poin pelanggan terdaftar: setiap kelipatan Rp sesuai Pengaturan dapat 1 poin.
         if (saved.customerId) {

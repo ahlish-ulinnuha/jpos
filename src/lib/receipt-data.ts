@@ -4,6 +4,8 @@ import type { ReceiptData } from "./receipt";
 
 type SaleForReceipt = {
   number: string;
+  callNumber?: number | null;
+  callPart?: number | null;
   orderType: string;
   customerName: string | null;
   kuah: string | null;
@@ -25,7 +27,7 @@ type SaleForReceipt = {
   customer?: { points: number } | null;
 };
 
-export type OutletForReceipt = { brand: string; name: string; tagline: string | null; receiptHeader?: string | null; receiptFooter?: string | null; receiptMessages?: string | null; receiptSectionsFirst?: boolean; receiptMainTitle?: string | null };
+export type OutletForReceipt = { brand: string; name: string; tagline: string | null; receiptHeader?: string | null; receiptFooter?: string | null; receiptMessages?: string | null; receiptSectionsFirst?: boolean; receiptMainTitle?: string | null; callTitle?: string | null; callNote?: string | null };
 
 export const textLines = (v: string | null | undefined) => (v?.trim() ? v.replace(/\r/g, "").trimEnd().split("\n").map((l) => l.trimEnd()) : undefined);
 
@@ -57,6 +59,10 @@ export function saleToReceipt(sale: SaleForReceipt, outlet: OutletForReceipt): R
     header: textLines(outlet.receiptHeader),
     footer: footerLines(outlet, sale.number),
     number: sale.number,
+    callNumber: sale.callNumber ?? null,
+    callPart: sale.callPart ?? null,
+    callTitle: outlet.callTitle ?? null,
+    callNote: outlet.callNote ?? null,
     date: fmtShort(sale.paidAt ?? sale.createdAt),
     cashier: sale.user.name,
     orderType: sale.orderType,

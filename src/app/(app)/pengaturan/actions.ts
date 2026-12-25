@@ -48,6 +48,10 @@ export async function saveReceiptSettings(form: FormData) {
         pointEvery: pointEvery(form.get("pointEvery")),
         kasirCanHideProducts: form.get("kasirCanHideProducts") === "on",
         kasirCanAddProducts: form.get("kasirCanAddProducts") === "on",
+        callMax: Math.min(999, Math.max(0, Math.floor(Number(String(form.get("callMax") ?? "").replace(/\D/g, "")) || 0))),
+        callTitle: String(form.get("callTitle") ?? "").trim().slice(0, 32) || null,
+        // Kalimat kosong disimpan "" (tanpa kalimat), beda dengan null (kalimat bawaan).
+        callNote: String(form.get("callNote") ?? "").trim().slice(0, 64),
         autoLockMinutes: LOCK_CHOICES.includes(Number(form.get("autoLockMinutes"))) ? Number(form.get("autoLockMinutes")) : 5,
       },
     }),

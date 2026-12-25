@@ -56,3 +56,8 @@ export function fmtDuration(ms: number): string {
 export function fmtAgo(ms: number): string {
   return ms < 60_000 ? "baru saja" : `${fmtDuration(ms)} lalu`;
 }
+
+/** Nomor panggil ke-`seq` hari ini, berputar 1..max (max 0 = tanpa batas). */
+export function callNumberFor(seq: number, max: number): number {
+  return max > 0 ? ((seq - 1) % max) + 1 : seq;
+}

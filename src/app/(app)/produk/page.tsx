@@ -30,9 +30,14 @@ export default async function ProdukPage({ searchParams }: { searchParams: Flash
             {products.length} produk{noCost ? ` · ${noCost} belum ada harga modal` : ""}
           </p>
         </div>
-        <Link className="btn primary" href="/produk/baru">
-          + Tambah Produk
-        </Link>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Link className="btn ghost" href="/produk/majoo">
+            Bandingkan majoo
+          </Link>
+          <Link className="btn primary" href="/produk/baru">
+            + Tambah Produk
+          </Link>
+        </div>
       </div>
       <Flash ok={sp.ok} error={sp.error} />
       <form className="filters" method="get">
