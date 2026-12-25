@@ -7,7 +7,7 @@ import { requireOwner, requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { changeStock } from "@/lib/stock";
 import { num } from "@/lib/money";
-import { isPaymentMethod, PAYMENT_METHODS } from "@/lib/payment";
+import { isPaymentMethod, NOTE_METHODS, PAYMENT_METHODS, paymentNote } from "@/lib/payment";
 import { netPayments } from "@/lib/report";
 
 /** Owner aktif yang PIN-nya cocok, untuk persetujuan admin. */
@@ -66,7 +66,7 @@ export async function setMajoo(ids: string[], on: boolean) {
   revalidatePath("/penjualan");
 }
 
-type Entry = { method: string; amount: number };
+type Entry = { method: string; amount: number; note?: string | null };
 const payLabel = (ps: Entry[]) => ps.map((p) => `${p.method} ${num(p.amount)}`).join(" + ");
 
 /** Ganti pembayaran transaksi lunas dengan `entries` dan catat siapa yang mengubah dan menyetujui. */
@@ -74,7 +74,10 @@ async function applyPayment(sale: { id: string; total: number; paidAt: Date | nu
   const before = payLabel(Object.entries(netPayments(sale)).map(([method, amount]) => ({ method, amount })));
   await db.$transaction([
     db.payment.deleteMany({ where: { saleId: sale.id } }),
-    db.payment.createMany({ data: entries.map((p) => ({ saleId: sale.id, method: p.method, amount: p.amount, paidAt: sale.paidAt ?? new Date() })) }),
+    // Catatan QRIS lama ikut dipindah ke pembayaran baru dengan metode yang sama.
+    db.payment.createMany({
+      data: entries.map((p) => ({ saleId: sale.id, method: p.method, amount: p.amount, paidAt: sale.paidAt ?? new Date(), note: sale.payments.find((o) => o.method === p.method && o.note)?.note ?? null })),
+    }),
     db.sale.update({
       where: { id: sale.id },
       data: {
@@ -148,4 +151,14 @@ export async function decidePayment(id: string, approve: boolean) {
   await applyPayment(sale!, entries!, sale!.paymentRequestedByName ?? "Kasir", session.name, sale!.paymentRequestReason ?? "");
   revalidatePath("/penjualan");
   redirect(`/penjualan?ok=${encodeURIComponent(`Pembayaran ${sale!.number} diubah: ${payLabel(entries!)}`)}`);
+}
+
+/** Ubah catatan QRIS transaksi lunas (semua peran), misal untuk menandai outlet atau nama pengirim. */
+export async function setQrisNote(id: string, form: FormData) {
+  const session = await requireSession();
+  const sale = await db.sale.findFirst({ where: { id, outletId: session.outletId }, select: { id: true } });
+  if (!sale) redirect("/penjualan");
+  await db.payment.updateMany({ where: { saleId: id, method: { in: [...NOTE_METHODS] } }, data: { note: paymentNote("QRIS", form.get("note")) } });
+  revalidatePath("/penjualan");
+  redirect(`/penjualan/${id}?ok=${encodeURIComponent("Catatan QRIS disimpan")}`);
 }

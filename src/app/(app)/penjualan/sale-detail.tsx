@@ -1,5 +1,6 @@
 "use client";
 
+import { methodLabel } from "@/lib/payment";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { rp } from "@/lib/money";
@@ -19,7 +20,7 @@ export type SaleDetail = {
   discount: number;
   promoName: string | null;
   total: number;
-  payments: { method: string; amount: number }[];
+  payments: { method: string; amount: number; note?: string | null }[];
   voidInfo: string | null;
 };
 
@@ -98,7 +99,7 @@ export function SaleDetailButton({ sale }: { sale: SaleDetail }) {
                   </tr>
                   {sale.payments.map((p, k) => (
                     <tr key={k}>
-                      <td colSpan={2}>{p.method}</td>
+                      <td colSpan={2}>{methodLabel(p)}</td>
                       <td className="r">{rp(p.amount)}</td>
                     </tr>
                   ))}

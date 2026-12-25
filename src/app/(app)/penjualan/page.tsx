@@ -1,3 +1,4 @@
+import { methodLabel } from "@/lib/payment";
 import Link from "next/link";
 import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -20,10 +21,12 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
       outletId: session.outletId,
       status: { in: ["PAID", "VOID"] },
       paidAt: jakartaRange(day, day),
-      ...(q ? { OR: [{ number: { contains: q, mode: "insensitive" } }, { customerName: { contains: q, mode: "insensitive" } }] } : {}),
+      ...(q
+        ? { OR: [{ number: { contains: q, mode: "insensitive" } }, { customerName: { contains: q, mode: "insensitive" } }, { payments: { some: { note: { contains: q, mode: "insensitive" } } } }] }
+        : {}),
     },
     orderBy: { paidAt: "desc" },
-    include: { user: { select: { name: true } }, payments: { select: { method: true, amount: true } }, items: { select: { name: true, qty: true, price: true, note: true } } },
+    include: { user: { select: { name: true } }, payments: { select: { method: true, amount: true, note: true } }, items: { select: { name: true, qty: true, price: true, note: true } } },
   });
   // Permintaan ubah pembayaran dari kasir (semua tanggal), hanya untuk Admin.
   const requests =
@@ -52,7 +55,7 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
     discount: s.discount,
     promoName: s.promoName,
     total: s.total,
-    payments: s.payments.map((p) => ({ method: p.method, amount: p.amount })),
+    payments: s.payments.map((p) => ({ method: p.method, amount: p.amount, note: p.note })),
     voidInfo:
       s.status === "VOID"
         ? `Dibatalkan${s.voidedByName ? ` oleh ${s.voidedByName}` : ""}${s.voidApprovedByName && s.voidApprovedByName !== s.voidedByName ? `, disetujui ${s.voidApprovedByName}` : ""}${s.voidReason ? `: ${s.voidReason}` : ""}`
@@ -160,7 +163,7 @@ export default async function PenjualanPage({ searchParams }: { searchParams: Pr
                   <SaleDetailButton sale={detail(s)} />
                 </td>
                 <td>{s.orderType}</td>
-                <td>{[...new Set(s.payments.map((p) => p.method))].join(" + ")}</td>
+                <td>{[...new Set(s.payments.map(methodLabel))].join(" + ")}</td>
                 <td>{s.user.name}</td>
                 <td className="r">{rp(s.total)}</td>
                 <td>
