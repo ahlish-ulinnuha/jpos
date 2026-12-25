@@ -178,13 +178,13 @@ describe("receipt promo", () => {
       expect(big.slice(1).trim()).toBe("12");
       expect(big.length - 1).toBeLessThanOrEqual(RECEIPT_WIDTH / 2);
     }
-    expect(kitchenText(withCall)).toContain("NOMOR PANGGIL");
-    expect(receiptText(withCall)).toContain("NOMOR KAMU");
-    expect(receiptText(withCall)).toContain("Tunggu dipanggil ya");
+    expect(kitchenText(withCall)).toContain("NOMOR GROUP");
+    expect(receiptText(withCall)).toContain("NOMOR GROUP");
+    expect(receiptText({ ...withCall, callNote: "Tunggu dipanggil ya" })).toContain("Tunggu dipanggil ya");
     const pro = receiptText({ ...withCall, callTitle: "Order No.", callNote: "" });
     expect(pro).toContain("ORDER NO.");
     expect(pro).not.toContain("Tunggu");
-    expect(receiptText(r)).not.toContain("NOMOR KAMU");
+    expect(receiptText(r)).not.toContain("NOMOR GROUP");
     expect(kitchenText({ ...r, callNumber: 7, callPart: 2 })).toContain("PESANAN KE-2");
     expect(receiptText(withCall)).not.toContain("PESANAN KE-");
     const bytes = Array.from(escpos(receiptText(withCall)));
