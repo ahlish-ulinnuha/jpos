@@ -100,7 +100,7 @@ export default async function PengaturanPage({ searchParams }: { searchParams: F
           <label className="full">
             Kode pesanan sampai
             <input name="callMax" inputMode="numeric" pattern="[0-9]*" defaultValue={outlet.callMax || ""} placeholder="Kosongkan bila tanpa batas" />
-            <small>Sesuaikan dengan jumlah nomor di mesin/papan panggil. Contoh 20: nomor 1 sampai 20, lalu kembali ke 1. Mulai lagi dari 1 setiap hari.</small>
+            <small>Sesuaikan dengan jumlah nomor di mesin/papan panggil. Contoh 16: nomor 1 sampai 16, lalu kembali ke 1. Mulai lagi dari 1 setiap hari.</small>
           </label>
           <label>
             Judul kode pesanan di struk
