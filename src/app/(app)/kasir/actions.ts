@@ -117,7 +117,7 @@ async function nextNumber(tx: Prisma.TransactionClient, outletId: string, userId
 
 /**
  * Nomor panggil berikutnya di outlet ini untuk hari ini: urutan harian mulai dari 1, dan nomor yang dicetak
- * berputar sesuai batas mesin panggil (misal 1-20, lalu kembali ke 1). Bentrok ditangani withRetry.
+ * berputar sesuai batas mesin panggil (misal 1-16, lalu kembali ke 1). Bentrok ditangani withRetry.
  */
 async function nextCall(tx: Prisma.TransactionClient, outletId: string, callOfId?: string | null) {
   const callDate = todayJakarta();
