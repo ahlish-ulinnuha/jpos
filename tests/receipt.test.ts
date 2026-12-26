@@ -194,6 +194,15 @@ describe("receipt promo", () => {
   });
 });
 
+describe("receipt footer", () => {
+  it("leaves one blank line between the last dash and the footer", () => {
+    const lines = receiptText({ ...r, footer: ["Terima kasih"] }).split("\n");
+    const at = lines.findIndex((l) => l.trim() === "Terima kasih");
+    expect(lines[at - 1]).toBe("");
+    expect(lines[at - 2]).toBe("-".repeat(RECEIPT_WIDTH));
+  });
+});
+
 describe("call number", () => {
   it("wraps at the caller machine limit", () => {
     expect([1, 2, 20, 21, 22, 40, 41].map((s) => callNumberFor(s, 20))).toEqual([1, 2, 20, 1, 2, 20, 1]);

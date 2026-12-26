@@ -199,7 +199,8 @@ export function receiptText(r: ReceiptData): string {
   for (const p of r.payments) lines.push(row(p.method, rp(p.amount)));
   lines.push(row("KEMBALIAN", rp(r.change)));
   if (r.points) lines.push(row(r.points.earned ? `POIN +${num(r.points.earned)}` : "POIN", `Total ${num(r.points.balance)}`));
-  lines.push(dash, ...footer.flatMap((f) => (f.trim() ? wrap(f).map((w) => center(w)) : [""])));
+  // Satu baris kosong sebelum kaki struk supaya tidak menempel ke garis.
+  lines.push(dash, "", ...footer.flatMap((f) => (f.trim() ? wrap(f).map((w) => center(w)) : [""])));
   return lines.join("\n");
 }
 
