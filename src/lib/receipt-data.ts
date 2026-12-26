@@ -46,7 +46,9 @@ function receiptLines(items: SaleForReceipt["items"]): ReceiptData["lines"] {
 /** Satu kata-kata penutup acak (tetap untuk nomor order yang sama), lalu baris kaki tetap. */
 function footerLines(outlet: OutletForReceipt, number: string): string[] | undefined {
   const message = pickBy(textLines(outlet.receiptMessages)?.filter((l) => l.trim()) ?? [], number);
-  const lines = [...(message ? [message] : []), ...(textLines(outlet.receiptFooter) ?? [])];
+  const fixed = textLines(outlet.receiptFooter) ?? [];
+  // Kata-kata random langsung di bawah garis, lalu satu baris kosong, baru kaki struk.
+  const lines = [...(message ? [message] : []), ...(message && fixed.length ? [""] : []), ...fixed];
   return lines.length ? lines : undefined;
 }
 
