@@ -195,11 +195,10 @@ describe("receipt promo", () => {
 });
 
 describe("receipt footer", () => {
-  it("leaves one blank line between the last dash and the footer", () => {
+  it("prints the footer right under the last dash", () => {
     const lines = receiptText({ ...r, footer: ["Terima kasih"] }).split("\n");
     const at = lines.findIndex((l) => l.trim() === "Terima kasih");
-    expect(lines[at - 1]).toBe("");
-    expect(lines[at - 2]).toBe("-".repeat(RECEIPT_WIDTH));
+    expect(lines[at - 1]).toBe("-".repeat(RECEIPT_WIDTH));
   });
 });
 
