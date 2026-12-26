@@ -41,7 +41,7 @@ export default async function SaleDetailPage({ params, searchParams }: { params:
         <div>
           <h1>
             {sale.number}
-            {sale.callNumber ? <small className="note"> · Nomor group {sale.callNumber}{sale.callPart ? ` (pesanan ke-${sale.callPart})` : ""}</small> : null}
+            {sale.callNumber ? <small className="note"> · Kode pesanan {sale.callNumber}{sale.callPart ? ` (pesanan ke-${sale.callPart})` : ""}</small> : null}
           </h1>
           <p>
             {sale.status === "VOID"
