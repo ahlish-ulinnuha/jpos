@@ -50,13 +50,13 @@ export const BOLD = "\u0002";
 /** Penanda baris besar (lebar dan tinggi dobel, tebal), dipakai untuk nomor panggil. Muat 16 karakter. */
 export const BIG = "\u0003";
 
-export const CALL_TITLE = "NOMOR GROUP";
+export const CALL_TITLE = "KODE PESANAN";
 export const CALL_NOTE = "";
 
 /** Baris nomor panggil besar di tengah, kosong bila transaksi tidak punya nomor panggil. */
 function callLines(r: ReceiptData, customer: boolean): string[] {
   if (!r.callNumber) return [];
-  const title = customer ? r.callTitle?.trim() || CALL_TITLE : "NOMOR GROUP";
+  const title = customer ? r.callTitle?.trim() || CALL_TITLE : "KODE PESANAN";
   const note = customer ? (r.callNote === undefined || r.callNote === null ? CALL_NOTE : r.callNote.trim()) : "";
   return [
     ...wrap(title.toUpperCase()).map((l) => center(l)),
