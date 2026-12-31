@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { logout } from "@/app/login/actions";
 import { InstallApp } from "./install-app";
+import { OutletSwitch } from "./outlet-switch";
 import { ToastProvider } from "./toast";
 
 const MENU: { href: string; label: string; ready: boolean; owner?: boolean; hide?: boolean; kasirAdd?: boolean }[] = [
@@ -39,10 +40,13 @@ export function AppShell({
   lockMinutes,
   canHideProducts = false,
   canAddProducts = false,
+  outlets = [],
   children,
 }: {
   user: { name: string; role: string };
-  outlet: { name: string; brand: string };
+  outlet: { id: string; name: string; brand: string };
+  /** Outlet yang bisa dibuka akun ini, untuk pilihan ganti outlet di header. */
+  outlets?: { id: string; name: string }[];
   /** Kunci layar setelah sekian menit tidak disentuh; 0 = tidak pernah. */
   lockMinutes: number;
   /** Boleh membuka Tampil Produk (Owner, atau Kasir bila diizinkan). */
@@ -89,6 +93,7 @@ export function AppShell({
               <span className={online ? "on" : "off"}>● {online ? "Online" : "Offline"}</span> · {user.name}
             </small>
           </div>
+          <OutletSwitch current={outlet.id} outlets={outlets} />
           <div className="sp" />
           <DaftarOrderButton />
         </header>
