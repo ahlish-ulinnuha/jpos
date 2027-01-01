@@ -5,7 +5,7 @@ import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { callNumberFor, todayJakarta } from "@/lib/dates";
 import { orderNumber } from "@/lib/order-number";
-import { isPaymentMethod, validatePayments, type PaymentEntry } from "@/lib/payment";
+import { isPaymentMethod, paymentNote, validatePayments, type PaymentEntry } from "@/lib/payment";
 import type { ReceiptData } from "@/lib/receipt";
 import { saleToReceipt } from "@/lib/receipt-data";
 import { pointsFor } from "@/lib/customer";
@@ -344,7 +344,7 @@ export async function checkout(input: OrderInput & { payments: PaymentEntry[] })
           promoName: promo.promoName,
           paidAt: new Date(),
           items: { create: itemRows },
-          payments: { create: payments.map((p) => ({ method: p.method, amount: p.amount })) },
+          payments: { create: payments.map((p) => ({ method: p.method, amount: p.amount, note: paymentNote(p.method, p.note) })) },
         };
         let saved;
         if (input.saleId) {

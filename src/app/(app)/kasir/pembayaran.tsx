@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { num, rp } from "@/lib/money";
-import { PAYMENT_METHODS, quickCash, summarize, validatePayments, type PaymentEntry, type PaymentMethod } from "@/lib/payment";
+import { NOTE_METHODS, PAYMENT_METHODS, quickCash, summarize, validatePayments, type PaymentEntry, type PaymentMethod } from "@/lib/payment";
 import type { Cart } from "@/lib/cart";
 
 export function Pembayaran({
@@ -26,11 +26,14 @@ export function Pembayaran({
   const [method, setMethod] = useState<PaymentMethod>("Tunai");
   const [payments, setPayments] = useState<PaymentEntry[]>([]);
   const [custom, setCustom] = useState("");
+  /** Catatan QRIS (penanda), ikut tersimpan pada pembayaran QRIS yang ditambahkan. */
+  const [payNote, setPayNote] = useState("");
+  const withNote = NOTE_METHODS.includes(method);
   const { remaining, change } = summarize(total, payments);
   const error = validatePayments(total, payments);
 
   // Nontunai tidak boleh melebihi sisa tagihan (tidak ada kembalian), jadi nominalnya dibatasi ke sisa.
-  const add = (amount: number) => amount > 0 && setPayments((p) => [...p, { method, amount: method === "Tunai" ? amount : Math.min(amount, remaining) }]);
+  const add = (amount: number) => amount > 0 && setPayments((p) => [...p, { method, amount: method === "Tunai" ? amount : Math.min(amount, remaining), ...(withNote && payNote.trim() ? { note: payNote.trim() } : {}) }]);
   const options = method === "Tunai" ? quickCash(remaining) : remaining > 0 ? [remaining] : [];
 
   return (
@@ -71,10 +74,20 @@ export function Pembayaran({
               <div className="paid">
                 {payments.map((p, k) => (
                   <button key={k} className="chip on" onClick={() => setPayments((ps) => ps.filter((_, i) => i !== k))} aria-label={`Hapus ${p.method} ${rp(p.amount)}`}>
-                    {p.method} {rp(p.amount)} ✕
+                    {p.method}
+                    {p.note ? ` (${p.note})` : ""} {rp(p.amount)} ✕
                   </button>
                 ))}
               </div>
+            )}
+            {remaining > 0 && withNote && (
+              <input
+                className="field paynote"
+                value={payNote}
+                onChange={(e) => setPayNote(e.target.value.slice(0, 60))}
+                placeholder={`Catatan ${method} (opsional), misal nama pengirim atau penanda outlet`}
+                aria-label={`Catatan ${method}`}
+              />
             )}
             {remaining > 0 && (
               <div className="qc">

@@ -14,12 +14,20 @@ export async function salesExportRows(opts: { outletId: string; from: string; to
       outletId: opts.outletId,
       status: { in: opts.withVoid ? ["PAID", "VOID"] : ["PAID"] },
       paidAt: jakartaRange(opts.from, opts.to),
-      ...(opts.q ? { OR: [{ number: { contains: opts.q, mode: "insensitive" } }, { customerName: { contains: opts.q, mode: "insensitive" } }] } : {}),
+      ...(opts.q
+        ? {
+            OR: [
+              { number: { contains: opts.q, mode: "insensitive" } },
+              { customerName: { contains: opts.q, mode: "insensitive" } },
+              { payments: { some: { note: { contains: opts.q, mode: "insensitive" } } } },
+            ],
+          }
+        : {}),
     },
     orderBy: { paidAt: "asc" },
     include: {
       items: { select: { name: true, qty: true, price: true, note: true } },
-      payments: { select: { method: true, amount: true } },
+      payments: { select: { method: true, amount: true, note: true } },
       user: { select: { name: true } },
     },
   });
@@ -40,6 +48,7 @@ export async function salesExportRows(opts: { outletId: string; from: string; to
       "Total",
       ...methods,
       "Kembalian",
+      "Catatan QRIS",
       "Catatan",
       "Di majoo",
       ...(opts.withVoid ? ["Alasan Batal", "Dibatalkan Oleh"] : []),
@@ -62,6 +71,7 @@ export async function salesExportRows(opts: { outletId: string; from: string; to
         s.total,
         ...methods.map((m) => net[m] ?? null),
         Math.max(0, paid - s.total),
+        s.payments.map((p) => p.note).filter(Boolean).join("; "),
         s.note ?? "",
         s.majooAt ? `Sudah (${fmtDateTime(s.majooAt)}${s.majooByName ? `, ${s.majooByName}` : ""})` : "Belum",
         ...(opts.withVoid ? [s.voidReason ?? "", [s.voidedByName, s.voidApprovedByName && s.voidApprovedByName !== s.voidedByName ? `disetujui ${s.voidApprovedByName}` : ""].filter(Boolean).join(", ")] : []),
